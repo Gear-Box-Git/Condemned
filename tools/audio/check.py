@@ -10,6 +10,7 @@ import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
@@ -44,47 +45,56 @@ def seam(x):
     return jump, near / np.percentile(flux(whole[: dsp.SR * 10]), 99)
 
 
+def look(job):
+    """One file: its line in the table, its size and what is wrong with it."""
+    name, want, pictures = job
+    bad = []
+    path = os.path.join(dsp.OUT, name + ".ogg")
+    x = dsp.read(path)
+    lufs, top = ebur128(path, want["loop"])
+    mono = x.mean(1)
+    power = np.abs(np.fft.rfft(mono)) ** 2
+    tone = np.sum(np.fft.rfftfreq(len(mono), 1 / dsp.SR) * power) / np.sum(power)
+    jump, flux = seam(x) if want["loop"] else (0, 0)
+    line = "%-32s %6.2f %7.1f %6.1f %7.1f %7.0f %6.2f %6.2f" % (
+        name, len(x) / dsp.SR, lufs, want["lufs"], top, tone, jump, flux)
+    # Clicks shorter than the meter's window cannot reach their level under the peak ceiling.
+    if abs(lufs - want["lufs"]) > 1.5:
+        bad.append("%s: %.1f LUFS, wanted %.1f" % (name, lufs, want["lufs"]))
+    if top > -0.3:
+        bad.append("%s: peak %.1f dB" % (name, top))
+    if np.max(np.abs(np.mean(x, axis=0))) > 0.002:
+        bad.append("%s: DC offset %.4f" % (name, np.mean(x)))
+    # The music starts on a drum hit and the alarm in a gap; that is not a seam fault.
+    steady = not name.startswith(("music/", "match/"))
+    if jump > 1.5 or (flux > 1.3 and steady):
+        bad.append("%s: seam, jump %.2f, flux %.2f" % (name, jump, flux))
+    if pictures:
+        out = os.path.join(pictures, name.replace("/", "_") + ".png")
+        os.makedirs(pictures, exist_ok=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-lavfi",
+                        "aformat=channel_layouts=mono,showspectrumpic=s=480x256:legend=0:scale=log:fscale=log:drange=90,"
+                        "drawtext=text='%s':fontcolor=white:fontsize=16:x=6:y=6" % name, "-frames:v", "1", out], check=False)
+    return line, os.path.getsize(path), bad
+
+
 def main():
     with open(os.path.join(os.path.dirname(__file__), "levels.json")) as f:
         levels = json.load(f)
     pictures = sys.argv[sys.argv.index("--pictures") + 1] if "--pictures" in sys.argv else None
     bad = []
     total = 0
-    print("%-32s %6s %7s %6s %7s %7s %6s %6s" % ("file", "sec", "LUFS", "want", "peak", "tone", "jump", "flux"))
     on_disk = set()
     for folder, _, files in os.walk(dsp.OUT):
         on_disk |= {os.path.relpath(os.path.join(folder, f), dsp.OUT)[:-4] for f in files if f.endswith(".ogg")}
     if on_disk != set(levels):
         bad.append("files and levels.json differ: %s" % sorted(on_disk ^ set(levels)))
-    for name in sorted(on_disk & set(levels)):
-        want = levels[name]
-        path = os.path.join(dsp.OUT, name + ".ogg")
-        total += os.path.getsize(path)
-        x = dsp.read(path)
-        lufs, top = ebur128(path, want["loop"])
-        mono = x.mean(1)
-        power = np.abs(np.fft.rfft(mono)) ** 2
-        tone = np.sum(np.fft.rfftfreq(len(mono), 1 / dsp.SR) * power) / np.sum(power)
-        jump, flux = seam(x) if want["loop"] else (0, 0)
-        print("%-32s %6.2f %7.1f %6.1f %7.1f %7.0f %6.2f %6.2f" % (
-            name, len(x) / dsp.SR, lufs, want["lufs"], top, tone, jump, flux))
-        # Clicks shorter than the meter's window cannot reach their level under the peak ceiling.
-        if abs(lufs - want["lufs"]) > 1.5:
-            bad.append("%s: %.1f LUFS, wanted %.1f" % (name, lufs, want["lufs"]))
-        if top > -0.3:
-            bad.append("%s: peak %.1f dB" % (name, top))
-        if np.max(np.abs(np.mean(x, axis=0))) > 0.002:
-            bad.append("%s: DC offset %.4f" % (name, np.mean(x)))
-        # The music starts on a drum hit and the alarm in a gap; that is not a seam fault.
-        steady = not name.startswith(("music/", "match/"))
-        if jump > 1.5 or (flux > 1.3 and steady):
-            bad.append("%s: seam, jump %.2f, flux %.2f" % (name, jump, flux))
-        if pictures:
-            out = os.path.join(pictures, name.replace("/", "_") + ".png")
-            os.makedirs(pictures, exist_ok=True)
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-lavfi",
-                            "aformat=channel_layouts=mono,showspectrumpic=s=480x256:legend=0:scale=log:fscale=log:drange=90,"
-                            "drawtext=text='%s':fontcolor=white:fontsize=16:x=6:y=6" % name, "-frames:v", "1", out], check=False)
+    print("%-32s %6s %7s %6s %7s %7s %6s %6s" % ("file", "sec", "LUFS", "want", "peak", "tone", "jump", "flux"))
+    with ProcessPoolExecutor() as pool:
+        for line, size, faults in pool.map(look, [(n, levels[n], pictures) for n in sorted(on_disk & set(levels))]):
+            print(line)
+            total += size
+            bad += faults
     print("%d files, %.2f MB" % (len(on_disk), total / 1e6))
     for line in bad:
         print("BAD", line)

@@ -108,12 +108,13 @@ def scrap(i):
 class Track:
     """Two channels on a circle."""
 
-    def __init__(self):
-        self.x = np.zeros((N, 2))
+    def __init__(self, step=STEP, steps=16, bars=BARS):
+        self.step, self.steps, self.n = step, steps, step * steps * bars
+        self.x = np.zeros((self.n, 2))
 
     def hit(self, bar, step, sound, gain, pan=0.0, late=0):
-        at = int((bar * 16 + step) * STEP + late)
-        idx = (at + np.arange(len(sound))) % N
+        at = int((bar * self.steps + step) * self.step + late)
+        idx = (at + np.arange(len(sound))) % self.n
         a = (pan + 1) * np.pi / 4
         np.add.at(self.x[:, 0], idx, sound * gain * np.cos(a) * 1.414)
         np.add.at(self.x[:, 1], idx, sound * gain * np.sin(a) * 1.414)
@@ -233,6 +234,10 @@ def bass():
                 if bar >= 24 and length > 1:
                     play(bar, s + length - 1, 1, semi + 12, 0.55)
     mono = t.x[:, 0] / np.max(np.abs(t.x))
+    return bass_amp(mono)
+
+
+def bass_amp(mono):
     # Clean lows, driven mids: weight without mud.
     low = filt(mono, lp(190, 2), loop=True)
     grit = dsp.oversampled(filt(mono, hp(120, 1), loop=True), lambda v: np.tanh(7 * v + 0.3) - np.tanh(0.3))
@@ -280,7 +285,10 @@ def guitar_side(side):
                 for s in range(16):
                     if s not in taken:
                         chord(bar, s, 1, 0, True, 0.7)
-    x = t.x[:, 0] / np.max(np.abs(t.x))
+    return guitar_amp(t.x[:, 0] / np.max(np.abs(t.x)), side)
+
+
+def guitar_amp(x, side):
     # Amplifier: tighten, clip twice, then a closed-back cabinet.
     x = filt(x, hp(130, 2), peak(750, 0.8, 5), loop=True)
     x = dsp.oversampled(x / np.std(x) * 0.2, lambda v: np.tanh(9 * v + 0.35) - np.tanh(0.35))
@@ -291,9 +299,12 @@ def guitar_side(side):
 
 def guitar():
     a, b = guitar_side("L"), guitar_side("R")
-    x = np.stack([0.95 * a + 0.12 * b, 0.12 * a + 0.95 * b], 1)
-    t = Track()
-    t.x = x
+    return two_amps(a, b)
+
+
+def two_amps(a, b, *shape):
+    t = Track(*shape)
+    t.x = np.stack([0.95 * a + 0.12 * b, 0.12 * a + 0.95 * b], 1)
     return t.room(0.4, 0.15, "amp room", 3000).x
 
 
@@ -368,25 +379,29 @@ def high():
     return t.room(0.9, 0.2, "high hall", 4000).x
 
 
-def main():
-    levels = {"drums": -20.0, "bass": -21.5, "guitar": -21.5, "high": -21.0}
+def mix_down(track, makers, levels, full=TARGET_FULL_MIX):
+    """Balance the stems against each other, then set one gain for all, so they stay as mixed."""
     stems = {}
-    for name, make in (("drums", drums), ("bass", bass), ("guitar", guitar), ("high", high)):
+    for name, make in makers.items():
         x = make()
         x = x - np.mean(x, axis=0)
         x = np.stack([filt(c, hp(32, 2), loop=True) for c in x.T], 1)
         x *= 10 ** ((levels[name] - dsp.loudness(x)[0]) / 20)
         stems[name] = x
-    # One gain for all four, so their balance stays as mixed.
-    gain = 10 ** ((TARGET_FULL_MIX - dsp.loudness(sum(stems.values()))[0]) / 20)
+    gain = 10 ** ((full - dsp.loudness(sum(stems.values()))[0]) / 20)
     top = 10 ** (-3 / 20)
     for name, x in stems.items():
         x = dsp.soft_limit(x * gain, top)
         x *= min(1.0, top / dsp.true_peak(x))
-        dsp.write("music/notice_%s" % name, x, True, 4)
-        dsp.note_level("music/notice_%s" % name, dsp.loudness(x)[0], True)
+        dsp.write("music/%s_%s" % (track, name), x, True, 4)
+        dsp.note_level("music/%s_%s" % (track, name), dsp.loudness(x)[0], True)
     mix = sum(stems.values()) * gain
-    print("full mix %.1f LUFS, true peak %.1f dB" % (dsp.loudness(mix)[0], 20 * np.log10(dsp.true_peak(mix))))
+    print("%s: full mix %.1f LUFS, true peak %.1f dB" % (track, dsp.loudness(mix)[0], 20 * np.log10(dsp.true_peak(mix))))
+
+
+def main():
+    mix_down("notice", {"drums": drums, "bass": bass, "guitar": guitar, "high": high},
+             {"drums": -20.0, "bass": -21.5, "guitar": -21.5, "high": -21.0})
 
 
 if __name__ == "__main__":

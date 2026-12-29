@@ -1,8 +1,8 @@
 extends Node
 ## Records a bot match through the real mixer, in real time, with no screen or sound card:
-##   godot --headless tools/audio/record.tscn -- --out=DIR --seconds=60 [--drop=0,12]
+##   godot --headless tools/audio/record.tscn -- --out=DIR --seconds=60 [--drop=0,12] [--as=whiteout]
 ## Writes one WAV per bus and prints when things happened. --drop=PIECE,SECOND sets off a
-## fall. Look at the result with tools/audio/mix_report.py.
+## fall. --as plays the match with the sounds of another map. Look at the result with tools/audio/mix_report.py.
 
 const BUSES: Array[StringName] = [&"Master", &"Music", &"Effects", &"Engines"]
 
@@ -32,6 +32,8 @@ func _ready() -> void:
 	var runner := MatchRunner.new()
 	add_child(runner)
 	runner.setup(config)
+	if args.has("as"):
+		runner.map.id = StringName(args.as)
 	runner.start_match()
 	if args.has("drop"):
 		var drop: PackedStringArray = args.drop.split(",")

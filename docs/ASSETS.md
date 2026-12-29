@@ -9,10 +9,14 @@ Every asset in the repository is listed here with its source and licence. Origin
 | `assets/audio/engines/*` | Original, firing by firing engine loops, `engines.py` in `tools/audio/` | MIT |
 | `assets/audio/loops/*` | Original, tyres, rubble, scraping, wind, `loops.py` in `tools/audio/` | MIT |
 | `assets/audio/impacts/*` | Original, car hits, glass, torn panels, `impacts.py` in `tools/audio/` | MIT |
-| `assets/audio/weapons/*` | Original, rivet gun, dynamite, blasts, pick-up, `weapons.py` in `tools/audio/` | MIT |
-| `assets/audio/demolition/*` | Original, charges, cracks, groan, fall, collapse, `demolition.py` in `tools/audio/` | MIT |
-| `assets/audio/match/*` and `assets/audio/ui/*` | Original, match signals and menus, `stingers.py` in `tools/audio/` | MIT |
+| `assets/audio/loops/` `snow`, `ice`, `sand`, `plates`, `boards`, `wet`, `fire`, `gas_flame`, `water`, `slide`, `steel_roll`, `jet`, `car_fire` | Original, roads and long noises, `places.py` in `tools/audio/` | MIT |
+| `assets/audio/places/*` | Original, a background for each map, `places.py` in `tools/audio/`. The fairground organ waltz in `last_ride` was written for this game | MIT |
+| `assets/audio/cars/*` | Original, misfires and landings, `cars.py` in `tools/audio/` | MIT |
+| `assets/audio/weapons/*` | Original, `weapons.py` (rivet gun, dynamite, blasts, pick-up) and `weapons_more.py` (the other four, chipped scenery) in `tools/audio/` | MIT |
+| `assets/audio/demolition/*` | Original, `demolition.py` (charges, brick) and `materials.py` (steel, timber, concrete, rock, snow, ice, gas) in `tools/audio/` | MIT |
+| `assets/audio/match/*` and `assets/audio/ui/*` | Original, match and job signals, menus, `stingers.py` in `tools/audio/` | MIT |
 | `assets/audio/music/notice_*` | Original, "Notice to Quit", composed and played by `music.py`, four stems in `tools/audio/` | MIT |
+| `assets/audio/music/orders_*`, `snap_*`, `load_*`, `vacant_all` | Original, "Last Orders", "Cold Snap", "Load Bearing" and "Vacant Possession", composed and played by `songs.py` in `tools/audio/` | MIT |
 | `assets/cars/muscle.glb` | Original, made by `tools/blender/build_cars.py` | MIT |
 | `assets/cars/pickup.glb` | Original, made by `tools/blender/build_cars.py` | MIT |
 | `assets/cars/buggy.glb` | Original, made by `tools/blender/build_cars.py` | MIT |
@@ -31,7 +35,7 @@ Every asset in the repository is listed here with its source and licence. Origin
 
 ## Sound
 
-`python3 tools/audio/make_all.py` rebuilds every file (about a minute; needs numpy, scipy and ffmpeg). `python3 tools/audio/check.py` measures them all. `tools/audio/record.gd` records a bot match per bus and `mix_report.py` reads it.
+`python3 tools/audio/make_all.py` rebuilds every file (about two minutes on four cores; needs numpy, scipy and ffmpeg). `python3 tools/audio/check.py` measures them all. `tools/audio/record.gd` records a bot match per bus and `mix_report.py` reads it.
 
 Levels are whole-file LUFS for loops and the loudest 0.4 s for one-shots, true peak under -0.3 dB:
 
@@ -41,6 +45,8 @@ Levels are whole-file LUFS for loops and the loudest 0.4 s for one-shots, true p
 | Wind / line alarm | -26 / -22 |
 | Metal light, medium, heavy | -21, -17, -15 |
 | Explosions / collapse | -12 / -10.5 |
-| Masonry crack, groan, fall | -14 to -15 |
+| Cracks, groans, falls, every material | -14 to -15 |
+| Breaker hit / ball hit | -12.5 / -14 |
+| Map backgrounds | -30 |
 | Match signals / menus | -15 to -22 / -20 to -27 |
-| Music, all four stems together | -16 |
+| Race music, all four stems together / menu music | -16 / -19 |
