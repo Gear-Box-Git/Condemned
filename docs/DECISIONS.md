@@ -1,0 +1,45 @@
+# Decisions
+
+Newest last. Each entry says what was chosen, why, and what would change it.
+
+## 1. Godot 4.7.2, GDScript, Forward+
+
+Free, no royalties, exports to Windows, Linux and macOS, and runs headless, so rules, routes and whole bot matches are tested in CI on every push. Forward+ gives the shadows, decals and reflections a realistic look needs. 4.8 was 19 days old when this was decided; 4.7.2 has had two rounds of fixes. We move only for a fix we need.
+
+## 2. Jolt physics, but arcade cars
+
+Cars are rigid bodies on four sprung rays. Tyre forces act at the centre of mass and yaw is steered directly. That gives instant response and easy drifts while shoves, ramps and rubble still come from real collisions.
+
+## 3. Falls are functions of time
+
+A falling piece is posed by `_pose(t)` and nothing else. It lands in exactly the same place each time, so all eight combinations of a map can be tested in advance. Dust and small chips are the only free parts, and they never collide.
+
+## 4. The main line is the ruler
+
+Each map has one closed centre line. Progress, ranking, red line, camera and bots all use distance along it. Shortcuts and high roads map their own length onto it. One number means no system can disagree about who is ahead.
+
+## 5. Track scale
+
+The plans in the artifact are drawn at about one unit per metre, which would give a six second lap in Old Town. Maps scale them up (2.6 for Old Town: 375 m, about a 17 second lap), so a 40 second round passes each big piece two or three times.
+
+## 6. Pack aid
+
+Cars behind the leader get up to 9% more pace, by distance, humans and bots alike. One shared screen only works if the pack stays together.
+
+## 7. Models are made by script
+
+Cars, buildings and wreckage are generated with Blender's Python module and kept as scripts in `tools/`, with the exported `.glb` files committed. They are original, repeatable, and new wreckage variants are cheap.
+
+## 8. Target hardware
+
+**Target, not yet measured.** 1920x1080 at a steady 60 fps, high settings, four cars and one collapse on:
+
+- GPU: GeForce GTX 1660 or Radeon RX 5600 class, 6 GB
+- CPU: 6 cores from 2019 (Ryzen 5 3600 or Core i5-9400)
+- Memory: 8 GB
+
+Development so far runs on a machine with no GPU, so only script and physics cost can be measured here. Frame rate on the target must be confirmed on a real machine before 1.0; that check is an issue in the release milestone. Until then maps stay inside these budgets: 3 million triangles and 1500 draw calls in view, one shadowed sun, at most 8 other lights near the pack, 1.5 GB of textures.
+
+## 9. MIT for code and original assets
+
+One simple licence for the whole project. Third-party assets keep theirs.
