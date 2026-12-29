@@ -33,8 +33,8 @@ const MAPS := {
 		[&"steel", [&"glass"], &""], [&"steel", [], &""], [&"steel", [], &""]]},
 	&"last_ride": {"track": &"orders", "road": &"", "rough": &"rubble", "pieces": [
 		[&"steel", [&"glass"], &""], [&"timber", [], &""], [&"timber", [&"glass"], &""]]},
-	&"blast_pit": {"track": &"notice", "road": &"rubble", "rough": &"rubble", "pieces": [
-		[&"rock", [], &""], [&"steel", [], &""], [&"steel", [&"rock_crack"], &""]]},
+	&"blast_pit": {"track": &"notice", "road": &"sand", "rough": &"rubble", "pieces": [
+		[&"rock", [], &""], [&"steel", [&"rock_crack"], &""], [&"steel", [&"rock_crack"], &""]]},
 	&"top_deck": {"track": &"load", "road": &"", "rough": &"rubble", "pieces": [
 		[&"concrete", [&"metal_heavy"], &""], [&"steel", [&"cement_splash"], &"water"], [&"concrete", [], &""]]},
 	&"whiteout": {"track": &"snap", "road": &"snow", "rough": &"snow", "pieces": [

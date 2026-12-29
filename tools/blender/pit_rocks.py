@@ -64,14 +64,11 @@ def way():
     return np.array(pts)
 
 
-def scree():
-    """A ramp of broken rock poured down the drop, smooth enough to drive in the middle."""
+def scree_top(x, z):
+    """Height of the poured rock at places on the ground, and how far each is from the way down."""
     pts = way()[1:9]
     t = np.linspace(0, 1, 40)
     path = np.vstack([a + (b - a) * t[:, None] for a, b in zip(pts, pts[1:])])
-    xs, zs = np.arange(-46, 34, 0.9), np.arange(-44, 2, 0.9)
-    x, z = np.meshgrid(xs, zs)
-    x, z = x.ravel(), z.ravel()
     d = np.hypot(x[:, None] - path[None, :, 0], z[:, None] - path[None, :, 2])
     spread = 4.4 + 1.2 * noise(x / 5, z / 5, 0, 91, 2)[:, None]
     y = (path[None, :, 1] - 0.62 * np.maximum(d - spread, 0)).max(1)
@@ -83,7 +80,15 @@ def scree():
     deck = ROAD.point(s)[:, 1]
     # Meets the road flush, and never lies on it.
     y = np.where(lat < 9.5, np.minimum(y, deck + 0.02 + 0.10 * side), y)
-    y = np.where(lat < 6.8, deck - 0.4, y)
+    return np.where(lat < 6.8, deck - 0.4, y), side, lat
+
+
+def scree():
+    """A ramp of broken rock poured down the drop, smooth enough to drive in the middle."""
+    xs, zs = np.arange(-46, 34, 0.9), np.arange(-44, 2, 0.9)
+    x, z = np.meshgrid(xs, zs)
+    x, z = x.ravel(), z.ravel()
+    y, side, lat = scree_top(x, z)
     under = pit_terrain.floor_height(x, z)
     show = (y > under - 1.6) & (lat > 5.6)
     tri = lattice(len(zs), len(xs), flip=True)
@@ -151,8 +156,8 @@ def rests(r):
         s, lat = ROAD.project(q[0], q[2])
         if lat < 10.5:
             continue
-        # On the scree, or on the floor past its foot.
-        over = max(float(q[1]) - 0.62 * max(rad + 0.6, 0) - 0.6, float(ground(q[0], q[2])))
+        x, z = np.array([q[0]]), np.array([q[2]])
+        over = max(float(scree_top(x, z)[0][0]), float(ground(x, z)[0]))
         out.append([v3(q[0], over + rad * 0.45, q[2]), rad, "scree"])
     return out
 

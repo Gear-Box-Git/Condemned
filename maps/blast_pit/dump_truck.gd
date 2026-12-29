@@ -207,6 +207,14 @@ func _hazards(t: float) -> Array[Hazard]:
 	return out
 
 
+func _physics_process(dt: float) -> void:
+	super(dt)
+	if state == State.FALLING:
+		# Tyres and brakes dragging, louder as it gathers way, cut short when it goes over.
+		var pace := clampf(_t / ROLLS, 0.0, 1.0) * float(_t < LANDS)
+		Sfx.loop_on(_truck, &"slide", pace * 0.8, 0.65 + 0.3 * pace)
+
+
 func impacts() -> Array:
 	return [
 		[ROLLS, _line.point(S, 7.5) + Vector3.UP * 0.5, 0.4], [LANDS, _line.point(S, 2.5) + Vector3.UP * 0.5, 1.0],
