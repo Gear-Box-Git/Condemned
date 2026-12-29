@@ -68,7 +68,7 @@ func _lap(m: MatchRunner) -> int:
 	var finished := {}
 	for tick in 60 * 45:
 		await get_tree().physics_frame
-		m._track_progress()
+		m._track_progress(1.0 / 60.0)
 		m._help_out(1.0 / 60.0)
 		m._poll(1.0 / 60.0)
 		for c in m.cars:
