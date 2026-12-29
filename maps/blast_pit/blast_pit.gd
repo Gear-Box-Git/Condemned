@@ -44,7 +44,7 @@ func build() -> void:
 	title = "Blast Pit"
 	var line := TrackLine.from_plan(GameMap.plan(id), SCALE, height)
 	routes = RouteMap.new(line, HALF_ROAD)
-	start_s = 303.0
+	start_s = 100.0
 	line_pace = 16.5
 	lost_beyond = 7.0
 	camera_near = 18.0
@@ -69,6 +69,12 @@ func build() -> void:
 	dressing.build(self)
 	for p in pieces:
 		p.reset_piece()
+
+
+## Every bend but the kink goes right. The front place is on the inside, so the player who trails on points,
+## who starts there, gets the better line and not the worse one.
+func grid_transform(slot: int) -> Transform3D:
+	return road_transform(start_s - 3.0 - slot * 4.2, 2.6 if slot % 2 == 0 else -2.6)
 
 
 func _build_ground() -> void:
@@ -104,7 +110,7 @@ func _add_drops() -> void:
 		add_child(board)
 		board.setup(self, d[0], d[1], d[2], d[3], d[4])
 		small_drops.append(board)
-	for d: Array in [["Loose stone, high road", 104.0, 10.8, -2.4], ["Loose stone, ledge", 22.0, 10.8, -3.0]]:
+	for d: Array in [["Loose stone, high road", 114.0, 10.8, -2.4], ["Loose stone, ledge", 22.0, 10.8, -3.0]]:
 		var stone := LooseStone.new()
 		add_child(stone)
 		stone.setup(self, d[0], d[1], -1.0, d[2], d[3])
