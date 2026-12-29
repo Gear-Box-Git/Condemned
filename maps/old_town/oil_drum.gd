@@ -3,11 +3,12 @@ extends SmallDrop
 ## A drum that rolls off the pavement into a lane and stops there on its side. It weighs
 ## little, so a car can shunt it, at a price.
 
-const MODEL := "res://maps/old_town/models/drops.glb"
 const DRUM_RADIUS := 0.3
 const START_LATERAL := 10.7
 const START_HEIGHT := 0.9
 
+## Another map may bring its own, with the same node names.
+var model := "res://maps/old_town/models/drops.glb"
 var _body: RigidBody3D
 var _from := Vector3.ZERO
 var _roll := Vector3.RIGHT
@@ -42,7 +43,7 @@ func setup(map: GameMap, label: String, s: float, side: float, lateral: float) -
 	tube.height = 0.88
 	shape.shape = tube
 	_body.add_child(shape)
-	var root := (load(MODEL) as PackedScene).instantiate()
+	var root := (load(model) as PackedScene).instantiate()
 	MatLib.apply(root)
 	var m := root.find_child("drum") as MeshInstance3D
 	m.owner = null

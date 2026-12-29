@@ -6,9 +6,10 @@ extends RefCounted
 ## UV is in metres: u across (0 at the centre line, right positive), v along.
 
 
-## `profile` is an array of Vector2(lateral, height) from left to right.
+## `profile` is an array of Vector2(lateral, height) from left to right. Pass `v_from` when
+## a road is built in parts, so markings and wear carry on across the joins.
 static func sweep(
-	line: TrackLine, profile: PackedVector2Array, s_from := 0.0, s_to := -1.0, step := 1.5
+	line: TrackLine, profile: PackedVector2Array, s_from := 0.0, s_to := -1.0, step := 1.5, v_from := 0.0
 ) -> ArrayMesh:
 	var span := line.length if s_to < 0.0 else (s_to - s_from)
 	var rows := maxi(int(ceil(span / step)), 1)
@@ -21,7 +22,7 @@ static func sweep(
 		var p := line.point(at)
 		var right := line.right(at)
 		for v in profile:
-			st.set_uv(Vector2(v.x, span * r / rows))
+			st.set_uv(Vector2(v.x, v_from + span * r / rows))
 			st.add_vertex(p + right * v.x + Vector3.UP * v.y)
 	var w := profile.size()
 	for r in rows:
