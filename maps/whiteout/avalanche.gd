@@ -430,6 +430,8 @@ func _on_falling(piece: int) -> void:
 func _on_impact(piece: int, at: Vector3, strength: float) -> void:
 	if piece != index or strength < 0.6:
 		return
+	if at.distance_to(CHALET) < 12.0:
+		Sfx.play(&"timber_collapse", at, strength)
 	for i in 7:
 		var a := TAU * i / 7.0
 		var p := at + Vector3(cos(a) * 14.0, 1.5, sin(a) * 9.0)

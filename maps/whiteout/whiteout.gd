@@ -32,7 +32,7 @@ func build() -> void:
 	)
 	routes = RouteMap.new(line, HALF_ROAD)
 	routes.grip = 1.0 - SNOW_SLICK
-	start_s = 26.0
+	start_s = 17.0
 	line_pace = 16.5
 	lost_beyond = 6.0
 	kill_y = -1.5

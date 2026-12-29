@@ -122,6 +122,7 @@ Ski village in low sun, log chalets with lit windows, snow banks and red poles. 
 - **B Cable car:** tower falls, two red cabins on the bottom straight.
 - **C Frozen pond:** breaks into sheets, each sinks after one car.
 - Job: beat the avalanche down.
+- As built: 583 m lap, about 28 s, 29 with everything down. Packed snow takes a little grip and the pond ice more. The avalanche lifts 84 m of the top straight by 4.7 m, and the chalet inside the first hairpin is gone. The two cabins lie on opposite sides of the bottom straight 37 m apart, each leaving nearly 7 m, so they make a slow S. The broken pond has two lanes of four sheets and a 3.9 m shelf along the village shore that never sinks.
 
 ### Final Call
 Abandoned airport at sunset, terminal and round hangars. Wide fast triangle, runway along the south.
