@@ -41,6 +41,8 @@ Every asset in the repository is listed here with its source and licence. Origin
 | `maps/blast_pit/models/terrain.glb`, `rocks.glb`, `conveyor.glb`, `truck.glb` | Original, built by `tools/blender/build_blast_pit.py`. The dump truck is an invented one, not a real model | MIT |
 | `maps/blast_pit/models/yard.glb`, `drops.glb` | Original, built by `tools/blender/build_blast_pit.py props` | MIT |
 | `maps/blast_pit/layout.json`, `scatter.json` | Original, where each rock lies, written by `tools/blender/pit_rocks.py` and `pit_scatter.py` | MIT |
+| `maps/top_deck/models/*.glb` | Original, built by `tools/blender/build_top_deck.py`: roof edge, props, parked cars (invented, not real models), tank, spiral ramp, rubble, signs, taller city blocks | MIT |
+| `maps/top_deck/*.gdshader` | Original | MIT |
 
 ## Sound
 
