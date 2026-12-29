@@ -15,7 +15,7 @@ func test_landslide_scree_takes_every_car_to_the_low_road() -> void:
 	var through := {}
 	for tick in 60 * 16:
 		await get_tree().physics_frame
-		m._track_progress()
+		m._track_progress(1.0 / 60.0)
 		for c in m.cars:
 			if not through.has(c.player) and c.spot.branch < 0 and m.map.routes.main.delta(way.s_from, c.spot.s) < 12.0:
 				(m.drivers[c.player] as BotDriver)._branch = 0

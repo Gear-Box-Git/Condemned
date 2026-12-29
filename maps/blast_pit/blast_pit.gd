@@ -71,12 +71,6 @@ func build() -> void:
 		p.reset_piece()
 
 
-## Every bend but the kink goes right. The front place is on the inside, so the player who trails on points,
-## who starts there, gets the better line and not the worse one.
-func grid_transform(slot: int) -> Transform3D:
-	return road_transform(start_s - 3.0 - slot * 4.2, 2.6 if slot % 2 == 0 else -2.6)
-
-
 func _build_ground() -> void:
 	var line := routes.main
 	var haul := MatLib.get_material(&"pit_road")
