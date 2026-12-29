@@ -16,6 +16,7 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 - Music: three more race tracks and a menu track; the music goes muffled while paused
 - All six weapons with models, effects, counters and bot use: rivet gun, dynamite, ball and chain, magnet, wet cement and breaker. Pick-ups show what they give; dents and set cement stay until the match ends
 - The pickup is a little quicker and grips better, so all three cars win about as often in bot matches. `tools/car_balance.sh` measures this on any map
+- The tow from the car ahead lasts long enough to get past, and the front of the grid starts on the outside of the first bend, so starting in front matters less
 - Bots move out of line when a car with a breaker or rivet gun is close behind them
 - Last Ride: a dusk funfair on a figure of eight. The big wheel rolls through the crossing, the coaster folds over the back straight, the carousel waltzes into the left loop.
 - Blast Pit: a stepped quarry with a steep climb. A landslide buries the high road in boulders and opens a way down the scree, a conveyor snaps over the right bend, and a runaway dump truck rolls onto the low road.
