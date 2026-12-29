@@ -31,7 +31,7 @@ func setup(map: GameMap, label: String, s: float, side: float, lateral: float) -
 	_body = RigidBody3D.new()
 	_body.mass = 38.0
 	_body.collision_layer = 0
-	_body.collision_mask = Car.LAYER_GROUND | Car.LAYER_SCENERY | Car.LAYER_CAR | Car.LAYER_DEBRIS
+	_body.collision_mask = 0
 	_body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	_body.freeze = true
 	_body.angular_damp = 1.2
@@ -66,6 +66,7 @@ func _pose(t: float) -> void:
 
 func _land() -> void:
 	_body.collision_layer = Car.LAYER_DEBRIS
+	_body.collision_mask = Car.LAYER_GROUND | Car.LAYER_SCENERY | Car.LAYER_CAR | Car.LAYER_DEBRIS
 	_body.freeze = false
 	_body.sleeping = true
 	_body.add_to_group(&"bot_avoid")

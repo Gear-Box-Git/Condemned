@@ -348,7 +348,7 @@ def make_all():
         },
         "street": {
             "barrel": barrel(lin(86, 100, 104)), "dumpster": dumpster(), "fence": fence(), "tyre": tyre(),
-            "pallet": pallet(), "crate": crate(), "manhole": manhole(), "drain": drain(), "hydrant": hydrant(),
+            "pallet": pallet(), "crate": crate(), "manhole": manhole(), "drain": drain(), "hydrant": hydrant(), "barrier": barrier(),
         },
     }
 
@@ -422,3 +422,25 @@ def drops():
     out["sign_post"] = sign_post()
     out["drum"] = barrel(lin(150, 62, 44))
     return out
+
+
+def barrier():
+    """Cast concrete road barrier, 3 m, scuffed along the top."""
+    g = Geo(61)
+    half = [(0.30, 0.0), (0.30, 0.09), (0.17, 0.32), (0.10, 0.80), (0.08, 0.84)]
+    prof = [(-x, y) for x, y in half] + [(x, y) for x, y in half[::-1]]
+    run = 0.0
+    for (z0, y0), (z1, y1) in zip(prof, prof[1:]):
+        ln = np.hypot(z1 - z0, y1 - y0)
+        a = [v3(-1.48, y0, z0), v3(1.48, y0, z0), v3(1.48, y1, z1), v3(-1.48, y1, z1)]
+        shade = (1.0, 1.0, 1.0, 0.7 if min(y0, y1) < 0.1 else 1.0)
+        g.quad("concrete", *a[::-1], uv=[(-1.48, -run - ln), (1.48, -run - ln), (1.48, -run), (-1.48, -run)], col=shade)
+        run += ln
+    for x in (-1.48, 1.48):
+        pts = [v3(x, y, z) for z, y in (prof if x > 0 else prof[::-1])]
+        for k in range(1, len(pts) - 1):
+            tri = [pts[0], pts[k], pts[k + 1]]
+            g.tri("concrete", tri, [(p[2], -p[1]) for p in tri])
+    for x in (-0.8, 0.8):
+        g.box(PAINT, (x, 0.86, 0), (0.12, 0.05, 0.03), None, IRON)
+    return g

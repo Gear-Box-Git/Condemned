@@ -15,7 +15,7 @@ const RING := [
 	[62.0, -1, "house_b", 0.3, ""],
 	[304.0, -1, "house_i", 0.4, ""],
 	[271.0, -1, "house_g", 0.4, "brick_dark"],
-	[9.0, 1, "house_g", 2.0, ""],
+	[9.0, 1, "house_g", 3.4, ""],
 	[27.0, 1, "house_f", 0.4, ""],
 	[45.0, 1, "house_a", 0.3, "plaster_mint"],
 	[63.5, 1, "house_g", 0.5, ""],
@@ -24,7 +24,7 @@ const RING := [
 	[122.0, 1, "house_b", 6.5, "brick_red"],
 	[158.0, 1, "house_c", 9.0, ""],
 	[171.0, 1, "house_g", 5.0, "brick_cream"],
-	[187.0, 1, "house_f", 3.0, "brick_red"],
+	[187.0, 1, "house_f", 3.4, "brick_red"],
 	[203.0, 1, "house_e", 1.5, ""],
 	[222.0, 1, "house_d", 0.8, "brick_cream"],
 	[240.0, 1, "house_g", 0.6, "plaster_flaking"],
@@ -32,9 +32,9 @@ const RING := [
 	[275.0, 1, "house_h", 0.6, ""],
 	[291.0, 1, "house_a", 0.5, ""],
 	[308.0, 1, "house_c", 0.6, "plaster_ochre"],
-	[325.0, 1, "house_f", 3.0, ""],
+	[325.0, 1, "house_f", 3.4, ""],
 	[339.0, 1, "house_g", 5.0, "brick_red"],
-	[352.0, 1, "house_i", 3.0, "brick_dark"],
+	[352.0, 1, "house_i", 3.4, "brick_dark"],
 	[367.0, 1, "house_f", 5.0, "plaster_flaking"],
 ]
 const FAR_HOUSES := ["house_d", "house_e", "house_h", "house_i", "house_a", "house_d", "house_c", "house_h", "house_b"]
@@ -61,6 +61,7 @@ func build(for_map: GameMap) -> void:
 		road.set_shader_parameter(&"lap", line.length)
 	_light()
 	_houses()
+	_edge()
 	_crane()
 	_lamps()
 	_plants()
@@ -83,8 +84,9 @@ func _light() -> void:
 	sun.shadow_normal_bias = 1.2
 	# The lens is never closer than 17 m, so two splits cover what four would.
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 150.0
-	sun.directional_shadow_split_1 = 0.34
+	sun.directional_shadow_max_distance = 230.0
+	sun.directional_shadow_split_1 = 0.25
+	sun.directional_shadow_fade_start = 0.85
 	sun.directional_shadow_blend_splits = true
 	add_child(sun)
 
@@ -312,6 +314,42 @@ func _is_taken(at: Vector3, reach: float) -> bool:
 	return _taken.any(func(t: Array) -> bool: return at.distance_to(t[0]) < t[1] + reach)
 
 
+## The town's outer edge: concrete barriers round the bends, hoardings between houses on
+## the straights. It is one unbroken wall to a car, so whoever runs wide slides along it
+## instead of getting lost between the houses.
+func _edge() -> void:
+	var body := StaticBody3D.new()
+	body.collision_layer = Car.LAYER_SCENERY
+	body.collision_mask = 0
+	add_child(body)
+	var s := 0.0
+	while s < line.length - 1.0:
+		var bend := s < 18.0 or s > 316.0 or (s > 111.0 and s < 193.0)
+		var lateral := 15.8 if bend else 14.1
+		var from := line.point(s, lateral)
+		# Step so the panels meet on the outside of the curve.
+		var next := s + 0.5
+		var span := 2.98 if bend else 3.95
+		while line.point(next, lateral).distance_to(from) < span:
+			next += 0.05
+		var to := line.point(next, lateral)
+		var mid := (from + to) * 0.5
+		mid.y = 0.0
+		var out := (to - from).cross(Vector3.UP).normalized()
+		var at := Transform3D(Basis.looking_at(out), mid)
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(span + 0.5, 1.7, 0.5)
+		shape.shape = box
+		shape.transform = at.translated(Vector3.UP * 0.85)
+		body.add_child(shape)
+		if not _is_taken(mid, -1.2):
+			if bend:
+				at = at.rotated_local(Vector3.UP, _rng.randf_range(-0.03, 0.03))
+			_scatter("street", "barrier" if bend else "fence", at)
+		s = next
+
+
 func _crane() -> void:
 	var at := _beside(149.0, 27.0, 0.0)
 	at.basis = at.basis.rotated(Vector3.UP, PI)
@@ -423,16 +461,14 @@ func _wrecks() -> void:
 		[344.0, -13.6, "saloon", 1.2],
 		[14.0, -17.5, "pickup", 0.5],
 		[126.0, -13.2, "saloon_b", 1.75],
-		[213.5, 13.6, "pickup", 1.45],
-		[72.0, 15.5, "saloon", 0.3],
 		[247.0, -14.0, "saloon", 1.6],
-		[299.0, 14.6, "saloon_b", 0.2],
-		[333.0, 16.5, "saloon", 2.4],
-		[180.0, 17.5, "pickup", 1.1],
-		[108.0, 19.0, "saloon_b", 0.4],
 		[158.0, -17.0, "pickup", 0.7],
 		[166.0, -20.5, "saloon", 1.9],
-		[172.0, -16.0, "saloon_b", 2.6]
+		[172.0, -16.0, "saloon_b", 2.6],
+		[137.0, 19.0, "saloon", 1.2],
+		[180.0, 19.5, "pickup", 1.1],
+		[332.5, 19.5, "saloon_b", 2.4],
+		[359.5, 19.5, "saloon", 0.6]
 	]:
 		var at := _beside(w[0], w[1], w[3])
 		at.origin.y = -0.03
@@ -483,22 +519,6 @@ func _litter() -> void:
 	for k in 14:
 		var p := Vector3(36.5 + _rng.randfn(0.0, 1.3), 0, -0.5 + _rng.randfn(0.0, 1.1))
 		_scatter("street", "tyre", Transform3D(Basis(Vector3.UP, k * 1.0), p + Vector3.UP * 0.2 * (k % 3)))
-	# Hoardings close some of the alleys.
-	for f: Array in [
-		[17.8, 1, 15.5, 3],
-		[54.0, 1, 17.0, 2],
-		[72.0, 1, 18.5, 2],
-		[90.2, 1, 17.5, 2],
-		[231.0, 1, 17.0, 2],
-		[249.0, 1, 16.6, 2],
-		[266.5, 1, 16.0, 2],
-		[283.0, 1, 17.5, 2],
-		[299.5, 1, 17.0, 2]
-	]:
-		for k: int in f[3]:
-			var at := _beside(f[0], f[2] * f[1])
-			at.origin += at.basis.x * (k - (f[3] - 1) * 0.5) * 4.0
-			_scatter("street", "fence", at)
 	# Yards: barrels, tyres, pallets and crates in heaps.
 	for spot: Vector2 in [
 		Vector2(47, -19),
