@@ -3,6 +3,9 @@ extends Node3D
 ## Runs one match on one map: grid, countdown, red line, knockouts, demolition choices,
 ## scoring, next round. Rules live in MatchRules; this gives them a clock and a world.
 
+## Play is over. Always holds mode, map_id, winner and points; a mode may add more.
+signal finished(result: Dictionary)
+
 enum Phase { IDLE, COUNTDOWN, RACING, ROUND_OVER, MATCH_OVER }
 
 const ROUND_SECONDS := 40.0
@@ -37,7 +40,7 @@ var _pickups: Array[WeaponPickup] = []
 func setup(for_config: GameConfig) -> void:
 	config = for_config
 	rng.seed = config.match_seed
-	rules = MatchRules.new(config.points_target)
+	rules = _make_rules()
 	map = GameMap.create(config.map_id)
 	add_child(map)
 	map.build()
@@ -54,7 +57,10 @@ func setup(for_config: GameConfig) -> void:
 		add_child(car)
 		Sfx.attach_car(car)
 		cars.append(car)
-		if config.is_bot(p):
+		Looks.apply(car.visual, config.looks[p])
+		if config.is_empty_seat(p):
+			drivers.append(null)
+		elif config.is_bot(p):
 			drivers.append(BotDriver.new(car, map, config.bot_skill, config.match_seed * 31 + p))
 		else:
 			drivers.append(HumanDriver.new(config.devices[p]))
@@ -70,6 +76,22 @@ func setup(for_config: GameConfig) -> void:
 			pick.global_position = map.road_transform(spot.x, spot.y, 0.0).origin
 			_pickups.append(pick)
 	Bus.panel_lost.connect(_on_panel_lost)
+
+
+func _make_rules() -> MatchRules:
+	return MatchRules.new(config.points_target, config.seats())
+
+
+## False where points mean nothing, so the HUD can leave the scores out.
+func shows_scores() -> bool:
+	return true
+
+
+func result() -> Dictionary:
+	return {
+		"mode": config.mode, "map_id": config.map_id, "winner": rules.match_winner,
+		"points": rules.points.duplicate(), "seats": rules.seats.duplicate()
+	}
 
 
 func start_match() -> void:
@@ -96,11 +118,7 @@ func _begin_round() -> void:
 	)
 	for car in cars:
 		if not order.has(car.player):
-			car.out = true
-			car.freeze = true
-			car.collision_layer = 0
-			car.hide()
-			car.global_position = Vector3(0, -500, 0)
+			_park(car)
 	for slot in order.size():
 		var car := cars[order[slot]]
 		car.start_fresh(map.grid_transform(slot))
@@ -118,6 +136,15 @@ func _begin_round() -> void:
 	clock = 3.0 if rules.round_number == 1 else 2.0
 	_last_count = 0
 	Bus.round_started.emit(rules.round_number, rules.is_decider)
+
+
+## Takes a car out of play without a knockout.
+func _park(car: Car) -> void:
+	car.out = true
+	car.freeze = true
+	car.collision_layer = 0
+	car.hide()
+	car.global_position = Vector3(0, -500, 0)
 
 
 func _physics_process(dt: float) -> void:
@@ -153,6 +180,7 @@ func _physics_process(dt: float) -> void:
 				if rules.match_winner >= 0:
 					phase = Phase.MATCH_OVER
 					Bus.match_ended.emit(rules.match_winner, rules.points)
+					finished.emit(result())
 				else:
 					_begin_round()
 
@@ -161,6 +189,8 @@ func _poll(dt: float) -> void:
 	var pack := live()
 	for car in cars:
 		var d: Variant = drivers[car.player]
+		if d == null:
+			continue
 		if d is BotDriver:
 			if not car.out:
 				d.poll(car.input, pack.filter(func(c: Car) -> bool: return c != car), dt)
