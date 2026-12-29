@@ -75,3 +75,7 @@ Its hub and cabins stop cars. The lattice overhead has no collision, so resets, 
 ## 17. The roof is a chain of rigid slabs, and the line follows it
 
 When Top Deck's roof drops, everything on it moves with its slab, and the centre line, camera, bots and pick-ups are lowered to match. Distances along the lap are not measured again, so nobody's place changes. Cars standing on the slab ride it down: wrecking half the map at once would punish drivers who had nowhere to go.
+
+## 18. Every reset leaves room for a jump
+
+A map can say how fast a stretch must be driven. Where that is 20 m/s or more, a car is never put back inside the stretch, because it could not reach the speed again. Spillway's broken crest is the first place that needs it.
