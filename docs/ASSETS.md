@@ -35,6 +35,8 @@ Every asset in the repository is listed here with its source and licence. Origin
 | `maps/old_town/models/chimney.glb`, `chimney_bits.glb` | Original, built by `tools/blender/build_old_town.py chimney` | MIT |
 | `maps/old_town/models/block_b.glb` | Original, built by `tools/blender/build_old_town.py block`: the house the wrecking ball knocks down, cut into 54 slabs | MIT |
 | `maps/old_town/models/gas_main.glb` | Original, built by `tools/blender/build_old_town.py gas`: broken pipe, road slabs and setts | MIT |
+| `maps/last_ride/models/wheel.glb`, `coaster.glb`, `carousel.glb` | Original, built by `tools/blender/build_last_ride.py`, standing and wrecked versions | MIT |
+| `maps/last_ride/models/tents.glb`, `stalls.glb`, `yard.glb`, `drops.glb` | Original, built by `tools/blender/build_last_ride.py props`. Signs show shapes, no words or brands | MIT |
 
 ## Sound
 

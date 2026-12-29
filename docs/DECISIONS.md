@@ -63,3 +63,11 @@ The weapon hovers over its plate, and a row of three always offers three kinds. 
 ## 14. Marks on the road are low and capped
 
 Dynamite dents (9 cm lip) and set cement (13 cm) are real bumps that last the match, but no more than 14 and 8 at a time, and tests drive every car over them at full speed. They can never close a route.
+
+## 15. A crossing is two passes of one line
+
+Last Ride's road meets itself on the level. It stays one centre line: a car's place is always looked up near its last place, so the two passes never swap, and cutting across a loop gains nothing. The open points of the loops have no barriers because the wheel and the carousel come through there.
+
+## 16. The fallen wheel is solid only where it stands
+
+Its hub and cabins stop cars. The lattice overhead has no collision, so resets, which look for the road from above, cannot put a car on top of it. It fades while anyone drives beneath.
