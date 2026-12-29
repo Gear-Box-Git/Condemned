@@ -95,7 +95,10 @@ func _frame(t: float) -> Transform3D:
 	var turn := Basis(Vector3.UP, _yaw * smoothstep(0.3, 1.0, k))
 	var tip := deg_to_rad(keyed(KEYS, 3, t))
 	# It comes to rest on one shoulder.
-	var roll := -0.13 * smoothstep(0.55, 1.0, k) + 0.03 * sin(t * 5.0) * smoothstep(0.2, 1.0, t) * (1.0 - smoothstep(2.0, 3.0, t))
+	var roll := (
+		-0.13 * smoothstep(0.55, 1.0, k)
+		+ 0.03 * sin(t * 5.0) * smoothstep(0.2, 1.0, t) * (1.0 - smoothstep(2.0, 3.0, t))
+	)
 	return Transform3D(turn * Basis(Vector3.RIGHT, tip) * Basis(Vector3.BACK, roll), at)
 
 

@@ -71,3 +71,7 @@ Last Ride's road meets itself on the level. It stays one centre line: a car's pl
 ## 16. The fallen wheel is solid only where it stands
 
 Its hub and cabins stop cars. The lattice overhead has no collision, so resets, which look for the road from above, cannot put a car on top of it. It fades while anyone drives beneath.
+
+## 17. What is over the road dissolves, its shadow stays
+
+Breaker's Beach races inside a ship, under a crane. `SeeThrough` thins out decks, the bridge and girders while they stand between the camera and the pack, and leaves their shadows on the sand, so it still feels like being indoors. The camera never has to dive under a roof.

@@ -12,9 +12,19 @@ const PLATES := [["plate_a", 0.55, 1.75], ["plate_b", 0.25, 1.75]]
 const HALF_LANE := 3.4
 ## Middle of the way out, in world x and z.
 const LANE := [
-	Vector2(-11, -15.6), Vector2(-3, -13.2), Vector2(5.5, -8.8), Vector2(13.5, -2.6), Vector2(21.5, 2.4),
-	Vector2(31, 5.2), Vector2(44, 6), Vector2(60, 5.4), Vector2(74, 6.4), Vector2(85, 10.4),
-	Vector2(92.5, 16.6), Vector2(96.2, 23), Vector2(96, 28.5)
+	Vector2(-11, -15.6),
+	Vector2(-3, -13.2),
+	Vector2(5.5, -8.8),
+	Vector2(13.5, -2.6),
+	Vector2(21.5, 2.4),
+	Vector2(31, 5.2),
+	Vector2(44, 6),
+	Vector2(60, 5.4),
+	Vector2(74, 6.4),
+	Vector2(85, 10.4),
+	Vector2(92.5, 16.6),
+	Vector2(96.2, 23),
+	Vector2(96, 28.5)
 ]
 
 var branch: RouteMap.Branch

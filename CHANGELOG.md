@@ -18,3 +18,4 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 - The pickup is a little quicker and grips better, so all three cars win about as often in bot matches. `tools/car_balance.sh` measures this on any map
 - Bots move out of line when a car with a breaker or rivet gun is close behind them
 - Last Ride: a dusk funfair on a figure of eight. The big wheel rolls through the crossing, the coaster folds over the back straight, the carousel waltzes into the left loop.
+- Breaker's Beach: a long loop through a scrapped ship. The bridge slides off and pinches the lower road, the hull's side folds down into a way out, and a gantry crane drops a propeller on the right bend
