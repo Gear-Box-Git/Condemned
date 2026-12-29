@@ -10,8 +10,18 @@ const FLAT_POOL := 8
 const WORLD_POOL := 24
 ## How far each stem waits before joining, as (starts, fully in) of the intensity.
 const STEM_RANGE: Array[Vector2] = [Vector2(-1.0, 0.0), Vector2(0.06, 0.14), Vector2(0.26, 0.42), Vector2(0.58, 0.78)]
-const MUSIC_DB := -3.0
-const ENGINES_DB := 1.0
+## Bus.weapon_moment, as "weapon what", and the event that answers it.
+const MOMENTS := {
+	"rivet_gun chip": &"chip", "dynamite land": &"dynamite_land",
+	"ball_and_chain drop": &"chain_drop", "ball_and_chain hit": &"chain_hit",
+	"ball_and_chain clang": &"chain_clang", "ball_and_chain release": &"chain_release",
+	"magnet hum": &"magnet_hum", "magnet grab": &"magnet_grab",
+	"magnet throw": &"magnet_throw", "magnet hit": &"metal_medium",
+	"wet_cement pour": &"cement_pour", "wet_cement splash": &"cement_splash", "wet_cement set": &"cement_set",
+	"breaker charge": &"breaker_charge", "breaker hit": &"breaker_hit", "breaker miss": &"breaker_miss"
+}
+const MUSIC_DB := 0.0
+const ENGINES_DB := -0.5
 
 ## True when playing would be wasted. Tests may turn it off.
 var silent := false
@@ -31,7 +41,14 @@ var _known_missing := {}
 var _later: Array[Array] = []
 var _last_hit := {"time": -1.0, "at": Vector3.INF, "strength": 0.0}
 
+## Files to load, one a frame, so the first collapse does not stall the game.
+var _to_load := PackedStringArray()
+
 var _music: AudioStreamPlayer
+var _muffle := AudioEffectLowPassFilter.new()
+## The track in the player, and the one play_music() asked for by name.
+var _track := &""
+var _named_track := &""
 var _stems: AudioStreamSynchronized
 var _stem_level: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var _music_on := false
@@ -39,10 +56,12 @@ var _music_fade := 0.0
 var _asked := 0.0
 var _racing := false
 var _overtime := false
+var _decider := false
 var _charges := {}
 var _alive := 4
 
 var _wind: AudioStreamPlayer
+var _place: AudioStreamPlayer
 var _alarm: AudioStreamPlayer
 var _alarm_level := 0.0
 ## bus -> [depth now, depth wanted, seconds to hold, dB per second back]
@@ -65,6 +84,7 @@ func _ready() -> void:
 		_world.append(p)
 	_music = _flat_player(&"Music")
 	_wind = _flat_player(&"Effects")
+	_place = _flat_player(&"Effects")
 	_alarm = _flat_player(&"Effects")
 	_alarm.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_listen()
@@ -114,6 +134,34 @@ func play(event: StringName, at := Vector3.INF, strength := 1.0) -> void:
 	player.play()
 
 
+## A long noise that belongs to something in the world: fire, water, a rolling wheel. Call it
+## whenever the level or pitch changes; 0 stops it, and it goes when the node goes.
+## Loops are in SoundBank.OBJECT_LOOPS.
+func loop_on(node: Node3D, id: StringName, level := 1.0, pitch := 1.0) -> void:
+	if silent or not is_instance_valid(node):
+		return
+	var title := "Loop_" + id
+	var p := node.get_node_or_null(title) as AudioStreamPlayer3D
+	if level <= 0.001:
+		if p:
+			p.stop()
+		return
+	if p == null:
+		if not SoundBank.OBJECT_LOOPS.has(id):
+			push_warning("No loop called %s" % id)
+			return
+		p = AudioStreamPlayer3D.new()
+		p.name = title
+		p.bus = &"Effects"
+		p.stream = bank.stream(SoundBank.loop_file(id))
+		place_in_world(p, 40.0)
+		node.add_child(p)
+	p.volume_db = linear_to_db(minf(level, 1.0))
+	p.pitch_scale = clampf(pitch, 0.25, 4.0)
+	if not p.playing:
+		p.play(randf() * p.stream.get_length() if p.stream else 0.0)
+
+
 ## Engine, tyre and scrape loops follow the car until it leaves the tree.
 func attach_car(car: Car) -> void:
 	if voices.is_empty():
@@ -131,8 +179,10 @@ func set_music_intensity(level: float) -> void:
 	_asked = clampf(level, 0.0, 1.0)
 
 
-## Starts by itself with a round. Menus may call these.
-func play_music() -> void:
+## Starts by itself with a round. Menus may call these. With no name the map picks the track,
+## and with no map it is the menu track.
+func play_music(track := &"") -> void:
+	_named_track = track if SoundBank.TRACKS.has(track) else &""
 	_music_on = true
 
 
@@ -146,6 +196,8 @@ func music_intensity() -> float:
 		own += 0.22 if _charges[piece] >= MatchRules.CHARGES_TO_FALL else 0.07 * _charges[piece]
 	if _overtime:
 		own += 0.28
+	if _decider:
+		own += 0.2
 	if _racing and _alive <= 2:
 		own += 0.16
 	elif _racing and _alive == 3:
@@ -185,6 +237,11 @@ func _make_buses() -> void:
 			var i := AudioServer.bus_count - 1
 			AudioServer.set_bus_name(i, pair[0])
 			AudioServer.set_bus_send(i, pair[1])
+	# Heard through a wall while the game is paused.
+	_muffle.cutoff_hz = 700.0
+	var music := AudioServer.get_bus_index(&"Music")
+	AudioServer.add_bus_effect(music, _muffle)
+	AudioServer.set_bus_effect_enabled(music, AudioServer.get_bus_effect_count(music) - 1, false)
 	for i in AudioServer.get_bus_effect_count(0):
 		if AudioServer.get_bus_effect(0, i) is AudioEffectHardLimiter:
 			return
@@ -272,6 +329,9 @@ func _process(dt: float) -> void:
 			if _later[i][0] <= _clock:
 				var due: Array = _later.pop_at(i)
 				play(due[1], due[2], due[3])
+	if not _to_load.is_empty():
+		bank.stream(_to_load[-1])
+		_to_load.resize(_to_load.size() - 1)
 	for who: StringName in _ducks:
 		var d: Array = _ducks[who]
 		d[2] -= dt
@@ -285,16 +345,23 @@ func _process(dt: float) -> void:
 
 func _update_music(dt: float) -> void:
 	# With the cars gone the match is over, unless a menu asked for music.
-	var wanted := _music_on and (not voices.is_empty() or _asked > 0.0)
-	_music_fade = move_toward(_music_fade, 1.0 if wanted else 0.0, dt / (0.4 if wanted else 2.0))
+	var wanted := _music_on and (not voices.is_empty() or _asked > 0.0 or _named_track != &"")
+	var next := _wanted_track()
+	if _music.playing and next != _track:
+		wanted = false
+	_music_fade = move_toward(_music_fade, 1.0 if wanted else 0.0, dt / (0.4 if wanted else (0.7 if _music_on else 2.0)))
 	if _music_fade <= 0.0:
 		if _music.playing:
 			_music.stop()
 		return
 	if not _music.playing:
-		_start_music()
+		_start_music(next)
+	var music := AudioServer.get_bus_index(&"Music")
+	var paused := get_tree().paused and not voices.is_empty()
+	if AudioServer.is_bus_effect_enabled(music, 0) != paused:
+		AudioServer.set_bus_effect_enabled(music, 0, paused)
 	var level := music_intensity()
-	for i in SoundBank.STEMS.size():
+	for i: int in SoundBank.TRACKS[_track].size():
 		var span := STEM_RANGE[i]
 		var want := smoothstep(span.x, span.y, level)
 		_stem_level[i] = move_toward(_stem_level[i], want, dt / (0.7 if want > _stem_level[i] else 2.5))
@@ -302,12 +369,20 @@ func _update_music(dt: float) -> void:
 	_music.volume_db = MUSIC_DB + linear_to_db(_music_fade) - _ducks[&"music"][0]
 
 
-func _start_music() -> void:
-	if _stems == null:
-		_stems = AudioStreamSynchronized.new()
-		_stems.stream_count = SoundBank.STEMS.size()
-		for i in SoundBank.STEMS.size():
-			_stems.set_sync_stream(i, bank.stream(SoundBank.stem_file(SoundBank.STEMS[i])))
+func _wanted_track() -> StringName:
+	if _named_track != &"":
+		return _named_track
+	var map := _map()
+	return SoundBank.MENU_TRACK if map == null else SoundBank.MAPS.get(map.id, {}).get("track", &"notice")
+
+
+func _start_music(track: StringName) -> void:
+	_track = track
+	var stems: Array = SoundBank.TRACKS[track]
+	_stems = AudioStreamSynchronized.new()
+	_stems.stream_count = stems.size()
+	for i in stems.size():
+		_stems.set_sync_stream(i, bank.stream(SoundBank.stem_file(track, stems[i])))
 	_music.stream = _stems
 	_music.play()
 
@@ -323,18 +398,20 @@ func _update_ambience(dt: float) -> void:
 		if runner and runner.line and runner.line.active:
 			danger = maxf(danger, 1.0 - clampf((v.car.race_s - runner.line.race_s - 3.0) / 13.0, 0.0, 1.0))
 	_loop(_wind, &"wind", 0.0 if voices.is_empty() else lerpf(0.35, 0.8, clampf(pace, 0.0, 1.0)))
+	var map := _map()
+	_loop(_place, &"", 0.0 if map == null else 0.9, SoundBank.place_file(map.id) if map else "")
 	_alarm_level = move_toward(_alarm_level, danger, dt * 4.0)
 	_loop(_alarm, &"line_alarm", _alarm_level * 0.7)
 
 
-func _loop(p: AudioStreamPlayer, id: StringName, level: float) -> void:
+func _loop(p: AudioStreamPlayer, id: StringName, level: float, path := "") -> void:
 	if level <= 0.001:
 		if p.playing:
 			p.stop()
 		return
 	p.volume_db = linear_to_db(level)
 	if not p.playing:
-		p.stream = bank.stream(SoundBank.loop_file(id))
+		p.stream = bank.stream(path if path != "" else SoundBank.loop_file(id))
 		p.play()
 
 
@@ -355,13 +432,14 @@ func _listen() -> void:
 	Bus.choice_made.connect(_on_choice_made)
 	Bus.piece_cracked.connect(_on_piece_cracked)
 	Bus.piece_warning.connect(_on_piece_warning)
-	Bus.piece_falling.connect(func(piece: int) -> void: play(&"fall", _piece_at(piece)))
+	Bus.piece_falling.connect(func(piece: int) -> void: play(_moment(piece, &"fall"), _piece_at(piece)))
 	Bus.piece_impact.connect(_on_piece_impact)
 	Bus.piece_down.connect(_on_piece_down)
 	Bus.small_drop_warning.connect(func(at: Vector3, _s: float) -> void: play(&"small_warning", at + Vector3.UP * 5.0))
 	Bus.small_drop_landed.connect(_on_small_drop_landed)
 	Bus.weapon_picked.connect(func(car: Car, _w: StringName) -> void: play(&"pickup", car.global_position))
 	Bus.weapon_fired.connect(_on_weapon_fired)
+	Bus.weapon_moment.connect(_on_weapon_moment)
 	Bus.explosion.connect(_on_explosion)
 	Bus.round_ended.connect(_on_round_ended)
 	Bus.match_ended.connect(_on_match_ended)
@@ -372,12 +450,15 @@ func _new_match() -> void:
 	_later.clear()
 	_overtime = false
 	_racing = false
+	_decider = false
 	_alive = 4
+	_named_track = &""
 
 
-func _on_round_started(_number: int, _decider: bool) -> void:
+func _on_round_started(_number: int, is_decider: bool) -> void:
 	_racing = false
 	_overtime = false
+	_decider = is_decider
 	_alive = 0
 	for v in voices:
 		_alive += 0 if v.car.out else 1
@@ -386,6 +467,13 @@ func _on_round_started(_number: int, _decider: bool) -> void:
 		# A match can start on a map that is already in pieces.
 		for i in map.pieces.size():
 			_charges[i] = map.pieces[i].charges
+			if map.pieces[i].state == DemolitionPiece.State.DOWN:
+				_leave_running(i)
+			elif _piece_sound(i)[2] != &"":
+				# Practice can stand a piece up again.
+				loop_on(map.pieces[i], _piece_sound(i)[2], 0.0)
+		if _to_load.is_empty() and not silent:
+			_to_load = _files_for(map)
 	play_music()
 
 
@@ -442,30 +530,36 @@ func _on_choice_made(_player: int, kind: int, option: int, _was_auto: bool) -> v
 func _on_piece_cracked(piece: int, charges: int) -> void:
 	_charges[piece] = charges
 	# Time for the clamp and its two beeps first.
-	_after(0.75, &"masonry_crack", _piece_at(piece), 0.75 + 0.25 * charges / 2.0)
+	_after(0.75, _moment(piece, &"crack"), _piece_at(piece), 0.75 + 0.25 * charges / 2.0)
 
 
 func _on_piece_warning(piece: int, _seconds: float) -> void:
 	_charges[piece] = MatchRules.CHARGES_TO_FALL
-	play(&"groan", _piece_at(piece))
+	play(_moment(piece, &"groan"), _piece_at(piece))
 	_duck(&"music", 6.0, 2.8)
 	_duck(&"engines", 3.0, 2.8)
 
 
-func _on_piece_impact(_piece: int, at: Vector3, strength: float) -> void:
-	_hush(&"fall", 0.35)
-	if _clock - _last_time.get(&"collapse", -10.0) < 0.6:
+func _on_piece_impact(piece: int, at: Vector3, strength: float) -> void:
+	_hush(_moment(piece, &"fall"), 0.35)
+	var collapse := _moment(piece, &"collapse")
+	if _clock - _last_time.get(collapse, -10.0) < 0.6:
 		# The rest of the same landing.
-		play(&"masonry_crack", at, strength)
+		play(_moment(piece, &"crack"), at, strength)
 		return
-	play(&"collapse", at, strength)
+	play(collapse, at, strength)
+	for extra: StringName in _piece_sound(piece)[1]:
+		play(extra, at, strength)
 	_duck(&"music", 14.0, 1.8, 5.0)
 	_duck(&"engines", 8.0, 1.3, 5.0)
 
 
 func _on_piece_down(piece: int) -> void:
 	_charges[piece] = MatchRules.CHARGES_TO_FALL
-	_hush(&"fall", 0.5)
+	_hush(_moment(piece, &"fall"), 0.5)
+	_leave_running(piece)
+	if _piece_sound(piece)[0] in [&"snow", &"ice"]:
+		return
 	_after(4.5, &"rattle", _piece_at(piece))
 	_after(randf_range(9.0, 14.0), &"rattle", _piece_at(piece), 0.5)
 
@@ -481,9 +575,21 @@ func _on_weapon_fired(car: Car, weapon: StringName) -> void:
 			play(&"rivet_shot", car.global_position)
 		&"dynamite":
 			play(&"dynamite_fuse", car.global_position - car.forward() * 3.2)
+		&"ball_and_chain", &"magnet", &"wet_cement", &"breaker":
+			# These speak through weapon_moment.
+			pass
 		_:
-			# A weapon without its own sound yet still says something.
 			play(&"metal_light", car.global_position)
+
+
+func _on_weapon_moment(weapon: StringName, what: StringName, at: Vector3, strength: float) -> void:
+	var event: StringName = MOMENTS.get("%s %s" % [weapon, what], &"")
+	if event == &"":
+		push_warning("No sound for %s %s" % [weapon, what])
+		return
+	play(event, at, strength)
+	if event in [&"chain_hit", &"breaker_hit"]:
+		_duck(&"music", 5.0 * strength, 0.25, 10.0)
 
 
 func _on_explosion(at: Vector3, strength: float) -> void:
@@ -519,3 +625,40 @@ func _piece_at(piece: int) -> Vector3:
 	if map and piece >= 0 and piece < map.pieces.size():
 		return map.pieces[piece].badge_position()
 	return Vector3.INF
+
+
+## [material, extra events at the landing, loop left behind] of a piece on this map.
+func _piece_sound(piece: int) -> Array:
+	var map := _map()
+	var all: Array = SoundBank.MAPS.get(map.id, {}).get("pieces", []) if map else []
+	return all[piece] if piece >= 0 and piece < all.size() else [&"brick", [], &""]
+
+
+func _moment(piece: int, what: StringName) -> StringName:
+	return SoundBank.fall_event(_piece_sound(piece)[0], what)
+
+
+## Water keeps pouring and fire keeps burning until the match ends.
+func _leave_running(piece: int) -> void:
+	var loop: StringName = _piece_sound(piece)[2]
+	var map := _map()
+	if loop == &"" or map == null or silent:
+		return
+	var p := map.pieces[piece]
+	loop_on(p, loop, 0.5)
+	(p.get_node("Loop_" + loop) as Node3D).global_position = p.badge_down
+
+
+## Everything a match on this map may need, most urgent last.
+func _files_for(map: GameMap) -> PackedStringArray:
+	var out := PackedStringArray()
+	for event: StringName in SoundBank.EVENTS:
+		var folder: String = SoundBank.EVENTS[event][0]
+		if not folder.begins_with("demolition/") and not folder.begins_with("ui/"):
+			out.append_array(SoundBank.files_of(event))
+	for i in map.pieces.size():
+		for what: StringName in [&"collapse", &"fall", &"groan", &"crack"]:
+			for file in SoundBank.files_of(_moment(i, what)):
+				if not out.has(file):
+					out.append(file)
+	return out
