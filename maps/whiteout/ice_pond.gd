@@ -89,9 +89,7 @@ func _build_art() -> void:
 	_ice.set_shader_parameter(&"normal_tex", load("res://assets/textures/snow_n.webp"))
 	# Wind-blown snow on the shelf tells drivers which part to trust.
 	_firm = _ice.duplicate()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(HALF * 2.0 + 3.0, WIDE * 2.0 + 3.0)
-	var pool := TownKit.place(self, plane, _at.translated_local(Vector3.UP * WATER), _water)
+	var pool := TownKit.place(self, _pool_mesh(), _at.translated_local(Vector3.UP * WATER), _water)
 	pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# A net of corners, pushed about a little, so neighbouring sheets always match.
 	var rows: Array = []
@@ -136,6 +134,27 @@ func _add_sheet(lane: int, row: int, rows: Array) -> void:
 	TownKit.add_shape(body, TownKit.box(size), Transform3D(Basis(), Vector3.DOWN * THICK * 0.5))
 	var art := TownKit.place(self, _slab_mesh(shape, mid), _at.translated_local(mid), _ice)
 	sheets.append([lane, row, body, art, mid, -1.0, -1.0])
+
+
+## The water, a little wider than the pond so its rim is under the snow of the shore. A plain
+## rectangle would show at its corners, where the ground dips.
+static func _pool_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	var rim: Array[Vector3] = []
+	for i in 48:
+		var way := Vector3(cos(TAU * i / 48.0), 0, sin(TAU * i / 48.0))
+		var r := 4.0
+		while r < 14.0 and outline(way * r) < 0.0:
+			r += 0.1
+		rim.append(way * (r + 0.5))
+	for i in 48:
+		for p: Vector3 in [Vector3.ZERO, rim[i], rim[(i + 1) % 48]]:
+			st.set_uv(Vector2(p.x, p.z))
+			st.add_vertex(p)
+	st.generate_tangents()
+	return st.commit()
 
 
 ## Outline of the ice between two lanes and two rows as (along, across), wandering in a way

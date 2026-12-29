@@ -20,3 +20,4 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 - Bots move out of line when a car with a breaker or rivet gun is close behind them
 - Last Ride: a dusk funfair on a figure of eight. The big wheel rolls through the crossing, the coaster folds over the back straight, the carousel waltzes into the left loop.
 - Top Deck: a pinched loop on a car park roof. Half the roof tilts down a floor and its parked cars pile up on the bend, a water tank bursts and leaves slippery pools, and a spiral ramp comes down on the far bend
+- Whiteout: a ski village with four hairpins on packed snow. An avalanche buries the top straight and a chalet and leaves a higher road, the cable car tower drops two cabins on the bottom straight, and the pond breaks into sheets that each sink behind one car

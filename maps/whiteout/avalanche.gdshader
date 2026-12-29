@@ -17,9 +17,9 @@ void vertex() {
 	float rise = k * k * (3.0 - 2.0 * k);
 	float front = exp(-pow((since - 0.32) / 0.30, 2.0)) * step(0.0, since) * min(UV2.x, 1.0);
 	vec2 roll = VERTEX.xz * 0.021 + vec2(0.05, -0.32) * clock;
-	float boil = (textureLod(grime_tex, roll, 2.0).a + textureLod(grime_tex, roll.yx * 2.3 + 0.4, 2.0).r - 1.0) * 3.2;
+	float boil = (textureLod(grime_tex, roll, 4.0).a + textureLod(grime_tex, roll.yx * 2.3 + 0.4, 4.0).r - 1.0) * 2.4;
 	moving = clamp(1.0 - (since - 0.3) / 0.9, 0.0, 1.0);
-	VERTEX.y += -UV2.x * (1.0 - rise) + front * (2.4 + 1.3 * boil) + moving * rise * boil * 0.5;
+	VERTEX.y += -UV2.x * (1.0 - rise) + front * (2.4 + 1.3 * boil) + moving * rise * boil * 0.4 * clamp(UV2.x, 0.0, 1.0);
 	// Before it comes, the snow it will be lies under the ground.
 	VERTEX.y -= since <= 0.0 ? 1.0 : 0.0;
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
