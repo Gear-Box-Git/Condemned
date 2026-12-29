@@ -36,13 +36,16 @@ static func place(parent: Node3D, shape: Mesh, at: Transform3D, material: Materi
 	return m
 
 
-## Many meshes as one, a surface for each material. `list` holds [mesh, transform].
+## Many meshes as one, a surface for each material. `list` holds [mesh, transform] and, if
+## wanted, a stand-in for the first surface's material.
 static func merge(list: Array) -> ArrayMesh:
 	var tools := {}
 	for entry: Array in list:
 		var from: Mesh = entry[0]
 		for i in from.get_surface_count():
 			var mat := from.surface_get_material(i)
+			if i == 0 and entry.size() > 2 and entry[2]:
+				mat = entry[2]
 			if not tools.has(mat):
 				tools[mat] = SurfaceTool.new()
 			(tools[mat] as SurfaceTool).append_from(from, i, entry[1])
@@ -51,6 +54,14 @@ static func merge(list: Array) -> ArrayMesh:
 		(tools[mat] as SurfaceTool).commit(out)
 		out.surface_set_material(out.get_surface_count() - 1, mat)
 	return out
+
+
+## Lays a one-metre cable from `a` to `b`.
+static func stretched(a: Vector3, b: Vector3) -> Transform3D:
+	var d := b - a
+	var up := d.normalized()
+	var x := up.cross(Vector3(0.31, 0.2, 0.93)).normalized()
+	return Transform3D(Basis(x, d, x.cross(up)), a)
 
 
 static func body(parent: Node, layer: int) -> StaticBody3D:
@@ -120,6 +131,8 @@ static func scatter(shape: Mesh, list: Array, parent: Node3D, material: Material
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = mm
 	node.material_override = material
+	# Too small and too many to be worth a shadow each; contact shading grounds them.
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Bricks in flight leave the box around their resting places.
 	node.extra_cull_margin = 20.0
 	parent.add_child(node)

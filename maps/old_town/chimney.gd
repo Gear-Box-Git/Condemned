@@ -147,13 +147,19 @@ func ramp_mesh(line: TrackLine) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rows := 34
-	var cols := 14
+	var cols := 16
 	for r in rows + 1:
 		var along := lerpf(-RAMP_BEFORE, RAMP_AFTER, r / float(rows))
 		for k in cols + 1:
-			var lat := lerpf(RAMP_MIN - 0.6, RAMP_MAX + 0.6, k / float(cols))
+			# The outermost columns are the pile's sloping sides: nobody gets in under it,
+			# and a car that missed the ramp can still climb on.
+			var lat := lerpf(RAMP_MIN - 0.6, RAMP_MAX + 0.6, clampf((k - 1) / float(cols - 2), 0.0, 1.0))
+			var top := ramp_height(along, lat)
+			if k == 0 or k == cols:
+				lat += 2.6 * (-1.0 if k == 0 else 1.0)
+				top = -0.12
 			var p := line.point(s + along, lat)
-			p.y += ramp_height(along, lat)
+			p.y += top
 			st.set_uv(Vector2(lat, along))
 			st.add_vertex(p)
 	for r in rows:
@@ -415,6 +421,17 @@ func _scatter_bits(line: TrackLine, rng: RandomNumberGenerator) -> void:
 			)
 			flight = minf(_drop_time(from.y - p.y), FALL - t0 + rng.randf() * 0.3)
 		TownKit.add_bit(lists[kind], rng, p, from, t0, flight)
+	# Broken lumps trodden into the lane: real shapes, but too low to feel.
+	for i in 130:
+		var along := rng.randf_range(-RAMP_BEFORE + 1.0, RAMP_AFTER - 0.8)
+		var lat := rng.randf_range(RAMP_MIN, RAMP_MAX)
+		var p := line.point(s + along, lat)
+		p.y += ramp_height(along, lat) + 0.01
+		var from := p + Vector3.UP * rng.randf_range(1.2, 2.6)
+		var kind: String = ["lump_0", "lump_1", "lump_2"][i % 3]
+		TownKit.add_bit(lists[kind], rng, p, from, FALL - rng.randf_range(0.0, 0.1), rng.randf_range(0.2, 0.5), 0.95)
+		var low: Transform3D = lists[kind][-1][0]
+		lists[kind][-1][0] = Transform3D(low.basis.scaled(Vector3(1.0, 0.4, 1.0)), low.origin)
 	# Bricks shaken out of the joints while it is still in the air.
 	for i in 420:
 		var y: float = [9.9, 16.5, 23.5, 29.2][rng.randi_range(0, 3)] + rng.randfn(0.0, 0.6)

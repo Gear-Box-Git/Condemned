@@ -1,3 +1,4 @@
+class_name OldTown
 extends GameMap
 ## Old Town: one easy oval through condemned brick streets.
 ##
@@ -11,6 +12,7 @@ const HALF_ROAD := 5.6
 const PIT := Rect2(-45.8, 35.9, 10.4, 8.8)
 
 var chimney: Chimney
+var ball: WreckingBall
 var gas_main: GasMain
 
 
@@ -24,10 +26,13 @@ func build() -> void:
 	chimney = Chimney.new()
 	add_child(chimney)
 	chimney.setup(self, line.project(Vector3(29, 0, 29)).x)
+	ball = WreckingBall.new()
+	add_child(ball)
+	ball.setup(self)
 	gas_main = GasMain.new()
 	add_child(gas_main)
 	gas_main.setup(self, PIT)
-	pieces = [chimney, _stand_in(1, "Wrecking ball"), gas_main]
+	pieces = [chimney, ball, gas_main]
 	# Rows of three across the road, so everyone in the pack can reach one.
 	for along: float in [48.0, 122.0, 184.0, 312.0]:
 		for lateral: float in [-3.4, 0.0, 3.4]:
@@ -84,22 +89,6 @@ func _build_ground() -> void:
 		var plane := PlaneMesh.new()
 		plane.size = r.size
 		TownKit.place(self, plane, Transform3D(Basis(), mid + Vector3.DOWN * 0.04), MatLib.get_material(&"dirt"))
-
-
-## B and C hold their place in the rules until their falls are built.
-func _stand_in(i: int, piece_title: String) -> DemolitionPiece:
-	var p := DemolitionPiece.new()
-	p.index = i
-	p.title = piece_title
-	p.fall_seconds = 0.5
-	var at := Vector3(62, 6, 26) if i == 1 else Vector3(-41, 1, 39)
-	p.badge_standing = at
-	p.badge_down = at
-	for k in 10:
-		var a := TAU * k / 10.0
-		p.landing_zone.append(Vector2(at.x, at.z) + Vector2.from_angle(a) * 0.5)
-	add_child(p)
-	return p
 
 
 func _add_drops() -> void:
