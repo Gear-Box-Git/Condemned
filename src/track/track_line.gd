@@ -19,7 +19,8 @@ static func from_plan(plan: Array, plan_scale: float, heights := Callable()) -> 
 		if heights.is_valid():
 			v.y = heights.call(v)
 		raw.append(v)
-	return TrackLine.new(raw, true)
+	# Enough smoothing to take the kinks out of a hand-drawn plan, not its shape.
+	return TrackLine.new(raw, true, 24)
 
 
 func _init(raw: PackedVector3Array, is_closed: bool, smooth_passes := 3) -> void:

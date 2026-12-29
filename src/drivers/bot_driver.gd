@@ -93,14 +93,14 @@ func poll(into: CarInput, rivals: Array[Car], dt: float) -> void:
 
 func _corner_speed(line: TrackLine, s: float, speed: float) -> float:
 	var best := 99.0
-	var reach := 8.0 + speed * 1.1
+	var reach := 14.0 + speed * 1.1
 	var d := 2.0
 	while d < reach:
 		var k := absf(line.curvature(s + d, 9.0))
 		if k > 0.004:
 			var v := sqrt(car.spec.grip * 0.84 / k)
 			# Room to brake before getting there.
-			best = minf(best, sqrt(v * v + 2.0 * car.spec.brake * 0.45 * maxf(d - 3.0, 0.0)))
+			best = minf(best, sqrt(v * v + 2.0 * car.spec.brake * 0.45 * maxf(d - 9.0, 0.0)))
 		d += 4.0
 	return best
 
@@ -178,7 +178,9 @@ func _tempting(at: float, s: float, look: float, rivals: Array[Car]) -> float:
 			var gap := map.routes.main.delta(s, there.x)
 			if gap > 2.0 and gap < look * 1.6:
 				cost -= maxf(1.6 - absf(there.y - at), 0.0) * 0.9
-	if skill > 0 and car.damage.total < 0.7:
+	# Nobody sane shoves going into a bend.
+	var bend := absf(map.routes.main.curvature(s + look, 20.0)) + absf(map.routes.main.curvature(s, 12.0))
+	if skill > 0 and car.damage.total < 0.7 and bend < 0.03:
 		for r in rivals:
 			var gap := r.race_s - car.race_s
 			var side := r.spot.lateral - car.spot.lateral

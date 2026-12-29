@@ -4,8 +4,8 @@ extends Node3D
 ## the leader, creeps forward by itself, tightens a little all round long, and closes in
 ## fast once overtime starts.
 
-const GAP_START := 42.0
-const GAP_LATE := 27.0
+const GAP_START := 40.0
+const GAP_LATE := 20.0
 const TIGHTEN_SECONDS := 40.0
 const GAP_END := 7.0
 const CLOSE_SECONDS := 11.0
