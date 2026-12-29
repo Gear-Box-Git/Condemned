@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/foliage.gdshader" id="0"]
+[ext_resource type="Texture2D" path="res://assets/textures/foliage_a.webp" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/grime.webp" id="2"]
+
+[resource]
+resource_name = "foliage"
+shader = ExtResource("0")
+shader_parameter/albedo_tex = ExtResource("1")
+shader_parameter/grime_tex = ExtResource("2")

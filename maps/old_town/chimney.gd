@@ -15,6 +15,20 @@ const RAMP_MIN := -4.6
 const RAMP_MAX := 2.6
 const RAMP_HEIGHT := 1.9
 const FALL := 3.4
+const MODEL := "res://maps/old_town/models/chimney.glb"
+const BITS := "res://maps/old_town/models/chimney_bits.glb"
+## Shaft sections, in shaft metres. Rest is [sideways, slip outward, yaw, roll]; `lands` is
+## when it stops. All meet the ground inside the collision boxes below.
+const SECTIONS := {
+	"low": {"mid": 6.6, "breaks": 2.35, "lands": 3.30, "rest": [0.18, 0.02, 0.035, 0.16], "whip": 0.0},
+	"mid": {"mid": 13.2, "breaks": 2.35, "lands": 3.33, "rest": [-0.22, 0.42, -0.05, -0.12], "whip": 0.05},
+	"high": {"mid": 26.3, "breaks": 2.15, "lands": 3.38, "rest": [0.12, 0.05, 0.045, 0.3], "whip": 0.14},
+	"crown": {"mid": 31.6, "breaks": 2.15, "lands": 3.40, "rest": [-0.3, 0.85, -0.10, -0.5], "whip": 0.24}
+}
+## Where the shaft hinges: the front edge of the stump.
+const HINGE := Vector3(0, 3.4, -2.2)
+## Seconds of rolling bricks after the shaft is at rest. For looks only.
+const SETTLE := 2.4
 
 var s := 0.0
 ## World frame of the fall: origin at the base, -Z toward the landing.
@@ -24,6 +38,18 @@ var _shaft: Node3D
 var _standing_body: StaticBody3D
 var _down_body: StaticBody3D
 var _angles := PackedFloat32Array()
+var _parts := {}
+var _panels: Array[Array] = []
+var _plug: MeshInstance3D
+var _pile: MeshInstance3D
+var _spill: Node3D
+var _bits: Node3D
+var _brick: ShaderMaterial
+var _tumble: ShaderMaterial
+var _stage := 0
+## True between the first moving pose and the reset, so a jump to DOWN shows no motion.
+var _live := false
+var _clock := 0.0
 
 
 func setup(map: GameMap, at_s: float) -> void:
@@ -71,16 +97,7 @@ func _make_angles() -> void:
 func _build(map: GameMap) -> void:
 	_shaft = Node3D.new()
 	add_child(_shaft)
-	var brick := MatLib.get_material(&"brick_red")
-	var m := MeshInstance3D.new()
-	var c := CylinderMesh.new()
-	c.bottom_radius = RADIUS_LOW
-	c.top_radius = RADIUS_TOP
-	c.height = HEIGHT
-	m.mesh = c
-	m.position.y = HEIGHT * 0.5
-	m.material_override = brick
-	_shaft.add_child(m)
+	_build_art(map.routes.main)
 	_standing_body = _solid(self)
 	var post := CollisionShape3D.new()
 	var cyl := CylinderShape3D.new()
@@ -104,6 +121,11 @@ func _build(map: GameMap) -> void:
 	var ramp := ramp_mesh(map.routes.main)
 	var ramp_node := RoadBuilder.add(_down_body, ramp, MatLib.get_material(&"rubble"))
 	ramp_node.get_child(0).set_meta(&"rough", true)
+	# The pile drawn over it has the same top and proper sloping sides.
+	ramp_node.mesh = null
+	Bus.piece_impact.connect(_on_impact)
+	Bus.piece_falling.connect(_on_falling)
+	Bus.piece_cracked.connect(_on_cracked)
 
 
 static func _solid(parent: Node) -> StaticBody3D:
@@ -157,6 +179,8 @@ func _pose(t: float) -> void:
 	var hinge := Vector3(0, 0, -RADIUS_LOW * 0.8)
 	var turn := Basis(Vector3.RIGHT, -a)
 	_shaft.transform = frame * Transform3D(turn, hinge - turn * hinge)
+	_live = _live or (t > 0.0 and t < FALL)
+	_pose_art(t)
 
 
 func _hazards(t: float) -> Array[Hazard]:
@@ -176,6 +200,263 @@ func impacts() -> Array:
 
 
 func _set_down(down: bool) -> void:
+	if down:
+		_clock = FALL if _live else FALL + SETTLE + 9.0
+		_tumble.set_shader_parameter(&"clock", _clock)
+		set_process(_live)
+	else:
+		set_process(false)
+	_live = false
 	_down_body.visible = down
 	_down_body.process_mode = Node.PROCESS_MODE_INHERIT if down else Node.PROCESS_MODE_DISABLED
 	_standing_body.process_mode = Node.PROCESS_MODE_DISABLED if down else Node.PROCESS_MODE_INHERIT
+
+
+# Looks. Nothing below touches collision, hazards or timing.
+
+
+func _build_art(line: TrackLine) -> void:
+	_brick = MatLib.get_material(&"chimney_brick").duplicate()
+	_tumble = MatLib.get_material(&"tumble").duplicate()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 90
+	var root := (load(MODEL) as PackedScene).instantiate()
+	for src: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		var m := MeshInstance3D.new()
+		m.name = src.name
+		m.mesh = src.mesh
+		for i in m.mesh.get_surface_count():
+			var id := StringName(m.mesh.surface_get_material(i).resource_name)
+			m.set_surface_override_material(i, _brick if id == &"chimney_brick" else MatLib.get_material(id))
+		add_child(m)
+		if SECTIONS.has(String(src.name)):
+			_parts[String(src.name)] = m
+		elif src.name == &"plug":
+			_plug = m
+			m.transform = frame
+		elif src.name.begins_with("panel"):
+			_panels.append([m, src.position, _panel_rest(_panels.size(), rng), 3.26 + rng.randf() * 0.14, rng.randf_range(1.9, 2.5)])
+		else:
+			m.transform = frame
+	root.free()
+	_pile = MeshInstance3D.new()
+	_pile.mesh = _pile_mesh(line)
+	_pile.material_override = MatLib.get_material(&"rubble")
+	add_child(_pile)
+	_bits = Node3D.new()
+	add_child(_bits)
+	_spill = Node3D.new()
+	add_child(_spill)
+	_scatter_bits(line, rng)
+
+
+## Curved slabs end up against the broken ends, clear of the lane over the top.
+func _panel_rest(k: int, rng: RandomNumberGenerator) -> Transform3D:
+	var spots := [
+		Vector3(1.2, 1.1, 16.2), Vector3(-2.0, 0.7, 15.4), Vector3(2.9, 0.45, 15.1), Vector3(0.4, 1.2, 24.0),
+		Vector3(3.0, 0.5, 24.9), Vector3(-2.9, 0.5, 24.6), Vector3(5.4, 0.3, 14.7), Vector3(-5.2, 0.25, 15.0),
+		Vector3(5.6, 0.3, 25.3), Vector3(-1.6, 1.0, 16.6), Vector3(-5.8, 0.2, 25.6), Vector3(3.8, 0.3, 26.6)
+	]
+	var at: Vector3 = spots[k % spots.size()]
+	var lean := Basis.from_euler(Vector3(
+		rng.randf_range(-0.5, 0.5), rng.randf() * TAU, (PI * 0.5 if k % 2 == 0 else -PI * 0.5) + rng.randf_range(-0.35, 0.35)
+	))
+	return Transform3D(lean, Vector3(at.x, at.y, -at.z))
+
+
+## Where the shaft's axis point at height `y` is, and how far that part has tipped.
+func _rigid(y: float, a: float) -> Vector3:
+	return HINGE + Basis(Vector3.RIGHT, -a) * (Vector3(0, y, 0) - HINGE)
+
+
+func _section_pose(id: String, t: float) -> Transform3D:
+	var part: Dictionary = SECTIONS[id]
+	var a := angle_at(t)
+	var breaks: float = part.breaks
+	var u := clampf((t - breaks) / (float(part.lands) - breaks), 0.0, 1.0)
+	var w := u * u
+	var y: float = part.mid
+	var rest: Array = part.rest
+	var r := lerpf(RADIUS_LOW, RADIUS_TOP, y / HEIGHT)
+	var down := Vector3(rest[0], r * 0.93, -y - rest[1])
+	var tip := lerpf(a, PI * 0.5, w) - sin(PI * u) * float(part.whip)
+	var at := _rigid(y, a).lerp(down, w)
+	# The second charge leaves the upper shaft standing a little out of true.
+	if y > 9.9 and u < 1.0 and (t > 0.0 or _stage >= 2):
+		at += Vector3(0.07, 0.0, -0.05) * (1.0 - w)
+	var turn := Basis(Vector3.UP, rest[2] * w) * Basis(Vector3.RIGHT, -tip) * Basis(Vector3.UP, rest[3] * w)
+	# Broken rings sag into an oval under their own weight.
+	var sag := Basis.from_scale(Vector3(1.0 + 0.05 * w, 1.0 - 0.09 * w, 1.0))
+	return Transform3D(sag * turn, at - sag * turn * Vector3(0, y, 0))
+
+
+func _pose_art(t: float) -> void:
+	for id: String in _parts:
+		(_parts[id] as Node3D).transform = frame * _section_pose(id, t)
+	var a := angle_at(t)
+	for p in _panels:
+		var middle: Vector3 = p[1]
+		var rest: Transform3D = p[2]
+		var u := clampf((t - p[4]) / (p[3] - p[4]), 0.0, 1.0)
+		var w := u * u
+		var from := Basis(Vector3.RIGHT, -a)
+		var at := (HINGE + from * (middle - HINGE)).lerp(rest.origin, w)
+		var q := from.get_rotation_quaternion().slerp(rest.basis.get_rotation_quaternion(), smoothstep(0.0, 1.0, u))
+		(p[0] as Node3D).transform = frame * Transform3D(Basis(q), at)
+	_plug.visible = t <= 0.0 and _stage < 2
+	_spill.visible = not _plug.visible
+	_brick.set_shader_parameter(&"cracked", 2.0 if t > 0.0 else float(_stage))
+	var rise := smoothstep(FALL - 0.16, FALL, t)
+	_pile.visible = rise > 0.0
+	_pile.scale.y = maxf(rise, 0.01)
+	_bits.visible = t > 0.0
+	_tumble.set_shader_parameter(&"clock", t)
+
+
+func _show_cracks(stage: int) -> void:
+	_stage = stage
+	_pose_art(0.0)
+
+
+## Bricks keep rolling for a moment after the shaft has stopped.
+func _process(dt: float) -> void:
+	_clock += dt
+	_tumble.set_shader_parameter(&"clock", _clock)
+	if _clock > FALL + SETTLE:
+		set_process(false)
+
+
+func _pile_height(along: float, lat: float) -> float:
+	var inside := ramp_height(along, clampf(lat, RAMP_MIN - 0.6, RAMP_MAX + 0.6))
+	var over := maxf(maxf(RAMP_MIN - 0.4 - lat, lat - RAMP_MAX - 0.4), 0.0)
+	var lumps := (sin(along * 2.7 + lat * 1.9) * sin(lat * 3.1 - along * 1.3) + sin(along * 5.3 - lat * 4.1) * 0.5) * 0.09
+	var rough := clampf(over * 1.5 + 0.12, 0.0, 1.0) * clampf(inside * 2.0, 0.0, 1.0)
+	# Thin parts dip under the road here and there, so the edge is ragged, not a line.
+	var fringe := (1.0 - smoothstep(0.05, 0.5, inside)) * 0.16
+	var broken := fringe * (0.5 + 0.5 * sin(lat * 2.2 + 0.8) * sin(lat * 0.9 + along * 1.4) + 0.4 * sin(lat * 5.1 + along * 3.3))
+	return inside * (1.0 - smoothstep(0.0, 2.7, over)) + lumps * rough - broken - (0.22 if over > 2.5 else 0.0)
+
+
+func _pile_mesh(line: TrackLine) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rows := 88
+	var cols := 48
+	for r in rows + 1:
+		var along := lerpf(-RAMP_BEFORE - 1.0, RAMP_AFTER + 1.0, r / float(rows))
+		for k in cols + 1:
+			var lat := lerpf(RAMP_MIN - 3.3, RAMP_MAX + 3.3, k / float(cols))
+			var p := line.point(s + along, lat)
+			p.y += _pile_height(along, lat)
+			st.set_uv(Vector2(lat, along))
+			st.add_vertex(p)
+	for r in rows:
+		for k in cols:
+			var a := r * (cols + 1) + k
+			for i: int in [a, a + cols + 1, a + 1, a + 1, a + cols + 1, a + cols + 2]:
+				st.add_index(i)
+	st.generate_normals()
+	st.generate_tangents()
+	return st.commit()
+
+
+func _scatter_bits(line: TrackLine, rng: RandomNumberGenerator) -> void:
+	var lists := {"brick": [], "half": [], "lump_0": [], "lump_1": [], "lump_2": []}
+	var spill := []
+	# The crushed middle bursts outward over the ramp.
+	for i in 1700:
+		var along := rng.randfn(-2.6, 6.4)
+		var lat := rng.randf_range(RAMP_MIN - 3.2, RAMP_MAX + 3.0)
+		if along < -17.5 or along > 12.5:
+			continue
+		var in_lane := lat > RAMP_MIN + 0.3 and lat < RAMP_MAX - 0.3
+		var kind: String = ["brick", "half", "brick", "brick", "lump_0", "lump_1", "lump_2"][rng.randi_range(0, 3 if in_lane else 6)]
+		var p := line.point(s + along, lat)
+		p.y += maxf(_pile_height(along, lat), 0.0 if absf(lat) < 5.6 else 0.12) + (0.02 if in_lane else 0.06)
+		var t0 := FALL - rng.randf_range(0.0, 0.14)
+		var from := frame * Vector3(rng.randf_range(-1.6, 1.6), rng.randf_range(0.6, 3.0), BASE_OFFSET - clampf(lat, -4.6, 2.6))
+		_add_bit(lists[kind], rng, p, from, t0, 0.22 + from.distance_to(p) * 0.06 + rng.randf() * 0.35)
+	# Bricks shaken out of the joints while it is still in the air.
+	for i in 420:
+		var y: float = [9.9, 16.5, 23.5, 29.2][rng.randi_range(0, 3)] + rng.randfn(0.0, 0.6)
+		var t0 := rng.randf_range(1.7, 3.0)
+		var from := frame * (_rigid(y, angle_at(t0)) + Vector3(rng.randf_range(-1.7, 1.7), rng.randf_range(-1.0, 1.0), 0))
+		var out := Vector3(rng.randfn(0.0, 3.6), 0.05, -y - rng.randfn(0.0, 1.6))
+		_add_bit(lists["brick" if i % 3 else "half"], rng, _rest_on_ground(line, frame * out), from, t0, rng.randf_range(0.7, 1.15))
+	# Crumbs from the hinge, and what the second charge knocks out of the wall.
+	for i in 170:
+		var r := rng.randf_range(2.9, 5.4)
+		var a := rng.randfn(0.0, 0.8)
+		var p := frame * Vector3(cos(a) * r, 0.05, sin(a) * r)
+		if i < 60:
+			_add_bit(spill, rng, p, Vector3.INF, -1.0, 0.1)
+		else:
+			var t0 := rng.randf_range(0.3, 1.9)
+			_add_bit(lists["half" if i % 2 else "brick"], rng, p, frame * Vector3(cos(a) * 2.3, rng.randf_range(3.0, 6.0), 0), t0, 0.8)
+	var root := (load(BITS) as PackedScene).instantiate()
+	for id: String in lists:
+		_many(root.find_child(id).mesh, lists[id], _bits, _tumble)
+	var still := _tumble.duplicate() as ShaderMaterial
+	still.set_shader_parameter(&"clock", 99.0)
+	_many(root.find_child("brick").mesh, spill, _spill, still)
+	root.free()
+
+
+func _rest_on_ground(line: TrackLine, p: Vector3) -> Vector3:
+	var on := line.project(p, s)
+	var along := line.delta(s, on.x)
+	p.y = 0.05 if absf(on.y) < 5.6 else (0.17 if absf(on.y) < 9.6 else 0.02)
+	if absf(along) < 13.0 and on.y > RAMP_MIN - 3.0 and on.y < RAMP_MAX + 3.0:
+		p.y = maxf(p.y, _pile_height(along, on.y) + 0.03)
+	return p
+
+
+## [transform, colour, custom], see tumble.gdshader. INF as `from` means it never moves.
+func _add_bit(list: Array, rng: RandomNumberGenerator, p: Vector3, from: Vector3, t0: float, flight: float) -> void:
+	var b := Basis.from_euler(Vector3(rng.randf_range(-0.5, 0.5), rng.randf() * TAU, rng.randf_range(-0.5, 0.5)))
+	var start := from - p if from.is_finite() else Vector3.ZERO
+	list.append([
+		Transform3D(b.scaled(Vector3.ONE * rng.randf_range(0.9, 1.55)), p),
+		Color(rng.randf(), flight, rng.randf()), Color(start.x, start.y, start.z, t0)
+	])
+
+
+func _many(mesh: Mesh, list: Array, parent: Node3D, material: Material) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = mesh
+	mm.instance_count = list.size()
+	for i in list.size():
+		mm.set_instance_transform(i, list[i][0])
+		mm.set_instance_color(i, list[i][1])
+		mm.set_instance_custom_data(i, list[i][2])
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = mm
+	node.material_override = material
+	# Bricks in flight leave the box around their resting places.
+	node.extra_cull_margin = 20.0
+	parent.add_child(node)
+
+
+func _puff(at: Vector3, size: float, amount: int) -> void:
+	Fx.dust(get_parent(), at, size, Color(0.62, 0.52, 0.44, 0.5), amount)
+
+
+func _on_cracked(piece: int, stage: int) -> void:
+	if piece == index:
+		_puff(frame * Vector3(2.4, 6.0, 0.0), 0.7 + stage * 0.3, 12)
+
+
+func _on_falling(piece: int) -> void:
+	if piece == index:
+		_puff(frame * Vector3(0.0, 3.4, 1.5), 1.1, 14)
+
+
+func _on_impact(piece: int, at: Vector3, strength: float) -> void:
+	if piece != index:
+		return
+	var near := at.distance_to(frame * Vector3(0, 0, -20)) < 4.0
+	for z: float in ([-6.0, -12.0, -17.0, -22.0] if near else [-26.0, -31.0, -34.0]):
+		_puff(frame * Vector3(0.0, 0.4, z), 1.5 * strength + 0.3, 12)

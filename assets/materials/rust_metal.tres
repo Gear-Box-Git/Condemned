@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/surface.gdshader" id="0"]
+[ext_resource type="Texture2D" path="res://assets/textures/rust_metal_a.webp" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/rust_metal_n.webp" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/rust_metal_orm.webp" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/grime.webp" id="4"]
+
+[resource]
+resource_name = "rust_metal"
+shader = ExtResource("0")
+shader_parameter/albedo_tex = ExtResource("1")
+shader_parameter/normal_tex = ExtResource("2")
+shader_parameter/orm_tex = ExtResource("3")
+shader_parameter/grime_tex = ExtResource("4")
+shader_parameter/metres = 2.0
+shader_parameter/blotch = 0.3
+shader_parameter/runs = 0.2
+shader_parameter/metal = 0.15

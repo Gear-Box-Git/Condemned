@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/surface.gdshader" id="0"]
+[ext_resource type="Texture2D" path="res://assets/textures/brick_red_a.webp" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/brick_n.webp" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/brick_orm.webp" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/grime.webp" id="4"]
+[ext_resource type="Texture2D" path="res://assets/textures/plaster_a.webp" id="5"]
+
+[resource]
+resource_name = "plaster_mint"
+shader = ExtResource("0")
+shader_parameter/albedo_tex = ExtResource("1")
+shader_parameter/normal_tex = ExtResource("2")
+shader_parameter/orm_tex = ExtResource("3")
+shader_parameter/grime_tex = ExtResource("4")
+shader_parameter/coat_tex = ExtResource("5")
+shader_parameter/metres = 4.0
+shader_parameter/splash = 0.8
+shader_parameter/blotch = 0.4
+shader_parameter/runs = 0.35
+shader_parameter/coat = 0.56
+shader_parameter/coat_colour = Color(0.698039, 0.745098, 0.67451, 1)
