@@ -98,7 +98,7 @@ func _corner_speed(line: TrackLine, s: float, speed: float) -> float:
 	while d < reach:
 		var k := absf(line.curvature(s + d, 9.0))
 		if k > 0.004:
-			var v := sqrt(car.spec.grip * 0.84 / k)
+			var v := sqrt(car.spec.grip * car.boost * 0.84 / k)
 			# Room to brake before getting there.
 			best = minf(best, sqrt(v * v + 2.0 * car.spec.brake * 0.45 * maxf(d - 9.0, 0.0)))
 		d += 4.0
