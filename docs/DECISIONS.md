@@ -47,3 +47,19 @@ This repository uses SHA-256 object names. Older `actions/checkout` versions fai
 ## 10. MIT for code and original assets
 
 One simple licence for the whole project. Third-party assets keep theirs.
+
+## 11. Cup points are 5, 3, 2, 0
+
+Level players share the better place. The table is split by matches won, then by round points; players level on all three share the cup. Winning matters most, but a steady second place can still take a cup from someone who won once and came last after that.
+
+## 12. Short matches keep the demolition
+
+Bots fill to four by default. If someone turns bots off, two or three cars race. The player whose knockout ends the round then still gets their charge or small drop, because otherwise a two-car match would never change the map. Four-car rules are untouched.
+
+## 13. Looks unlock by medal count
+
+Bronze counts one, silver two, gold three, 24 in all. Nothing is tied to one map, so nobody is stuck behind a job they dislike. The first unlock comes with the first medal and the last with the last.
+
+## 14. The tutorial waits, but never traps
+
+Each step waits for the player to do the thing. If they cannot, it lets them through after 14 to 40 seconds. All three big pieces start with two charges, so the player's own charge brings one down in front of them.

@@ -3,10 +3,11 @@ extends Node3D
 ## Runs one match on one map: grid, countdown, red line, knockouts, demolition choices,
 ## scoring, next round. Rules live in MatchRules; this gives them a clock and a world.
 
-## Play is over. Always holds mode, map_id, winner and points; a mode may add more.
-signal finished(result: Dictionary)
-
 enum Phase { IDLE, COUNTDOWN, RACING, ROUND_OVER, MATCH_OVER }
+
+## Play is over. `result` has mode, map_id, winner (-1 for none) and points; solo jobs add
+## medal (0 to 3), score and best.
+signal finished(result: Dictionary)
 
 const ROUND_SECONDS := 40.0
 const CHOICE_SECONDS := 5.0
@@ -58,7 +59,7 @@ func setup(for_config: GameConfig) -> void:
 		Sfx.attach_car(car)
 		cars.append(car)
 		Looks.apply(car.visual, config.looks[p])
-		if config.is_empty_seat(p):
+		if config.devices[p] == GameConfig.DEVICE_EMPTY:
 			drivers.append(null)
 		elif config.is_bot(p):
 			drivers.append(BotDriver.new(car, map, config.bot_skill, config.match_seed * 31 + p))
@@ -159,7 +160,7 @@ func _physics_process(dt: float) -> void:
 			if clock <= 0.0:
 				phase = Phase.RACING
 				clock = 0.0
-				line.start(-62.0)
+				_go()
 				for c in live():
 					c.controls_locked = false
 				Bus.racing_started.emit()
@@ -168,21 +169,34 @@ func _physics_process(dt: float) -> void:
 			_poll(dt)
 			_track_progress()
 			_help_out(dt)
-			_advance_line(dt)
-			_find_knockouts()
-			_tick_choices(dt)
+			_tick_racing(dt)
 		Phase.ROUND_OVER:
 			clock += dt
 			_poll(dt)
 			_track_progress()
-			_tick_choices(dt)
-			if clock >= OVER_SECONDS and choices.is_empty() and map.is_settled():
-				if rules.match_winner >= 0:
-					phase = Phase.MATCH_OVER
-					Bus.match_ended.emit(rules.match_winner, rules.points)
-					finished.emit(result())
-				else:
-					_begin_round()
+			_tick_over(dt)
+
+
+## The lights go out. Modes override these three to change what racing means.
+func _go() -> void:
+	line.start(-62.0)
+
+
+func _tick_racing(dt: float) -> void:
+	_advance_line(dt)
+	_find_knockouts()
+	_tick_choices(dt)
+
+
+func _tick_over(dt: float) -> void:
+	_tick_choices(dt)
+	if clock >= OVER_SECONDS and choices.is_empty() and map.is_settled():
+		if rules.match_winner >= 0:
+			phase = Phase.MATCH_OVER
+			Bus.match_ended.emit(rules.match_winner, rules.points)
+			finished.emit(result())
+		else:
+			_begin_round()
 
 
 func _poll(dt: float) -> void:
@@ -264,19 +278,24 @@ func reset_car(c: Car) -> void:
 	Bus.car_reset.emit(c.player)
 
 
+## Why this car is out, or an empty name if it is still racing.
+func _cause_of(c: Car) -> StringName:
+	if c.has_meta(&"crushed"):
+		return &"crushed"
+	if c.damage.wrecked():
+		return &"wrecked"
+	if c.global_position.y < map.kill_y:
+		return &"fell"
+	if line.active and c.race_s < line.race_s:
+		return &"line"
+	return &""
+
+
 func _find_knockouts() -> void:
 	var gone := {}
 	var causes := {}
 	for c in live():
-		var cause := &""
-		if c.has_meta(&"crushed"):
-			cause = &"crushed"
-		elif c.damage.wrecked():
-			cause = &"wrecked"
-		elif c.global_position.y < map.kill_y:
-			cause = &"fell"
-		elif c.race_s < line.race_s:
-			cause = &"line"
+		var cause := _cause_of(c)
 		if cause != &"":
 			gone[c.player] = c.race_s
 			causes[c.player] = cause

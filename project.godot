@@ -13,6 +13,7 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 Bus="*res://src/core/bus.gd"
 Sfx="*res://src/audio/sfx.gd"
 Saves="*res://src/save/saves.gd"
+Flow="*res://src/core/flow.gd"
 
 [debug]
 

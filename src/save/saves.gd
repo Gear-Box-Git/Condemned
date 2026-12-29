@@ -13,7 +13,9 @@ const DEFAULTS := {
 	},
 	"bindings": {},
 	"medals": {},
-	"looks": {}
+	"looks": {},
+	"progress": {},
+	"setup": {}
 }
 
 var path := "user://save.json"
@@ -100,5 +102,67 @@ func bind(device: int, action: StringName, code: int) -> void:
 	if not data["bindings"].has(key):
 		data["bindings"][key] = {}
 	data["bindings"][key][String(action)] = code
+	save_file()
+	changed.emit()
+
+
+# Progress
+
+
+## Best medal on a map's solo job: 0 none, 1 bronze, 2 silver, 3 gold.
+func medal(map_id: StringName) -> int:
+	return int(_job(map_id).get("medal", 0))
+
+
+## Best score on a map's solo job, or `none` if it was never finished.
+func best(map_id: StringName, none := -1.0) -> float:
+	return float(_job(map_id).get("best", none))
+
+
+## Keep the better medal and the better score. Returns true when either improved.
+func record_job(map_id: StringName, new_medal: int, score: float, lower_is_better: bool) -> bool:
+	var old := _job(map_id)
+	var better: bool = not old.has("best") or (score < old.best if lower_is_better else score > old.best)
+	if not better and new_medal <= medal(map_id):
+		return false
+	data["medals"][String(map_id)] = {
+		"medal": maxi(medal(map_id), clampi(new_medal, 0, 3)), "best": score if better else float(old.best)
+	}
+	save_file()
+	changed.emit()
+	return true
+
+
+func medal_total() -> int:
+	var sum := 0
+	for map_id: String in data["medals"]:
+		sum += medal(map_id)
+	return sum
+
+
+func _job(map_id: StringName) -> Dictionary:
+	var found: Variant = data["medals"].get(String(map_id), {})
+	return found if found is Dictionary else {}
+
+
+## Small facts such as "tutorial_done" or "cups_won". Any JSON value; numbers load as float.
+func progress(key: String, none: Variant = null) -> Variant:
+	return data["progress"].get(key, none)
+
+
+func set_progress(key: String, value: Variant) -> void:
+	data["progress"][key] = value
+	save_file()
+	changed.emit()
+
+
+## The look a player last picked for a car: {"paint": id, "armour": id}.
+func look(player: int, car: StringName) -> Dictionary:
+	var found: Variant = data["looks"].get("%d_%s" % [player, car], {})
+	return found if found is Dictionary else {}
+
+
+func set_look(player: int, car: StringName, picked: Dictionary) -> void:
+	data["looks"]["%d_%s" % [player, car]] = picked
 	save_file()
 	changed.emit()

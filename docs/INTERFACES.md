@@ -11,6 +11,7 @@ MatchScene ── MatchRunner ─┬─ GameMap ─ RouteMap ─ TrackLine
                            ├─ HumanDriver / BotDriver ─► CarInput
                            ├─ RedLine, ChaseCamera, WeaponPickup
                            └─ MatchRules (no nodes)
+Menus ─► Flow.play(GameConfig) ─► MatchScene ─► MatchRunner.finished ─► results screen
 Bus (events) ─► Hud, Sfx, camera shake, rumble        Saves (settings, bindings, medals)
 ```
 
@@ -85,9 +86,51 @@ Reads the map's main line and the live cars. Nothing else moves it. Shake it wit
 
 `Sfx.play(event, position, strength)`, `Sfx.attach_car(car)`, `Sfx.set_music_intensity(0..1)`. It listens to `Bus` itself, so most systems never call it.
 
+## Launching a mode: `Flow`
+
+Menus fill a `GameConfig` and call `Flow.play(config)`. `MatchScene` makes the runner for `config.mode`, adds the HUD, pause menu and results screen, and starts it. The runner emits `finished(result)` once. `Flow.to_menus(screen)` goes back. A runner never pauses the tree or changes scene itself. `Flow.cup` holds the cup being played between maps.
+
+## Modes: `src/modes/`
+
+`Modes.create_runner(config)` gives the runner for `config.mode`. All of them are `MatchRunner`s, so HUD, camera and sound need no special cases. A seat set to `DEVICE_EMPTY` has a parked car and no driver; `config.seats()`, `humans()` and `fill_with_bots(n)` help. Rules need at least two seats.
+
+| Mode | Runner | Ends when |
+|---|---|---|
+| party, cup | `MatchRunner` | someone wins the match |
+| job | `JobRunner` | the job is done or failed |
+| practice | `PracticeRunner` | the player leaves; no result |
+| tutorial | `TutorialRunner` | the last step; sets progress `tutorial_done` |
+
+`FreeRunner` is the base for the last three: no points, no red line, and cars that go out return. Override `_go`, `_tick_racing`, `_tick_over`, `_on_out` or `_cause_of` to change what racing means. `ModeHud` draws what these modes say.
+
+**Cup.** `Cup.new(four map ids, base config)`, then `next_config()`, play it, `record(result)`, until `is_over()`. Read `table`, `standings()`, `champions()`. `Cup.draw_maps(seed)` picks four.
+
+**Solo jobs.** A map's job is `maps/ID/job.gd` extending `SoloJob`; `Jobs.for_map(ID)` finds it, or gives null. In `_init()` set `title`, `goal`, `targets` (bronze, silver, gold), `unit`, `lower_is_better`, and if needed `rivals`, `time_limit`, `steps_total`, `always_armed`. Then override what the job needs:
+
+| Method | Job |
+|---|---|
+| `_begin()` | build markers and moving parts under `runner.world`, in group `keep` |
+| `_tick(dt)` | watch progress; call `step_done()`, `complete()` or `fail(why)` |
+| `score()` | time or steps by default |
+| `marks()` | world points the HUD rings, with arrows when off screen |
+| `_on_hit(strength)`, `_on_player_out(cause)`, `_on_time_up()`, `_on_caught()` | events |
+
+`start_chase(behind, pace)` runs something after the player: a flood, a wheel, an avalanche. Draw it from `chase_s`. The result adds `medal`, `score`, `best`, `done`, `improved`, `lines` and `unlocked` (look ids). Tests check every job's facts through `problems()`.
+
+**Looks.** `Looks.paints()` and `armours()` list `{id, title, medals}`. `is_paint_unlocked(id)` and `is_armour_unlocked(id)` compare with the medals won. `Looks.apply(visual, look)` dresses a car. Looks never change handling, and paint keeps the player's colour on most of the car.
+
 ## Saves: `Saves`
 
-`setting(key)`, `set_setting(key, value)`, `bindings_for(device)`, `bind(device, action, code)`. Medals and looks live in `data["medals"]` and `data["looks"]`. Always write through `save_file()`: it writes a temporary file, checks it, keeps a backup and swaps.
+`setting(key)`, `set_setting(key, value)`, `bindings_for(device)`, `bind(device, action, code)`. Solo jobs: `medal(map)`, `best(map)`, `record_job(map, medal, score, lower_is_better)`, `medal_total()`. Other facts: `progress(key, none)`, `set_progress(key, value)`. Looks picked: `look(player, car)`, `set_look(player, car, look)`. Which looks are unlocked is worked out from the medals, never stored.
+
+```
+{ "version": 1, "settings": {}, "bindings": {"keys1": {}, "keys2": {}, "pad": {}},
+  "medals": {"old_town": {"medal": 0-3, "best": 41.2}},
+  "looks": {"0_muscle": {"paint": "id", "armour": "id"}},
+  "progress": {"tutorial_done": true}, "setup": {last choices in the menus} }
+```
+
+Always write through `save_file()`: it writes a temporary file, checks it, keeps a backup and swaps.
 
 ## Materials: `MatLib`
 
