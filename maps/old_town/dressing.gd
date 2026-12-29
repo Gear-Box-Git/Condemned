@@ -385,7 +385,8 @@ func _lamps() -> void:
 	var s := 6.0
 	while s < line.length - 10.0:
 		var side := -1.0 if k % 2 == 0 else 1.0
-		if not (side > 0.0 and s > 112.0 and s < 132.0):
+		# Not under the chimney, and the gas main owns the one beside its crater.
+		if not (side > 0.0 and s > 112.0 and s < 132.0) and absf(s - GasMain.LAMP_S) > 1.0:
 			_scatter("lamp", "lamp", _beside(s, 10.45 * side))
 		s += 19.5
 		k += 1

@@ -414,7 +414,7 @@ func _scatter_bits(line: TrackLine, rng: RandomNumberGenerator) -> void:
 				)
 			)
 			flight = minf(_drop_time(from.y - p.y), FALL - t0 + rng.randf() * 0.3)
-		_add_bit(lists[kind], rng, p, from, t0, flight)
+		TownKit.add_bit(lists[kind], rng, p, from, t0, flight)
 	# Bricks shaken out of the joints while it is still in the air.
 	for i in 420:
 		var y: float = [9.9, 16.5, 23.5, 29.2][rng.randi_range(0, 3)] + rng.randfn(0.0, 0.6)
@@ -423,7 +423,7 @@ func _scatter_bits(line: TrackLine, rng: RandomNumberGenerator) -> void:
 			frame * (_rigid(y, angle_at(t0)) + Vector3(rng.randf_range(-1.7, 1.7), rng.randf_range(-1.0, 1.0), 0))
 		)
 		var out := Vector3(rng.randfn(0.0, 3.6), 0.05, -y - rng.randfn(0.0, 1.6))
-		_add_bit(
+		TownKit.add_bit(
 			lists["brick" if i % 3 else "half"],
 			rng,
 			_rest_on_ground(line, frame * out),
@@ -437,10 +437,10 @@ func _scatter_bits(line: TrackLine, rng: RandomNumberGenerator) -> void:
 		var a := rng.randfn(0.0, 0.8)
 		var p := frame * Vector3(cos(a) * r, 0.05, sin(a) * r)
 		if i < 60:
-			_add_bit(spill, rng, p, Vector3.INF, -1.0, 0.1)
+			TownKit.add_bit(spill, rng, p, Vector3.INF, -1.0, 0.1)
 		else:
 			var t0 := rng.randf_range(0.3, 1.9)
-			_add_bit(
+			TownKit.add_bit(
 				lists["half" if i % 2 else "brick"],
 				rng,
 				p,
@@ -450,10 +450,10 @@ func _scatter_bits(line: TrackLine, rng: RandomNumberGenerator) -> void:
 			)
 	var root := (load(BITS) as PackedScene).instantiate()
 	for id: String in lists:
-		_many(root.find_child(id).mesh, lists[id], _bits, _tumble)
+		TownKit.scatter(root.find_child(id).mesh, lists[id], _bits, _tumble)
 	var still := _tumble.duplicate() as ShaderMaterial
 	still.set_shader_parameter(&"clock", 99.0)
-	_many(root.find_child("brick").mesh, spill, _spill, still)
+	TownKit.scatter(root.find_child("brick").mesh, spill, _spill, still)
 	root.free()
 
 
@@ -470,38 +470,6 @@ func _rest_on_ground(line: TrackLine, p: Vector3) -> Vector3:
 	if absf(along) < 13.0 and on.y > RAMP_MIN - 3.0 and on.y < RAMP_MAX + 3.0:
 		p.y = maxf(p.y, _pile_height(along, on.y) + 0.03)
 	return p
-
-
-## [transform, colour, custom], see tumble.gdshader. INF as `from` means it never moves.
-func _add_bit(list: Array, rng: RandomNumberGenerator, p: Vector3, from: Vector3, t0: float, flight: float) -> void:
-	var b := Basis.from_euler(Vector3(rng.randf_range(-0.5, 0.5), rng.randf() * TAU, rng.randf_range(-0.5, 0.5)))
-	var start := from - p if from.is_finite() else Vector3.ZERO
-	list.append(
-		[
-			Transform3D(b.scaled(Vector3.ONE * rng.randf_range(0.9, 1.55)), p),
-			Color(rng.randf(), flight, rng.randf()),
-			Color(start.x, start.y, start.z, t0)
-		]
-	)
-
-
-func _many(mesh: Mesh, list: Array, parent: Node3D, material: Material) -> void:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.use_custom_data = true
-	mm.mesh = mesh
-	mm.instance_count = list.size()
-	for i in list.size():
-		mm.set_instance_transform(i, list[i][0])
-		mm.set_instance_color(i, list[i][1])
-		mm.set_instance_custom_data(i, list[i][2])
-	var node := MultiMeshInstance3D.new()
-	node.multimesh = mm
-	node.material_override = material
-	# Bricks in flight leave the box around their resting places.
-	node.extra_cull_margin = 20.0
-	parent.add_child(node)
 
 
 func _puff(at: Vector3, size: float, amount: int) -> void:
