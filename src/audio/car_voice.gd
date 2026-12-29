@@ -28,6 +28,8 @@ const ENGINES := {
 }
 const ON_CHAIN: Array[StringName] = [&"idle", &"on_low", &"on_mid", &"on_high"]
 const OFF_CHAIN: Array[StringName] = [&"idle", &"off_low", &"off_high"]
+## How much the tyres still squeal on each ground.
+const SQUEAL := {&"rubble": 0.25, &"snow": 0.05, &"ice": 0.12, &"sand": 0.05, &"wet": 0.4, &"boards": 0.8}
 const SHIFT_SECONDS := 0.17
 ## Two of the same car never run at quite the same pitch.
 const TUNING: Array[float] = [1.0, 0.972, 1.031, 0.948]
@@ -41,6 +43,8 @@ var gear := 0
 var load_now := 0.0
 ## Loop name -> current level, 0 to 1. Tests read this.
 var levels := {}
+## What the tyres are on, one of SoundBank.GROUNDS, or empty for tarmac.
+var ground := &""
 
 var _bank: SoundBank
 var _live := false
@@ -51,6 +55,11 @@ var _scrape := 0.0
 var _tick := 0
 var _fire_was := false
 var _was_empty := false
+var _map_sound := {}
+var _air := 0.0
+## Seconds until the next misfire, and left of the current one.
+var _miss_in := 1.0
+var _miss := 0.0
 
 
 func setup(for_car: Car, bank: SoundBank, live: bool) -> void:
@@ -64,9 +73,11 @@ func setup(for_car: Car, bank: SoundBank, live: bool) -> void:
 	bus = &"Engines"
 	Sfx.place_in_world(self, 30.0)
 	var poly := AudioStreamPolyphonic.new()
-	poly.polyphony = 12
+	poly.polyphony = 16
 	stream = poly
 	var runner := car.get_parent() as MatchRunner
+	if runner and runner.map:
+		_map_sound = SoundBank.MAPS.get(runner.map.id, {})
 	if runner and runner.config:
 		var people := runner.config.devices.any(func(d: int) -> bool: return d != GameConfig.DEVICE_BOT)
 		is_bot = people and runner.config.is_bot(car.player)
@@ -81,6 +92,7 @@ func _process(dt: float) -> void:
 	update_engine(dt)
 	_update_tyres(dt)
 	_watch_trigger()
+	_watch_landing()
 	if _live:
 		_apply()
 
@@ -111,7 +123,8 @@ func update_engine(dt: float) -> void:
 			turn += 0.07 * throttle
 	var want := lerpf(_spec.idle, _spec.red, clampf(turn, 0.0, 1.06))
 	rpm = lerpf(rpm, want, 1.0 - exp(-dt * (13.0 if want > rpm else 7.0)))
-	var pull := throttle * (0.15 if _shift > 0.0 else 1.0)
+	_cough(dt, throttle)
+	var pull := throttle * (0.15 if _shift > 0.0 or _miss > 0.0 else 1.0)
 	load_now = lerpf(load_now, pull, 1.0 - exp(-dt * 16.0))
 	for id in SoundBank.LAYERS:
 		levels[id] = 0.0
@@ -120,6 +133,19 @@ func update_engine(dt: float) -> void:
 	var revs := clampf(inverse_lerp(_spec.idle, _spec.red, rpm), 0.0, 1.0)
 	_spread(ON_CHAIN, load_now, lerpf(0.50, 1.0, revs))
 	_spread(OFF_CHAIN, 1.0 - load_now, lerpf(0.42, 0.62, revs))
+
+
+## A smoking engine drops a beat now and then; one on fire can hardly keep going.
+func _cough(dt: float, throttle: float) -> void:
+	_miss = maxf(_miss - dt, 0.0)
+	var hurt := car.damage.total
+	if hurt < CarDamage.SMOKE or car.out or car.controls_locked:
+		return
+	_miss_in -= dt * (0.4 + 0.6 * throttle)
+	if _miss_in <= 0.0:
+		_miss = randf_range(0.06, 0.14)
+		_miss_in = randf_range(0.5, 1.5) * lerpf(2.0, 0.6, inverse_lerp(CarDamage.SMOKE, 1.0, hurt))
+		Sfx.play(&"misfire", car.global_position, 0.4 + 0.6 * hurt)
 
 
 ## Share `amount` between the two layers either side of the current revs, equal power.
@@ -143,9 +169,16 @@ func _update_tyres(dt: float) -> void:
 	var slide := smoothstep(0.22, 0.75, car.drift_amount()) * clampf((speed - 4.0) / 10.0, 0.0, 1.0)
 	if car.input.brake > 0.8 and car.forward_speed > 8.0:
 		slide = maxf(slide, 0.3)
-	var rough := 1.0 if car.on_rough else 0.0
-	_ease(&"skid", slide * on_road * (1.0 - 0.75 * rough) * 0.8, dt, 14.0)
-	_ease(&"rubble", on_road * rough * clampf(speed / 14.0, 0.0, 1.0), dt, 11.0)
+	if _tick % 6 == 0 and running:
+		ground = _find_ground()
+	_ease(&"skid", slide * on_road * SQUEAL.get(ground, 1.0) * 0.8, dt, 14.0)
+	for id in SoundBank.GROUNDS:
+		var under := 1.0 if id == ground else 0.0
+		if id == &"wet":
+			under = maxf(under, car.drag_factor)
+		_ease(id, on_road * under * clampf(speed / 14.0, 0.0, 1.0), dt, 11.0)
+	var burning := car.visible and car.damage.total >= CarDamage.FIRE
+	_ease(&"car_fire", 0.9 if burning else 0.0, dt, 5.0)
 	_tick += 1
 	if _tick % 3 == 0:
 		_scrape = 0.0
@@ -155,6 +188,28 @@ func _update_tyres(dt: float) -> void:
 					_scrape = clampf(speed / 20.0, 0.2, 0.9)
 					break
 	_ease(&"scrape", _scrape, dt, 16.0)
+
+
+## A body may say what it is with meta `surface`; otherwise the map knows.
+func _find_ground() -> StringName:
+	var usual: StringName = _map_sound.get("rough", &"rubble") if car.on_rough else _map_sound.get("road", &"")
+	if not _live or car.grounded == 0:
+		return usual
+	var from := car.global_position + Vector3.UP
+	var q := PhysicsRayQueryParameters3D.create(
+		from, from + Vector3.DOWN * 2.5, Car.LAYER_GROUND | Car.LAYER_SCENERY, [car.get_rid()]
+	)
+	var hit := car.get_world_3d().direct_space_state.intersect_ray(q)
+	if not hit.is_empty() and hit.collider.has_meta(&"surface"):
+		return hit.collider.get_meta(&"surface")
+	return usual
+
+
+func _watch_landing() -> void:
+	var now := car.air_time()
+	if now == 0.0 and _air > 0.28 and car.grounded > 0 and not car.freeze and not car.controls_locked:
+		Sfx.play(&"landing", car.global_position, clampf(_air / 0.9, 0.35, 1.0))
+	_air = now
 
 
 func _ease(id: StringName, want: float, dt: float, rate: float) -> void:

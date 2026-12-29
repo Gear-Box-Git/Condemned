@@ -47,3 +47,7 @@ This repository uses SHA-256 object names. Older `actions/checkout` versions fai
 ## 10. MIT for code and original assets
 
 One simple licence for the whole project. Third-party assets keep theirs.
+
+## 11. All sound is synthesised by script
+
+Every sound and every note comes from Python in `tools/audio/`, with no samples and no outside recordings, so there is nothing to license and any sound can be changed and rebuilt. Falls are made by material, not by map: eight materials cover 24 pieces, and a table picks one for each. Music is four race tracks in four stems that join as pieces fall, two maps to a track, and one menu track. What would change it: a listener finding a sound unconvincing that synthesis cannot fix. Then a CC0 recording may replace it, logged in `ASSETS.md`.

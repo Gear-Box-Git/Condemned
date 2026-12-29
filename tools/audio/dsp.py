@@ -3,6 +3,7 @@
 Filters are analogue curves applied through an FFT. With loop=True the signal is treated
 as a circle, so a filtered loop has no seam at all. One-shots are padded instead.
 """
+import fcntl
 import json
 import os
 import subprocess
@@ -286,19 +287,21 @@ def soft_limit(x, ceiling):
 def note_level(name, lufs, loop):
     """Remember what each file was meant to be, for check.py."""
     path = os.path.join(os.path.dirname(__file__), "levels.json")
-    table = {}
-    if os.path.exists(path):
-        with open(path) as f:
-            table = json.load(f)
-    table[name] = {"loop": loop, "lufs": round(float(lufs), 1)}
-    with open(path, "w") as f:
+    # Makers run side by side, so one at a time here.
+    with open(path, "a+") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        f.seek(0)
+        table = json.loads(f.read() or "{}")
+        table[name] = {"loop": loop, "lufs": round(float(lufs), 1)}
+        f.truncate(0)
         json.dump(table, f, indent=1, sort_keys=True)
         f.write("\n")
 
 
-def save(name, x, lufs, loop=False, quality=5, ceiling=-1.5):
+def save(name, x, lufs, loop=False, quality=5, ceiling=-1.5, calm_for=900):
     """Level to `lufs` (whole file for loops, loudest 0.4 s for one-shots) and encode."""
     x = np.asarray(x, float)
+    assert np.all(np.isfinite(x)), name
     x = x - np.mean(x, axis=0)
     if not loop:
         x = filt(x, hp(22, 2)) if x.ndim == 1 else np.stack([filt(c, hp(22, 2)) for c in x.T], 1)
@@ -316,8 +319,9 @@ def save(name, x, lufs, loop=False, quality=5, ceiling=-1.5):
         x *= top / peak_now
     if loop:
         # Put the seam at the quietest moment, so no knock or tone starts right on it.
-        calm = np.convolve(np.concatenate([x, x[:900]]) ** 2, np.ones(900), "valid")[: len(x)]
-        x = np.roll(x, -int(np.argmin(calm)) - 450)
+        power = x ** 2 if x.ndim == 1 else np.sum(x ** 2, axis=1)
+        calm = np.convolve(np.concatenate([power, power[:calm_for]]), np.ones(calm_for), "valid")[: len(x)]
+        x = np.roll(x, -int(np.argmin(calm)) - calm_for // 2, axis=0)
     write(name, x, loop, quality)
     note_level(name, lufs, loop)
     return x
