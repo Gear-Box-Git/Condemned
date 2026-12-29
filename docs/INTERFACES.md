@@ -11,6 +11,7 @@ MatchScene ── MatchRunner ─┬─ GameMap ─ RouteMap ─ TrackLine
                            ├─ HumanDriver / BotDriver ─► CarInput
                            ├─ RedLine, ChaseCamera, WeaponPickup
                            └─ MatchRules (no nodes)
+Menus ─► Flow.play(GameConfig) ─► MatchScene ─► MatchRunner.finished ─► results screen
 Bus (events) ─► Hud, Sfx, camera shake, rumble        Saves (settings, bindings, medals)
 ```
 
@@ -102,11 +103,31 @@ Reads the map's main line and the live cars. Nothing else moves it. Shake it wit
 
 ## Sound: `Sfx`
 
-`Sfx.play(event, position, strength)`, `Sfx.attach_car(car)`, `Sfx.set_music_intensity(0..1)`. It listens to `Bus` itself, so most systems never call it.
+It listens to `Bus` itself, so most systems never call it.
+
+- `Sfx.play(event, position, strength)`: any event in `SoundBank.EVENTS`; leave the position out for menus and signals. Unknown names only warn.
+- `Sfx.loop_on(node, loop, level, pitch)`: a long noise that follows a node: `fire`, `gas_flame`, `water`, `slide`, `steel_roll`, `jet`. Call it when the level changes; 0 stops it.
+- `Sfx.play_music(track)`, `Sfx.stop_music()`, `Sfx.set_music_intensity(0..1)`: rounds start the map's track by themselves and damage builds it up. With no map loaded, the menu track plays as long as the intensity is above 0.
+- `Bus.weapon_moment(weapon, what, at, strength)`: what a weapon does after the trigger. `Sfx.MOMENTS` lists the pairs it answers.
+
+**A new map** needs no sound code. Its line in `SoundBank.MAPS` already names the track, the ground on and off the road, and for A, B and C the material, extra sounds and what keeps burning or pouring afterwards. Correct the line if the fall you build differs. The landing sounds come from `impacts()`; do not also emit `Bus.explosion` for a piece that is `gas` or lists `explosion`. A body with meta `surface` (`snow`, `ice`, `sand`, `plates`, `boards`, `wet`, `rubble`) changes the tyre noise on it.
+
+## Launching a mode: `Flow`
+
+Menus fill a `GameConfig` and call `Flow.play(config)`. `MatchScene` makes the runner for `config.mode`, adds the HUD, pause menu and results screen, and starts it. The runner emits `finished(result)` once. `Flow.to_menus(screen)` goes back. A runner never pauses the tree or changes scene itself. `Flow.cup` holds the cup being played between maps.
 
 ## Saves: `Saves`
 
-`setting(key)`, `set_setting(key, value)`, `bindings_for(device)`, `bind(device, action, code)`. Medals and looks live in `data["medals"]` and `data["looks"]`. Always write through `save_file()`: it writes a temporary file, checks it, keeps a backup and swaps.
+`setting(key)`, `set_setting(key, value)`, `bindings_for(device)`, `bind(device, action, code)`. Solo jobs: `medal(map)`, `best(map)`, `record_job(map, medal, score, lower_is_better)`, `medal_total()`. Other facts: `progress(key, none)`, `set_progress(key, value)`. Looks picked: `look(player, car)`, `set_look(player, car, look)`. Which looks are unlocked is worked out from the medals, never stored.
+
+```
+{ "version": 1, "settings": {}, "bindings": {"keys1": {}, "keys2": {}, "pad": {}},
+  "medals": {"old_town": {"medal": 0-3, "best": 41.2}},
+  "looks": {"0_muscle": {"paint": "id", "armour": "id"}},
+  "progress": {"tutorial_done": true}, "setup": {last choices in the menus} }
+```
+
+Always write through `save_file()`: it writes a temporary file, checks it, keeps a backup and swaps.
 
 ## Materials: `MatLib`
 

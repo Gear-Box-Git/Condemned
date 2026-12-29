@@ -140,6 +140,46 @@ def choose():
     return dsp.room(x, 0.7, 0.25, "town", 2400)
 
 
+def ui_more(kind):
+    n = secs({"error": 0.34, "slider": 0.06, "pause": 0.5}[kind])
+    if kind == "slider":
+        return dsp.blend((1.0, bell(n, 990, "ui", 0.05)), (0.5, thud(n, 420, 280, 0.03, "ui")))
+    x = np.zeros(n)
+    if kind == "error":
+        for at in (0.0, 0.1):
+            m = secs(0.2)
+            dsp.put(x, secs(at), dsp.blend((1.0, thud(m, 190, 120, 0.1, "no")), (0.6, bell(m, 233, "no", 0.12))), 0.9)
+        return x
+    for at, hz in ((0.0, 440.0), (0.09, 293.7)):
+        m = n - secs(at)
+        dsp.put(x, secs(at), dsp.blend((1.0, bell(m, hz, "pause", 0.4)), (0.7, thud(m, 200, 90, 0.12, "pause"))), 0.8)
+    return x
+
+
+def tick():
+    """The last seconds of a job: a pawl dropping."""
+    n = secs(0.16)
+    return dsp.blend((1.0, bell(n, note(12), "tick", 0.08)), (0.8, thud(n, 300, 190, 0.05, "tick")))
+
+
+def strikes(steps, seconds, name, ring=0.9):
+    """Struck rail only, for good news too small for horns."""
+    n = secs(seconds)
+    x = np.zeros(n)
+    for at, s in steps:
+        m = n - secs(at)
+        dsp.put(x, secs(at), dsp.blend((1.0, bell(m, note(s), name, ring)), (0.4, thud(m, 220, 110, 0.08, name))), 0.8)
+    return dsp.room(x, 0.8, 0.25, "town", 2800)
+
+
+def medal():
+    return fanfare([(0.0, 0.1, (0, 7)), (0.16, 0.1, (3, 10)), (0.32, 0.1, (5, 12)), (0.5, 1.1, (0, 7, 12, 16, 19))], 2.8, "medal")
+
+
+def job_failed():
+    return fanfare([(0.0, 0.16, (-12, 0, 3)), (0.27, 0.16, (-14, -2, 1)), (0.54, 0.8, (-17, -5, -4))], 2.4, "failed")
+
+
 def respawn():
     """Set back on the road: a short winch whirr up and a clunk."""
     n = secs(0.55)
@@ -164,6 +204,13 @@ def main():
     dsp.save("ui/accept", ui("accept"), -23)
     dsp.save("ui/back", ui("back"), -23)
     dsp.save("ui/choose", choose(), -20)
+    for kind, lufs in (("error", -23), ("slider", -28), ("pause", -22)):
+        dsp.save("ui/" + kind, ui_more(kind), lufs)
+    dsp.save("match/tick", tick(), -24)
+    dsp.save("match/checkpoint", strikes([(0, 0), (0.08, 7), (0.16, 12)], 1.1, "checkpoint"), -19)
+    dsp.save("match/tip", strikes([(0, 7), (0.12, 12)], 0.9, "tip", 0.6), -24)
+    dsp.save("match/medal", medal(), -16)
+    dsp.save("match/job_failed", job_failed(), -17)
 
 
 if __name__ == "__main__":
