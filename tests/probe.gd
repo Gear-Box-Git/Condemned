@@ -6,7 +6,9 @@ extends TestSuite
 func _ready() -> void:
 	runner = self
 	var a := OS.get_cmdline_user_args()
-	var m := await make_match(5, int(a[0]) if a.size() > 0 else 0, int(a[1]) if a.size() > 1 else 2)
+	var m := await make_match(
+		5, int(a[0]) if a.size() > 0 else 0, int(a[1]) if a.size() > 1 else 2, &"old_town", false
+	)
 	m.set_physics_process(false)
 	var peak := [0.0, 0.0, 0.0, 0.0]
 	var laps := [0, 0, 0, 0]

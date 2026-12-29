@@ -16,11 +16,14 @@ func equal(got: Variant, want: Variant, what: String) -> void:
 	check(got == want, "%s: got %s, want %s" % [what, got, want])
 
 
-func make_match(seed_value: int, mask := 0, skill := 1, map_id := &"old_town") -> MatchRunner:
+func make_match(
+	seed_value: int, mask := 0, skill := 1, map_id := &"old_town", armed := true
+) -> MatchRunner:
 	var config := GameConfig.new()
 	config.map_id = map_id
 	config.match_seed = seed_value
 	config.bot_skill = skill
+	config.weapons_enabled = armed
 	config.devices.fill(GameConfig.DEVICE_BOT)
 	var m := MatchRunner.new()
 	add_child(m)

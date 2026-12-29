@@ -68,7 +68,8 @@ func poll(into: CarInput, rivals: Array[Car], dt: float) -> void:
 			_branch = -1
 	else:
 		var s := car.spot.s
-		target = routes.main.point(s + ahead, _lateral + _noise)
+		var lane := routes.lane(s + ahead, mask, 1.5)
+		target = routes.main.point(s + ahead, clampf(_lateral + _noise, lane.x, lane.y))
 		want_speed = _corner_speed(routes.main, s, speed)
 		var r := routes.speed_range(s + 4.0, mask)
 		var r2 := routes.speed_range(s + speed * 0.7, mask)
@@ -80,7 +81,7 @@ func poll(into: CarInput, rivals: Array[Car], dt: float) -> void:
 	var angle := atan2(to.x, -to.z)
 	into.steer = clampf(angle * 2.6 - car.angular_velocity.y * -0.12, -1.0, 1.0)
 	if speed > want_speed + 1.0:
-		into.brake = clampf((speed - want_speed) * 0.25, 0.2, 1.0)
+		into.brake = clampf((speed - want_speed) * 0.5, 0.2, 1.0)
 		into.handbrake = absf(angle) > 0.42 and speed > 14.0 and skill > 0
 	else:
 		into.throttle = clampf((want_speed - speed) * 0.6 + 0.35, 0.0, 1.0)
@@ -92,14 +93,14 @@ func poll(into: CarInput, rivals: Array[Car], dt: float) -> void:
 
 func _corner_speed(line: TrackLine, s: float, speed: float) -> float:
 	var best := 99.0
-	var reach := 6.0 + speed * 1.0
+	var reach := 8.0 + speed * 1.1
 	var d := 2.0
 	while d < reach:
 		var k := absf(line.curvature(s + d, 9.0))
 		if k > 0.004:
 			var v := sqrt(car.spec.grip * 0.92 / k)
 			# Room to brake before getting there.
-			best = minf(best, sqrt(v * v + 2.0 * car.spec.brake * 0.6 * maxf(d - 3.0, 0.0)))
+			best = minf(best, sqrt(v * v + 2.0 * car.spec.brake * 0.45 * maxf(d - 3.0, 0.0)))
 		d += 4.0
 	return best
 

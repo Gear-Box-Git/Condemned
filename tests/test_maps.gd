@@ -43,7 +43,7 @@ func test_road_is_clear_in_every_combination() -> void:
 
 func test_bots_lap_every_combination() -> void:
 	for id: StringName in _maps():
-		var m := await make_match(5, 0, 2, id)
+		var m := await make_match(5, 0, 2, id, false)
 		m.set_physics_process(false)
 		for mask in 8:
 			m.map.set_mask(mask)

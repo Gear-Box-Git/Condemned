@@ -2,7 +2,7 @@ extends Node
 ## Saves screenshots while bots race. --shots=DIR --at=4,8,12 (race seconds since start)
 ## --view=x,y,z,tx,ty,tz for a fixed camera, --fall=I to drop piece I at --fallat.
 
-const WARM_UP := 0.7
+const WARM_UP := 0.35
 
 var args := {}
 var runner: MatchRunner
