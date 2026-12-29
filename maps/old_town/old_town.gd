@@ -99,7 +99,10 @@ func _add_drops() -> void:
 		add_child(board)
 		board.setup(self, d[0], d[1], d[2], d[3], d[4])
 		small_drops.append(board)
-	for d: Array in [["Drum, straight", 84.0, -1.0, -3.2], ["Drum, east bend", 170.0, 1.0, 3.1], ["Drum, west bend", 330.0, -1.0, -3.0]]:
+	for d: Array in [
+		["Drum, straight", 84.0, -1.0, -3.2], ["Drum, east bend", 170.0, 1.0, 3.1],
+		["Drum, west bend", 330.0, -1.0, -3.0]
+	]:
 		var drum := OilDrum.new()
 		add_child(drum)
 		drum.setup(self, d[0], d[1], d[2], d[3])

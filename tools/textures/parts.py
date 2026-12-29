@@ -24,12 +24,12 @@ def painted_metal():
     sh = (1024, 1024)
     rust, rh = _rust(sh, 211)
     chips = fbm(sh, 214, 1.3, 6, 220) * 0.7 + fbm(sh, 215, 1.9, 2, 30) * 0.3
-    paint = step(0.265, 0.285, chips)
+    paint = step(0.24, 0.26, chips)
     run = 0.6 * step(0.5, 0.9, fbm(sh, 216, 1.3, 5, 220, (7.0, 1.0)))
     fade = fbm(sh, 217, 1.8, 2, 90)
     grit = fbm(sh, 218, 0.8, 40)
     white = 0.9 + (fade - 0.5) * 0.24 + (grit - 0.5) * 0.09 - run * 0.14
-    edge = paint * (1 - step(0.285, 0.31, chips))
+    edge = paint * (1 - step(0.26, 0.285, chips))
     white = white - edge * 0.16
     col = mix(rust, np.repeat(white[..., None], 3, 2) * np.array([1, 0.985, 0.96]), paint)
     height = mix(rh, 0.0007 + (fade - 0.5) * 0.0012, paint)

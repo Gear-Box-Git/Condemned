@@ -48,7 +48,7 @@ void fragment() {
 
 	// Sun-bleached surface, polished wheel tracks.
 	float track = band(abs(u), 1.55, 0.35, 0.45) + band(abs(u), 4.1, 0.35, 0.45);
-	col *= vec3(1.10, 1.13, 1.18) * (1.0 + (broad.r - 0.5) * 0.6 + (mid.a - 0.5) * 0.35);
+	col *= vec3(1.06, 1.11, 1.18) * (1.0 + (broad.r - 0.5) * 0.5 + (mid.a - 0.5) * 0.24);
 	col *= 1.0 - track * 0.13;
 	float rough = orm.g - track * 0.06;
 	float depth = 1.0 - track * 0.3;

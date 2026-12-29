@@ -101,7 +101,7 @@ source_file="res://assets/textures/{file}"
 
 [params]
 
-compress/mode=2
+compress/mode={mode}
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/normal_map={normal}
@@ -113,7 +113,7 @@ detect_3d/compress_to=0
 """
 
 
-def write(name, arr, quality=90, is_normal=False, lossless=False):
+def write(name, arr, quality=90, is_normal=False, lossless=False, vram=True):
     os.makedirs(OUT, exist_ok=True)
     a = (np.clip(arr, 0, 1) * 255 + 0.5).astype(np.uint8)
     file = name + ".webp"
@@ -122,7 +122,7 @@ def write(name, arr, quality=90, is_normal=False, lossless=False):
     if not os.path.exists(path + ".import"):
         with open(path + ".import", "w") as f:
             f.write(IMPORT.format(
-                file=file, normal=1 if is_normal else 2,
+                file=file, mode=2 if vram else 0, normal=1 if is_normal else 2,
                 border="true" if a.ndim == 3 and a.shape[2] == 4 else "false"))
     print("%-22s %s %d KB" % (file, a.shape, os.path.getsize(path) // 1024))
 
@@ -131,14 +131,14 @@ def write_set(name, albedo, height, rough, metres, mask=None, ao=None, strength=
     """albedo + normal + orm (R occlusion, G roughness, B tint mask)."""
     if ao is None:
         ao = cavity(height)
-    # A real mask must stay sharp: lossy files halve the resolution of colour differences.
+    # A real mask must stay sharp: lossy and block-compressed files smear it into squares.
     sharp = mask is not None
     if mask is None:
         mask = np.ones_like(height)
     if albedo is not None:
         write(name + "_a", albedo, 88)
     write(name + "_n", normal(height, metres, strength), 90, True)
-    write(name + "_orm", np.stack([ao, rough, mask], -1), 82, lossless=sharp)
+    write(name + "_orm", np.stack([ao, rough, mask], -1), 82, lossless=sharp, vram=not sharp)
 
 
 def bond(shape, across, rows, seed, joint, jitter=0.1, wob=0.0, offset=0.5):

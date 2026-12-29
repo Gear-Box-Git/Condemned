@@ -228,7 +228,7 @@ func _nearest(at: Transform3D, size: Vector3) -> float:
 # Town
 
 
-func _house(model: String, at: Transform3D, wall: String, parent: Node3D = self) -> Node3D:
+func _house(model: String, at: Transform3D, wall: String, parent: Node3D = self) -> MeshInstance3D:
 	var m := _place(model, model, at, parent)
 	m.name = "%s_%d" % [model, _taken.size()]
 	if wall != "":
@@ -247,9 +247,15 @@ func _house(model: String, at: Transform3D, wall: String, parent: Node3D = self)
 
 func _footprint(model: String) -> Vector3:
 	return {
-		"house_a": Vector3(13, 0, 13), "house_b": Vector3(12, 0, 12), "house_c": Vector3(12.5, 0, 13),
-		"house_d": Vector3(14, 0, 13), "house_e": Vector3(16, 0, 12), "house_f": Vector3(15, 0, 12),
-		"house_g": Vector3(14, 0, 12), "house_h": Vector3(11.5, 0, 12), "house_i": Vector3(13, 0, 12)
+		"house_a": Vector3(13, 0, 13),
+		"house_b": Vector3(12, 0, 12),
+		"house_c": Vector3(12.5, 0, 13),
+		"house_d": Vector3(14, 0, 13),
+		"house_e": Vector3(16, 0, 12),
+		"house_f": Vector3(15, 0, 12),
+		"house_g": Vector3(14, 0, 12),
+		"house_h": Vector3(11.5, 0, 12),
+		"house_i": Vector3(13, 0, 12)
 	}[model]
 
 
@@ -282,7 +288,9 @@ func _rows_behind() -> void:
 	var k := 0
 	for row in range(-7, 8):
 		for col in range(-10, 9):
-			var at := Vector3(-20 + col * 21.0 + _rng.randf_range(-2.5, 2.5), 0, 4 + row * 21.5 + _rng.randf_range(-2, 2))
+			var at := Vector3(
+				-20 + col * 21.0 + _rng.randf_range(-2.5, 2.5), 0, 4 + row * 21.5 + _rng.randf_range(-2, 2)
+			)
 			var where := line.project(at)
 			if where.y < 0.0 or absf(where.y) > 125.0:
 				continue
@@ -292,7 +300,11 @@ func _rows_behind() -> void:
 				continue
 			var spot := _beside(where.x, where.y)
 			var angle := snappedf(spot.basis.get_euler().y, PI * 0.5) + _rng.randf_range(-0.06, 0.06)
-			_house(model + "_far", Transform3D(Basis(Vector3.UP, angle), at), FAR_WALLS[(k * 5 + row) % FAR_WALLS.size()])
+			var m := _house(
+				model + "_far", Transform3D(Basis(Vector3.UP, angle), at), FAR_WALLS[(k * 5 + row) % FAR_WALLS.size()]
+			)
+			if where.y > 62.0:
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			k += 1
 
 
@@ -348,9 +360,33 @@ func _tree(part: String, at: Vector3, size: float) -> void:
 
 func _plants() -> void:
 	for spot: Array in [
-		[16.0, -13.5], [46.0, -14.0], [79.5, -13.0], [112.5, -14.5], [257.0, -14.5], [287.0, -13.5], [318.0, -14.0],
-		[352.0, -15.0], [150.0, -14.5], [186.0, -14.0], [200.0, -15.0], [225.0, -16.0], [165.0, -26.0], [36.0, 13.2], [72.5, 13.0], [90.0, 13.4], [109.0, 13.6], [136.0, 14.0], [179.0, 14.5], [195.0, 14.0],
-		[213.0, 13.4], [231.0, 13.0], [249.0, 13.6], [283.0, 13.4], [300.0, 13.2], [333.0, 14.5], [360.0, 14.0]
+		[16.0, -13.5],
+		[46.0, -14.0],
+		[79.5, -13.0],
+		[112.5, -14.5],
+		[257.0, -14.5],
+		[287.0, -13.5],
+		[318.0, -14.0],
+		[352.0, -15.0],
+		[150.0, -14.5],
+		[186.0, -14.0],
+		[200.0, -15.0],
+		[225.0, -16.0],
+		[165.0, -26.0],
+		[36.0, 13.2],
+		[72.5, 13.0],
+		[90.0, 13.4],
+		[109.0, 13.6],
+		[136.0, 14.0],
+		[179.0, 14.5],
+		[195.0, 14.0],
+		[213.0, 13.4],
+		[231.0, 13.0],
+		[249.0, 13.6],
+		[283.0, 13.4],
+		[300.0, 13.2],
+		[333.0, 14.5],
+		[360.0, 14.0]
 	]:
 		var p := line.point(spot[0], spot[1])
 		_tree("tree_a" if _rng.randf() < 0.55 else "tree_b", Vector3(p.x, 0, p.z), _rng.randf_range(0.8, 1.05))
@@ -369,7 +405,9 @@ func _plants() -> void:
 		var b := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.8, 1.75))
 		_scatter("plants", "grass_a" if _rng.randf() < 0.65 else "grass_b", Transform3D(b, p))
 	for i in 150:
-		var p := line.point(_rng.randf() * line.length, _rng.randf_range(13.0, 40.0) * (-0.5 if _rng.randf() < 0.3 else 1.0))
+		var p := line.point(
+			_rng.randf() * line.length, _rng.randf_range(13.0, 40.0) * (-0.5 if _rng.randf() < 0.3 else 1.0)
+		)
 		p.y = -0.05
 		if absf(line.project(p).y) > 12.0 and not _is_taken(p, -2.0) and _clump(p) > 0.45:
 			_tree("shrub", p, _rng.randf_range(0.6, 1.2))
@@ -382,10 +420,19 @@ func _clump(p: Vector3) -> float:
 
 func _wrecks() -> void:
 	for w: Array in [
-		[344.0, -13.6, "saloon", 1.2], [14.0, -17.5, "pickup", 0.5], [126.0, -13.2, "saloon_b", 1.75],
-		[213.5, 13.6, "pickup", 1.45], [72.0, 15.5, "saloon", 0.3], [247.0, -14.0, "saloon", 1.6],
-		[299.0, 14.6, "saloon_b", 0.2], [333.0, 16.5, "saloon", 2.4], [180.0, 17.5, "pickup", 1.1],
-		[108.0, 19.0, "saloon_b", 0.4], [158.0, -17.0, "pickup", 0.7], [166.0, -20.5, "saloon", 1.9], [172.0, -16.0, "saloon_b", 2.6]
+		[344.0, -13.6, "saloon", 1.2],
+		[14.0, -17.5, "pickup", 0.5],
+		[126.0, -13.2, "saloon_b", 1.75],
+		[213.5, 13.6, "pickup", 1.45],
+		[72.0, 15.5, "saloon", 0.3],
+		[247.0, -14.0, "saloon", 1.6],
+		[299.0, 14.6, "saloon_b", 0.2],
+		[333.0, 16.5, "saloon", 2.4],
+		[180.0, 17.5, "pickup", 1.1],
+		[108.0, 19.0, "saloon_b", 0.4],
+		[158.0, -17.0, "pickup", 0.7],
+		[166.0, -20.5, "saloon", 1.9],
+		[172.0, -16.0, "saloon_b", 2.6]
 	]:
 		var at := _beside(w[0], w[1], w[3])
 		at.origin.y = -0.03
@@ -396,8 +443,11 @@ func _wrecks() -> void:
 
 func _litter() -> void:
 	for d: Array in [
-		[46.5, -15.5, "dumpster", 0.1], [53.6, 14.6, "dumpster", 0.2], [90.0, 15.8, "dumpster", -0.2],
-		[231.0, 15.4, "dumpster", 0.1], [283.0, 15.6, "dumpster", 3.0]
+		[46.5, -15.5, "dumpster", 0.1],
+		[53.6, 14.6, "dumpster", 0.2],
+		[90.0, 15.8, "dumpster", -0.2],
+		[231.0, 15.4, "dumpster", 0.1],
+		[283.0, 15.6, "dumpster", 3.0]
 	]:
 		var at := _beside(d[0], d[1], d[3])
 		_scatter("street", d[2], at)
@@ -416,19 +466,34 @@ func _litter() -> void:
 		_scatter("street", "hydrant", _beside(spot.x, spot.y + signf(spot.y) * 0.4))
 	# A breaker's yard fills the ground inside the east bend, clear of the chimney's fall.
 	for d: Array in [
-		["dumpster", 37.0, -5.0, 0.4], ["dumpster", 40.6, -4.2, 0.7], ["crate", 34.0, -2.0, 0.2], ["crate", 35.2, -2.4, 1.0],
-		["pallet", 39.0, 0.5, 0.3], ["pallet", 33.2, 2.6, 1.3]
+		["dumpster", 37.0, -5.0, 0.4],
+		["dumpster", 40.6, -4.2, 0.7],
+		["crate", 34.0, -2.0, 0.2],
+		["crate", 35.2, -2.4, 1.0],
+		["pallet", 39.0, 0.5, 0.3],
+		["pallet", 33.2, 2.6, 1.3]
 	]:
 		_scatter("street", d[0], Transform3D(Basis(Vector3.UP, d[3]), Vector3(d[1], 0, d[2])))
 	for k in 4:
-		_scatter("street", "fence", Transform3D(Basis(Vector3.UP, 0.32), Vector3(23.0, 0, -6.5) + Vector3(cos(0.32), 0, -sin(0.32)) * k * 4.0))
+		_scatter(
+			"street",
+			"fence",
+			Transform3D(Basis(Vector3.UP, 0.32), Vector3(23.0, 0, -6.5) + Vector3(cos(0.32), 0, -sin(0.32)) * k * 4.0)
+		)
 	for k in 14:
 		var p := Vector3(36.5 + _rng.randfn(0.0, 1.3), 0, -0.5 + _rng.randfn(0.0, 1.1))
 		_scatter("street", "tyre", Transform3D(Basis(Vector3.UP, k * 1.0), p + Vector3.UP * 0.2 * (k % 3)))
 	# Hoardings close some of the alleys.
 	for f: Array in [
-		[17.8, 1, 15.5, 3], [54.0, 1, 17.0, 2], [72.0, 1, 18.5, 2], [90.2, 1, 17.5, 2], [231.0, 1, 17.0, 2],
-		[249.0, 1, 16.6, 2], [266.5, 1, 16.0, 2], [283.0, 1, 17.5, 2], [299.5, 1, 17.0, 2]
+		[17.8, 1, 15.5, 3],
+		[54.0, 1, 17.0, 2],
+		[72.0, 1, 18.5, 2],
+		[90.2, 1, 17.5, 2],
+		[231.0, 1, 17.0, 2],
+		[249.0, 1, 16.6, 2],
+		[266.5, 1, 16.0, 2],
+		[283.0, 1, 17.5, 2],
+		[299.5, 1, 17.0, 2]
 	]:
 		for k: int in f[3]:
 			var at := _beside(f[0], f[2] * f[1])
@@ -436,8 +501,19 @@ func _litter() -> void:
 			_scatter("street", "fence", at)
 	# Yards: barrels, tyres, pallets and crates in heaps.
 	for spot: Vector2 in [
-		Vector2(47, -19), Vector2(79, -20), Vector2(80, -30), Vector2(20, -24), Vector2(288, -20), Vector2(255, -18),
-		Vector2(36, 24), Vector2(108, 21), Vector2(140, 20), Vector2(180, 20), Vector2(213, 20), Vector2(334, 22), Vector2(356, 26)
+		Vector2(47, -19),
+		Vector2(79, -20),
+		Vector2(80, -30),
+		Vector2(20, -24),
+		Vector2(288, -20),
+		Vector2(255, -18),
+		Vector2(36, 24),
+		Vector2(108, 21),
+		Vector2(140, 20),
+		Vector2(180, 20),
+		Vector2(213, 20),
+		Vector2(334, 22),
+		Vector2(356, 26)
 	]:
 		var mid := line.point(spot.x, spot.y)
 		mid.y = 0.0
@@ -451,14 +527,22 @@ func _litter() -> void:
 					_scatter("street", "barrel", Transform3D(turn, p + Vector3.UP * 0.44))
 				1:
 					for h in _rng.randi_range(1, 4):
-						_scatter("street", "tyre", Transform3D(turn, p + Vector3(_rng.randf() * 0.08, h * 0.2 - 0.2, 0)))
+						_scatter(
+							"street", "tyre", Transform3D(turn, p + Vector3(_rng.randf() * 0.08, h * 0.2 - 0.2, 0))
+						)
 				2:
 					for h in _rng.randi_range(1, 4):
-						_scatter("street", "pallet", Transform3D(turn.rotated(Vector3.UP, h * 0.06), p + Vector3.UP * (h * 0.15 - 0.15)))
+						_scatter(
+							"street",
+							"pallet",
+							Transform3D(turn.rotated(Vector3.UP, h * 0.06), p + Vector3.UP * (h * 0.15 - 0.15))
+						)
 				3:
 					_scatter("street", "crate", Transform3D(turn, p))
 				4:
-					_scatter("street", "barrel", Transform3D(turn * Basis(Vector3.RIGHT, PI * 0.5), p + Vector3.UP * 0.29))
+					_scatter(
+						"street", "barrel", Transform3D(turn * Basis(Vector3.RIGHT, PI * 0.5), p + Vector3.UP * 0.29)
+					)
 	# The drums that can be dropped wait on pallets with a few others.
 	for spot: Vector2 in [Vector2(82.5, -10.9), Vector2(168.5, 10.9), Vector2(328.5, -10.9)]:
 		var at := _beside(spot.x, spot.y)
@@ -468,7 +552,9 @@ func _litter() -> void:
 			_scatter("street", "barrel", at.translated_local(Vector3(q.x, 0.44, q.y)))
 	# Loose bricks: thick at the foot of walls, thin everywhere.
 	for i in 1500:
-		var p := line.point(_rng.randf() * line.length, _rng.randf_range(10.2, 30.0) * (-0.6 if _rng.randf() < 0.4 else 1.0))
+		var p := line.point(
+			_rng.randf() * line.length, _rng.randf_range(10.2, 30.0) * (-0.6 if _rng.randf() < 0.4 else 1.0)
+		)
 		if absf(line.project(p).y) < 10.0 or _is_taken(p, -3.0):
 			continue
 		if not _is_taken(p, 1.2) and _rng.randf() < 0.6:

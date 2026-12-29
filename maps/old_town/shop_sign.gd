@@ -50,7 +50,9 @@ func _pose(t: float) -> void:
 	var spot := _from.origin.lerp(_to.origin, fall)
 	spot.y = lerpf(_from.origin.y - swing * 0.35, _to.origin.y, fall * fall)
 	var tilt := Basis(_from.basis.z, sin(PI * minf(t * 1.25, 1.0)) * 0.55)
-	var turn := _from.basis.get_rotation_quaternion().slerp(_to.basis.get_rotation_quaternion(), smoothstep(0.0, 1.0, fall))
+	var turn := _from.basis.get_rotation_quaternion().slerp(
+		_to.basis.get_rotation_quaternion(), smoothstep(0.0, 1.0, fall)
+	)
 	_board.transform = Transform3D(tilt * Basis(turn), spot)
 
 

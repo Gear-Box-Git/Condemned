@@ -5,8 +5,8 @@ render_mode cull_disabled, depth_prepass_alpha, diffuse_lambert_wrap;
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D grime_tex : filter_linear_mipmap, repeat_enable;
-uniform vec3 young : source_color = vec3(1.0, 1.0, 0.88);
-uniform vec3 dry : source_color = vec3(1.0, 0.80, 0.58);
+uniform vec3 young : source_color = vec3(0.92, 1.0, 0.84);
+uniform vec3 dry : source_color = vec3(1.0, 0.90, 0.66);
 uniform float cut = 0.42;
 
 void vertex() {

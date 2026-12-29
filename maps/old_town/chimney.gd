@@ -49,6 +49,7 @@ var _tumble: ShaderMaterial
 var _stage := 0
 ## True between the first moving pose and the reset, so a jump to DOWN shows no motion.
 var _live := false
+var _grain := FastNoiseLite.new()
 var _clock := 0.0
 
 
@@ -109,9 +110,7 @@ func _build(map: GameMap) -> void:
 
 	_down_body = _solid(self)
 	# Shaft either side of the crushed middle, as (from, to) along the fall.
-	for part: Vector2 in [
-		Vector2(STUMP, -BASE_OFFSET + RAMP_MIN), Vector2(-BASE_OFFSET + RAMP_MAX, HEIGHT)
-	]:
+	for part: Vector2 in [Vector2(STUMP, -BASE_OFFSET + RAMP_MIN), Vector2(-BASE_OFFSET + RAMP_MAX, HEIGHT)]:
 		var shape := CollisionShape3D.new()
 		var box := BoxShape3D.new()
 		box.size = Vector3(3.6, 3.6, part.y - part.x)
@@ -216,6 +215,8 @@ func _set_down(down: bool) -> void:
 
 
 func _build_art(line: TrackLine) -> void:
+	_grain.seed = 5
+	_grain.frequency = 0.45
 	_brick = MatLib.get_material(&"chimney_brick").duplicate()
 	_tumble = MatLib.get_material(&"tumble").duplicate()
 	var rng := RandomNumberGenerator.new()
@@ -235,7 +236,15 @@ func _build_art(line: TrackLine) -> void:
 			_plug = m
 			m.transform = frame
 		elif src.name.begins_with("panel"):
-			_panels.append([m, src.position, _panel_rest(_panels.size(), rng), 3.26 + rng.randf() * 0.14, rng.randf_range(1.9, 2.5)])
+			_panels.append(
+				[
+					m,
+					src.position,
+					_panel_rest(_panels.size(), rng),
+					3.26 + rng.randf() * 0.14,
+					rng.randf_range(1.9, 2.5)
+				]
+			)
 		else:
 			m.transform = frame
 	root.free()
@@ -253,14 +262,27 @@ func _build_art(line: TrackLine) -> void:
 ## Curved slabs end up against the broken ends, clear of the lane over the top.
 func _panel_rest(k: int, rng: RandomNumberGenerator) -> Transform3D:
 	var spots := [
-		Vector3(1.2, 1.1, 16.2), Vector3(-2.0, 0.7, 15.4), Vector3(2.9, 0.45, 15.1), Vector3(0.4, 1.2, 24.0),
-		Vector3(3.0, 0.5, 24.9), Vector3(-2.9, 0.5, 24.6), Vector3(5.4, 0.3, 14.7), Vector3(-5.2, 0.25, 15.0),
-		Vector3(5.6, 0.3, 25.3), Vector3(-1.6, 1.0, 16.6), Vector3(-5.8, 0.2, 25.6), Vector3(3.8, 0.3, 26.6)
+		Vector3(1.2, 1.1, 16.2),
+		Vector3(-2.0, 0.7, 15.4),
+		Vector3(2.9, 0.45, 15.1),
+		Vector3(0.4, 1.2, 24.0),
+		Vector3(3.0, 0.5, 24.9),
+		Vector3(-2.9, 0.5, 24.6),
+		Vector3(5.4, 0.3, 14.7),
+		Vector3(-5.2, 0.25, 15.0),
+		Vector3(5.6, 0.3, 25.3),
+		Vector3(-1.6, 1.0, 16.6),
+		Vector3(-5.8, 0.2, 25.6),
+		Vector3(3.8, 0.3, 26.6)
 	]
 	var at: Vector3 = spots[k % spots.size()]
-	var lean := Basis.from_euler(Vector3(
-		rng.randf_range(-0.5, 0.5), rng.randf() * TAU, (PI * 0.5 if k % 2 == 0 else -PI * 0.5) + rng.randf_range(-0.35, 0.35)
-	))
+	var lean := Basis.from_euler(
+		Vector3(
+			rng.randf_range(-0.5, 0.5),
+			rng.randf() * TAU,
+			(PI * 0.5 if k % 2 == 0 else -PI * 0.5) + rng.randf_range(-0.35, 0.35)
+		)
+	)
 	return Transform3D(lean, Vector3(at.x, at.y, -at.z))
 
 
@@ -329,11 +351,13 @@ func _process(dt: float) -> void:
 func _pile_height(along: float, lat: float) -> float:
 	var inside := ramp_height(along, clampf(lat, RAMP_MIN - 0.6, RAMP_MAX + 0.6))
 	var over := maxf(maxf(RAMP_MIN - 0.4 - lat, lat - RAMP_MAX - 0.4), 0.0)
-	var lumps := (sin(along * 2.7 + lat * 1.9) * sin(lat * 3.1 - along * 1.3) + sin(along * 5.3 - lat * 4.1) * 0.5) * 0.09
+	var lumps := (
+		(sin(along * 2.7 + lat * 1.9) * sin(lat * 3.1 - along * 1.3) + sin(along * 5.3 - lat * 4.1) * 0.5) * 0.09
+	)
 	var rough := clampf(over * 1.5 + 0.12, 0.0, 1.0) * clampf(inside * 2.0, 0.0, 1.0)
 	# Thin parts dip under the road here and there, so the edge is ragged, not a line.
 	var fringe := (1.0 - smoothstep(0.05, 0.5, inside)) * 0.16
-	var broken := fringe * (0.5 + 0.5 * sin(lat * 2.2 + 0.8) * sin(lat * 0.9 + along * 1.4) + 0.4 * sin(lat * 5.1 + along * 3.3))
+	var broken := fringe * clampf(0.5 + _grain.get_noise_2d(lat, along) * 1.8, 0.0, 1.2)
 	return inside * (1.0 - smoothstep(0.0, 2.7, over)) + lumps * rough - broken - (0.22 if over > 2.5 else 0.0)
 
 
@@ -370,22 +394,43 @@ func _scatter_bits(line: TrackLine, rng: RandomNumberGenerator) -> void:
 		if along < -17.5 or along > 12.5:
 			continue
 		var in_lane := lat > RAMP_MIN + 0.3 and lat < RAMP_MAX - 0.3
-		var kind: String = ["brick", "half", "brick", "brick", "lump_0", "lump_1", "lump_2"][rng.randi_range(0, 3 if in_lane else 6)]
+		var kind: String = ["brick", "half", "brick", "brick", "lump_0", "lump_1", "lump_2"][rng.randi_range(
+			0, 3 if in_lane else 6
+		)]
 		var p := line.point(s + along, lat)
 		p.y += maxf(_pile_height(along, lat), 0.0 if absf(lat) < 5.6 else 0.12) + (0.02 if in_lane else 0.06)
 		var t0 := FALL - rng.randf_range(0.0, 0.14)
-		var from := frame * Vector3(rng.randf_range(-1.6, 1.6), rng.randf_range(0.6, 3.0), BASE_OFFSET - clampf(lat, -4.6, 2.6))
+		var from := (
+			frame * Vector3(rng.randf_range(-1.6, 1.6), rng.randf_range(0.6, 3.0), BASE_OFFSET - clampf(lat, -4.6, 2.6))
+		)
+		var flight := 0.22 + from.distance_to(p) * 0.06 + rng.randf() * 0.35
 		if i % 2 == 0:  # half of it is already raining down as the back breaks
-			t0 = rng.randf_range(2.85, 3.2)
-			from = frame * (_rigid(rng.randf_range(17.0, 23.5), angle_at(t0)) + Vector3(rng.randf_range(-1.9, 1.9), rng.randf_range(-1.5, 1.0), 0))
-		_add_bit(lists[kind], rng, p, from, t0, 0.22 + from.distance_to(p) * 0.06 + rng.randf() * 0.35)
+			t0 = rng.randf_range(2.6, 3.2)
+			from = (
+				frame
+				* (
+					_rigid(rng.randf_range(17.0, 23.5), angle_at(t0))
+					+ Vector3(rng.randf_range(-1.9, 1.9), rng.randf_range(-1.5, 1.0), 0)
+				)
+			)
+			flight = minf(_drop_time(from.y - p.y), FALL - t0 + rng.randf() * 0.3)
+		_add_bit(lists[kind], rng, p, from, t0, flight)
 	# Bricks shaken out of the joints while it is still in the air.
 	for i in 420:
 		var y: float = [9.9, 16.5, 23.5, 29.2][rng.randi_range(0, 3)] + rng.randfn(0.0, 0.6)
 		var t0 := rng.randf_range(1.7, 3.0)
-		var from := frame * (_rigid(y, angle_at(t0)) + Vector3(rng.randf_range(-1.7, 1.7), rng.randf_range(-1.0, 1.0), 0))
+		var from := (
+			frame * (_rigid(y, angle_at(t0)) + Vector3(rng.randf_range(-1.7, 1.7), rng.randf_range(-1.0, 1.0), 0))
+		)
 		var out := Vector3(rng.randfn(0.0, 3.6), 0.05, -y - rng.randfn(0.0, 1.6))
-		_add_bit(lists["brick" if i % 3 else "half"], rng, _rest_on_ground(line, frame * out), from, t0, rng.randf_range(0.7, 1.15))
+		_add_bit(
+			lists["brick" if i % 3 else "half"],
+			rng,
+			_rest_on_ground(line, frame * out),
+			from,
+			t0,
+			minf(_drop_time(from.y), FALL - t0 + rng.randf() * 0.5)
+		)
 	# Crumbs from the hinge, and what the second charge knocks out of the wall.
 	for i in 170:
 		var r := rng.randf_range(2.9, 5.4)
@@ -395,7 +440,14 @@ func _scatter_bits(line: TrackLine, rng: RandomNumberGenerator) -> void:
 			_add_bit(spill, rng, p, Vector3.INF, -1.0, 0.1)
 		else:
 			var t0 := rng.randf_range(0.3, 1.9)
-			_add_bit(lists["half" if i % 2 else "brick"], rng, p, frame * Vector3(cos(a) * 2.3, rng.randf_range(3.0, 6.0), 0), t0, 0.8)
+			_add_bit(
+				lists["half" if i % 2 else "brick"],
+				rng,
+				p,
+				frame * Vector3(cos(a) * 2.3, rng.randf_range(3.0, 6.0), 0),
+				t0,
+				0.8
+			)
 	var root := (load(BITS) as PackedScene).instantiate()
 	for id: String in lists:
 		_many(root.find_child(id).mesh, lists[id], _bits, _tumble)
@@ -403,6 +455,12 @@ func _scatter_bits(line: TrackLine, rng: RandomNumberGenerator) -> void:
 	still.set_shader_parameter(&"clock", 99.0)
 	_many(root.find_child("brick").mesh, spill, _spill, still)
 	root.free()
+
+
+## Seconds to fall `height`, a little quick because the shaft was already moving down.
+## Callers also cap it: past sixty degrees the shaft itself outruns a free fall.
+func _drop_time(height: float) -> float:
+	return 0.9 * sqrt(2.0 * maxf(height, 0.3) / 16.0)
 
 
 func _rest_on_ground(line: TrackLine, p: Vector3) -> Vector3:
@@ -418,10 +476,13 @@ func _rest_on_ground(line: TrackLine, p: Vector3) -> Vector3:
 func _add_bit(list: Array, rng: RandomNumberGenerator, p: Vector3, from: Vector3, t0: float, flight: float) -> void:
 	var b := Basis.from_euler(Vector3(rng.randf_range(-0.5, 0.5), rng.randf() * TAU, rng.randf_range(-0.5, 0.5)))
 	var start := from - p if from.is_finite() else Vector3.ZERO
-	list.append([
-		Transform3D(b.scaled(Vector3.ONE * rng.randf_range(0.9, 1.55)), p),
-		Color(rng.randf(), flight, rng.randf()), Color(start.x, start.y, start.z, t0)
-	])
+	list.append(
+		[
+			Transform3D(b.scaled(Vector3.ONE * rng.randf_range(0.9, 1.55)), p),
+			Color(rng.randf(), flight, rng.randf()),
+			Color(start.x, start.y, start.z, t0)
+		]
+	)
 
 
 func _many(mesh: Mesh, list: Array, parent: Node3D, material: Material) -> void:
@@ -461,5 +522,5 @@ func _on_impact(piece: int, at: Vector3, strength: float) -> void:
 	if piece != index:
 		return
 	var near := at.distance_to(frame * Vector3(0, 0, -20)) < 4.0
-	for z: float in ([-6.0, -12.0, -17.0, -22.0] if near else [-26.0, -31.0, -34.0]):
+	for z: float in [-6.0, -12.0, -17.0, -22.0] if near else [-26.0, -31.0, -34.0]:
 		_puff(frame * Vector3(0.0, 0.4, z), 1.5 * strength + 0.3, 12)
