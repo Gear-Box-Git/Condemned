@@ -63,7 +63,7 @@ func test_every_car_can_leave_through_the_side() -> void:
 			m.drivers[c.player].on_round_start()
 		for tick in 60 * 20:
 			await get_tree().physics_frame
-			m._track_progress()
+			m._track_progress(1.0 / 60.0)
 			m._help_out(1.0 / 60.0)
 			m._poll(1.0 / 60.0)
 			for c in m.cars:
