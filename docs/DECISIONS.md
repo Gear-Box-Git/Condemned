@@ -40,6 +40,10 @@ Cars, buildings and wreckage are generated with Blender's Python module and kept
 
 Development so far runs on a machine with no GPU, so only script and physics cost can be measured here. Frame rate on the target must be confirmed on a real machine before 1.0; that check is an issue in the release milestone. Until then maps stay inside these budgets: 3 million triangles and 1500 draw calls in view, one shadowed sun, at most 8 other lights near the pack, 1.5 GB of textures.
 
-## 9. MIT for code and original assets
+## 9. CI needs checkout v6.0.3 or newer
+
+This repository uses SHA-256 object names. Older `actions/checkout` versions fail with "could not find remote ref".
+
+## 10. MIT for code and original assets
 
 One simple licence for the whole project. Third-party assets keep theirs.

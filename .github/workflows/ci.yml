@@ -14,8 +14,8 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
       - run: pip install gdtoolkit==4.8.0
       - run: gdlint src maps tests tools
@@ -27,7 +27,7 @@ jobs:
       matrix:
         suite: [rules, saves, input, falls, maps, match]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Get Godot
         run: |
           file=Godot_v${GODOT}_linux.x86_64
