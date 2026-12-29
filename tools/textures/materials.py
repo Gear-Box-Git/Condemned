@@ -65,3 +65,15 @@ if __name__ == "__main__":
     surface("chimney_brick", 4, albedo="brick_red", relief="brick", crack="chimney_cracks", tint=(216, 204, 200), blotch=0.75, runs=0.35,
             anchored="false", sooty=1.0)
     material("tumble", "tumble", {"albedo_tex": "brick_red_a", "normal_tex": "brick_n", "orm_tex": "brick_orm"})
+    # Breaker's Beach: old ship's paint flaking off rust. Some of it moves, so none is anchored.
+    ship = dict(albedo="rust_metal", relief="rust_metal", blotch=0.4, runs=0.55, metal=0.1, anchored="false",
+                dirt_colour=(92, 48, 28))
+    surface("ship_black", 2, coat=(0.62, (52, 54, 58)), **ship)
+    surface("ship_red", 2, coat=(0.5, (190, 74, 42)), **ship)
+    surface("ship_white", 2, coat=(0.69, (236, 232, 220)), **ship)
+    surface("ship_deck", 2, coat=(0.5, (104, 138, 128)), **ship)
+    surface("ship_rust", 2, tint=(255, 214, 190), **ship)
+    material("sand", "sand", {"albedo_tex": "sand_a", "normal_tex": "sand_n", "orm_tex": "sand_orm", "grime_tex": "grime"})
+    material("sand_road", "sand_road", {
+        "albedo_tex": "sand_a", "normal_tex": "sand_n", "orm_tex": "sand_orm", "grime_tex": "grime"})
+    material("sea", "sea", {"normal_tex": "water_n", "grime_tex": "grime"})

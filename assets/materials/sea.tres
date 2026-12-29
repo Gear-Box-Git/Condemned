@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/sea.gdshader" id="0"]
+[ext_resource type="Texture2D" path="res://assets/textures/water_n.webp" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/grime.webp" id="2"]
+
+[resource]
+resource_name = "sea"
+shader = ExtResource("0")
+shader_parameter/normal_tex = ExtResource("1")
+shader_parameter/grime_tex = ExtResource("2")
