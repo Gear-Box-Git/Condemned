@@ -18,4 +18,5 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 - The pickup is a little quicker and grips better, so all three cars win about as often in bot matches. `tools/car_balance.sh` measures this on any map
 - Bots move out of line when a car with a breaker or rivet gun is close behind them
 - Last Ride: a dusk funfair on a figure of eight. The big wheel rolls through the crossing, the coaster folds over the back straight, the carousel waltzes into the left loop.
+- Top Deck: a pinched loop on a car park roof. Half the roof tilts down a floor and its parked cars pile up on the bend, a water tank bursts and leaves slippery pools, and a spiral ramp comes down on the far bend
 - Final Call: an abandoned airport at sunset, a wide fast triangle. The control tower falls across the runway, the airliner blows apart into a tunnel and a ramp, and the fuel tanks set the last bend on fire.

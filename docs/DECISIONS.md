@@ -72,10 +72,14 @@ Last Ride's road meets itself on the level. It stays one centre line: a car's pl
 
 Its hub and cabins stop cars. The lattice overhead has no collision, so resets, which look for the road from above, cannot put a car on top of it. It fades while anyone drives beneath.
 
-## 17. Burning fuel hurts for a moment, not for as long as you touch it
+## 17. The roof is a chain of rigid slabs, and the line follows it
+
+When Top Deck's roof drops, everything on it moves with its slab, and the centre line, camera, bots and pick-ups are lowered to match. Distances along the lap are not measured again, so nobody's place changes. Cars standing on the slab ride it down: wrecking half the map at once would punish drivers who had nowhere to go.
+
+## 18. Burning fuel hurts for a moment, not for as long as you touch it
 
 On Final Call a car that enters the fire is alight until 1.6 seconds after it leaves, taking small bites. One crossing costs about a fifth of a car and a shield stops it, so cutting the bend through the flames is a real choice and never a death sentence. Only the inside of the bend burns.
 
-## 18. Resets in the tunnel look for the road from below the roof
+## 19. Resets in the tunnel look for the road from below the roof
 
 The game finds the road by looking down from above, which in the fallen fuselage finds its roof. Final Call answers for that stretch itself, from the track line.
