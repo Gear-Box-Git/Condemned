@@ -193,7 +193,7 @@ func _tempting(at: float, s: float, look: float, rivals: Array[Car]) -> float:
 func _hazard_cost(p: Vector3) -> float:
 	var cost := 0.0
 	for h: Node3D in map.get_tree().get_nodes_in_group(&"bot_avoid"):
-		if h.get_meta(&"avoid_owner", -1) == car.player:
+		if h.get_meta(&"avoid_owner", -1) == car.player or h.get_meta(&"avoid_only", car.player) != car.player:
 			continue
 		var d := h.global_position.distance_to(p)
 		var r: float = h.get_meta(&"avoid_radius", 2.5)
