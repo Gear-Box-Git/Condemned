@@ -90,6 +90,14 @@ func _build_tangents() -> void:
 		tans[i] = (b - a).normalized()
 
 
+## Let the line follow ground that has sunk. `height` takes a point and gives its new y.
+## Distances stay as they were measured on the first day, so progress never jumps.
+func follow(height: Callable) -> void:
+	for i in pts.size():
+		pts[i].y = height.call(pts[i])
+	_build_tangents()
+
+
 func wrap_s(s: float) -> float:
 	return fposmod(s, length) if closed else clampf(s, 0.0, length)
 
