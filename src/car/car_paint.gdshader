@@ -1,0 +1,82 @@
+shader_type spatial;
+render_mode cull_disabled;
+// Home-sprayed car paint: colour over primer over steel. It chips from the edges in, more
+// where the car has been hit, and rusts where it has been bare for a while.
+
+#include "car_dents.gdshaderinc"
+
+uniform vec3 paint : source_color = vec3(0.8, 0.02, 0.01);
+uniform float base_wear = 0.36;
+uniform sampler2D grunge : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D sheet_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+
+void vertex() {
+	car_pos = VERTEX + part_at.xyz;
+	hurt = crush(VERTEX, NORMAL, car_pos);
+	zone_wear = wear_here(car_pos);
+}
+
+void fragment() {
+	vec3 g = texture(grunge, UV * 0.55 + part_at.xz * 0.37).rgb;
+	vec3 g2 = texture(grunge, UV.yx * 1.9 + part_at.zy * 0.71).rgb;
+	float edge = COLOR.r;
+	float shade = COLOR.g;
+
+	float wear = clamp(base_wear + COLOR.b + zone_wear * 0.62 + total_wear * 0.16, 0.0, 1.0);
+	float flake = g.r * 0.72 + g2.r * 0.28 + edge * edge * (0.10 + 0.25 * wear) + hurt * 0.30;
+	float line = mix(1.02, 0.56, wear);
+	float primer = smoothstep(line, line + 0.012, flake);
+	float bare = smoothstep(line + 0.045, line + 0.06, flake);
+	float scratch = smoothstep(0.35, 0.8, g2.g) * smoothstep(0.12, 0.7, wear + hurt);
+	bare = max(bare, scratch * hurt * smoothstep(0.3, 0.7, g.r));
+
+	// Paint: sun-faded in patches, never one flat colour.
+	vec3 deep = pow(paint, vec3(1.12)); // bright film-like tone mapping washes colour out; start richer
+	vec3 col = deep * mix(0.58, 0.82, g.b);
+	col = mix(col, vec3(dot(col, vec3(0.3, 0.5, 0.2))) + 0.03, 0.10 * smoothstep(0.55, 1.0, g2.b));
+	col = mix(col, col * 1.3 + 0.03, scratch * 0.6);
+	float rough = mix(0.34, 0.52, g.b) + scratch * 0.15;
+	float metal = 0.0;
+
+	vec3 under = mix(vec3(0.33, 0.30, 0.27), vec3(0.24, 0.11, 0.075), step(0.5, g.b));
+	col = mix(col, under, primer);
+	rough = mix(rough, 0.75, primer);
+	metal = mix(metal, 0.0, primer);
+	float rust = smoothstep(0.45, 0.62, g2.b * 0.6 + g.b * 0.5 - hurt * 0.35);
+	vec3 steel = mix(vec3(0.27, 0.265, 0.26) * mix(0.7, 1.15, g2.b), vec3(0.24, 0.075, 0.025) * (0.6 + g2.r * 0.9), rust);
+	col = mix(col, steel, bare);
+	rough = mix(rough, mix(0.46, 0.9, rust), bare);
+	metal = mix(metal, 0.75 * (1.0 - rust), bare);
+
+	// Road dirt: thick at the sills, a film elsewhere, dust in the hollows.
+	float low = smoothstep(0.62, 0.22, car_pos.y + (g.b - 0.5) * 0.35);
+	float film = 0.10 * g2.b + 0.22 * (1.0 - shade) + 0.7 * low;
+	film *= 0.55 + 0.45 * g.r;
+	col = mix(col, vec3(0.20, 0.145, 0.095), clamp(film, 0.0, 0.85));
+	rough = mix(rough, 0.92, clamp(film * 1.2, 0.0, 1.0));
+	metal *= 1.0 - clamp(film, 0.0, 1.0);
+
+	// Fire: soot black with ash and scorched rust.
+	float soot = clamp(burnt * (1.15 + g.b * 0.5) + smoothstep(0.62, 1.0, zones.x) * smoothstep(-0.35, -0.9, car_pos.z / half_size.y) * g.b * 0.7, 0.0, 0.97);
+	vec3 char_col = mix(vec3(0.012), vec3(0.11, 0.05, 0.03), smoothstep(0.55, 0.8, g.r));
+	char_col = mix(char_col, vec3(0.17, 0.16, 0.15), smoothstep(0.86, 0.95, g2.r) * 0.7);
+	col = mix(col, char_col, soot);
+	rough = mix(rough, 0.95, soot);
+	metal *= 1.0 - soot;
+
+	ALBEDO = col * mix(0.55, 1.0, shade);
+	ROUGHNESS = rough;
+	METALLIC = metal;
+	SPECULAR = 0.4;
+	AO = shade;
+	AO_LIGHT_AFFECT = 0.25;
+	CLEARCOAT = (1.0 - primer) * (1.0 - clamp(film * 2.0, 0.0, 1.0)) * (1.0 - soot) * 0.35;
+	CLEARCOAT_ROUGHNESS = 0.12;
+	NORMAL_MAP = texture(sheet_normal, UV * 2.3).rgb;
+	NORMAL_MAP_DEPTH = 0.10 + hurt * 0.9 + bare * 0.3 + soot * 0.4;
+	if (!FRONT_FACING) {
+		ALBEDO *= 0.25;
+		CLEARCOAT = 0.0;
+		ROUGHNESS = 0.9;
+	}
+}
