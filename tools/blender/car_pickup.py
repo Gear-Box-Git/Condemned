@@ -48,8 +48,8 @@ def build():
     fa, ra = Arch(FZ, R + 0.005, 0.485), Arch(RZ, R + 0.005, 0.485)
     body, bonnet, boot = Part(), Part(vec(0, 1.11, -1.56)), Part(vec(0, 0.90, 2.245))
     mid = vec(0, 0.7, 0)
-    body.add("paint", side_panel(sh, -2.12, -0.96, fa), side_panel(sh, -0.96, 0.28, rows=9), side_panel(sh, 0.34, 2.22, ra), both=True)
-    bonnet.add("paint", panel(sh, rect(-2.12, -1.02, -E, E, 18, 20), mid, depth=0.022))
+    body.add("paint", side_panel(sh, -2.12, -0.96, fa), side_panel(sh, -0.96, 0.28, rows=8), side_panel(sh, 0.34, 2.22, ra), both=True)
+    bonnet.add("paint", panel(sh, rect(-2.12, -1.02, -E, E, 16, 18), mid, depth=0.022))
     body.add("paint", patch(sh, rect(-1.02, -0.86, -E, E, 3, 16), mid))
     body.add("paint", flare(sh, fa, out=0.055, width=0.085), flare(sh, ra, out=0.055, width=0.085), both=True)
     body.add("steel_dark", *flare_bolts(sh, fa, 8, 0.055, 0.085, 0.011), *flare_bolts(sh, ra, 8, 0.055, 0.085, 0.011), both=True)
@@ -65,7 +65,7 @@ def build():
                 bonnet.add("steel_dark", rbox((0.05, 0.03, 0.10), 0.008).aim(p + n * 0.008, n))
     for k in range(5):  # louvres
         for sg in (1, -1):
-            bonnet.add("paint", rbox((0.24, 0.018, 0.035), 0.008).turn("x", 20).move(0.20 * sg, 1.142 + k * 0.0075, -1.72 + k * 0.085))
+            bonnet.add("paint", rbox((0.24, 0.016, 0.035), 0.008).turn("x", 20).move(0.20 * sg, 1.142 + k * 0.0075, -1.72 + k * 0.085))
 
     # Nose
     cap, under, loop = end_cap(sh, -2.12, [(0.0, 0.0), (0.006, -0.016), (0.020, -0.030), (0.05, -0.036), (0.085, -0.036), (0.098, -0.028), (0.102, -0.01), (0.105, 0.08)],
@@ -74,13 +74,13 @@ def build():
     body.add("black", under, end_plate(loop, -2.06, -1))
     for y in np.linspace(0.66, 0.90, 4):
         body.add("chrome", rbox((0.92, 0.026, 0.03), 0.008, (0, y, -2.135)))
-    for x in np.linspace(-0.40, 0.40, 9):
+    for x in np.linspace(-0.40, 0.40, 7):
         body.add("steel_dark", rbox((0.012, 0.28, 0.02), 0.003, (x, 0.78, -2.12)))
     for sg in (1, -1):
         at = (0.615 * sg, 0.79, -2.12)
         body.add("steel_raw", rbox((0.25, 0.25, 0.03), 0.012, at))
-        body.add("chrome", lathe([(0.095, -0.02), (0.112, 0.02), (0.108, 0.036), (0.094, 0.024), (0.094, 0.0)], 22, 60, 0.5).turn("y", 90).move(*at))
-        body.add("lamp_white", lathe([(0.097, 0.012), (0.07, 0.030), (0, 0.040)], 20, 60, 0).turn("y", 90).move(*at))
+        body.add("chrome", lathe([(0.095, -0.02), (0.112, 0.02), (0.108, 0.036), (0.094, 0.024), (0.094, 0.0)], 18, 60, 0.5).turn("y", 90).move(*at))
+        body.add("lamp_white", lathe([(0.097, 0.012), (0.07, 0.030), (0, 0.040)], 16, 60, 0).turn("y", 90).move(*at))
         for k in (-0.05, 0.05):
             body.add("steel_dark", tube([(at[0] - 0.13, at[1] + k, at[2] - 0.055), (at[0] + 0.13, at[1] + k, at[2] - 0.055)], 0.007, 6))
 
@@ -110,7 +110,7 @@ def build():
             body.add("steel_dark", tube([(0.715 * sg, 0.848 + k * 1.6, 2.285), (0.885 * sg, 0.848 + k * 1.6, 2.285)], 0.006, 5))
     gate = lambda u, v: np.stack([  # noqa: E731
         0.70 * u, lerp(0.55, 1.10, v), 2.250 - 0.012 * _step(np.abs(u), 0.80, 0.86) * 1.0 + 0.012 * (_step(v, 0.14, 0.20) - _step(v, 0.76, 0.82)) * (1 - _step(np.abs(u), 0.80, 0.86))], -1)
-    boot.add("paint", panel(gate, rect(-1, 1, 0, 1, 24, 14), vec(0, 0.8, 0), depth=0.012))
+    boot.add("paint", panel(gate, rect(-1, 1, 0, 1, 18, 11), vec(0, 0.8, 0), depth=0.012))
     boot.add("paint", patch(lambda u, v: gate(u, v) - vec(0, 0, 0.045), rect(-0.98, 0.98, 0.02, 0.98, 8, 6), vec(0, 0.8, 4)), tube([(-0.69, 1.095, 2.225), (0.69, 1.095, 2.225)], 0.020, 8))
     boot.add("black", rbox((0.24, 0.05, 0.02), 0.008, (0, 1.02, 2.262)))
     boot.add("white", rbox((0.34, 0.12, 0.012), 0.004, (0.0, 0.645, 2.258)))
@@ -119,11 +119,11 @@ def build():
         body.add("steel_dark", tube(fillet([(1.55 * x, 1.06, 2.20), (1.50 * x, 0.92, 2.31), (1.42 * x, 1.0, 2.27)], 0.05), 0.006, 5))
 
     # Bed: floor boards, ribbed walls, rail caps, arches
-    for k in range(9):
-        body.add("wood", plank((0.150, 0.025, 1.86), (-0.632 + k * 0.158, BED, 1.29), 20 + k))
+    for k in range(7):
+        body.add("wood", plank((0.195, 0.025, 1.86), (-0.612 + k * 0.204, BED, 1.29), 20 + k))
     for sg in (1, -1):
         wall = lambda u, v: np.stack([sg * (0.80 + 0.012 * np.sin(u * 60) * (v < 0.9)), lerp(BED, 1.108, v), u], -1)  # noqa: E731
-        body.add("paint", patch(wall, rect(0.38, 2.20, 0, 1, 24, 2), vec(1.6 * sg, 0.9, 1.3)).worn(0.25))
+        body.add("paint", patch(wall, rect(0.38, 2.20, 0, 1, 16, 2), vec(1.6 * sg, 0.9, 1.3)).worn(0.25))
         body.add("steel_dark", patch(lambda u, v: np.stack([sg * lerp(0.785, 0.885, v), 1.122 + 0.006 * np.sin(np.pi * v), u], -1), rect(0.36, 2.22, 0, 1, 12, 3), vec(0, 0, 1.3), e=0.3))
         for z in (0.55, 1.15, 1.75, 2.12):
             body.add("steel_dark", bolt((0.835 * sg, 1.127, z), (0, 1, 0), 0.012))
@@ -142,7 +142,7 @@ def build():
     crate(body, (-0.30, BED + 0.375, 1.06), (0.40, 0.17, 0.30), -6, "wood")
     at = vec(0.30, BED + 0.014, 0.98)
     prof = [(0, 0), (0.205, 0), (0.215, 0.01), (0.215, 0.03), (0.205, 0.035), (0.205, 0.19), (0.216, 0.20), (0.205, 0.21), (0.205, 0.37), (0.216, 0.38), (0.205, 0.39), (0.205, 0.555), (0.215, 0.56), (0.215, 0.585), (0.20, 0.585), (0.198, 0.565), (0, 0.565)]
-    body.add("red", lathe(prof, 18, 50, 0.15).turn("z", 90).move(*at))
+    body.add("red", lathe(prof, 16, 50, 0.15).turn("z", 90).move(*at))
     body.add("steel_dark", drum(0.03, 0.02, 10).turn("z", 90).move(at[0] + 0.1, at[1] + 0.575, at[2]))
     body.add("filter", tube(edge_walk([(-0.80, 1.13, 1.30), (-0.62, 1.10, 1.28), (-0.10, 1.09, 1.12), (0.08, 1.06, 1.08), (0.10, 1.06, 1.2), (0.30, 1.05, 1.21), (0.52, 1.06, 1.12), (0.80, 1.13, 1.20)], 0.3)[:-6], 0.011, 5))
     spare(body, (0.28, BED + 0.13, 1.80), 0.36, 0.22)
@@ -188,7 +188,7 @@ def build():
     eng.add("white", rbox((0.15, 0.18, 0.18), 0.03, (-0.54, 0.82, -1.88)))
     body.add("steel_dark", rbox((1.42, 0.66, 0.03), 0.01, (0, 0.82, -1.01)), rbox((1.40, 0.03, 1.16), 0.01, (0, 0.44, -1.56)))
     for sg in (1, -1):
-        body.add("steel_dark", rbox((0.03, 0.40, 1.14), 0.01, (0.62 * sg, 0.64, -1.56)), rbox((0.03, 0.20, 0.35), 0.01, (0.67 * sg, 0.93, -1.92)))
+        body.add("steel_dark", rbox((0.03, 0.40, 1.14), 0.01, (0.62 * sg, 0.64, -1.56)), rbox((0.03, 0.16, 0.32), 0.01, (0.64 * sg, 0.90, -1.92)))
         body.add("steel_dark", rbox((0.08, 0.13, 4.2), 0.015, (0.42 * sg, 0.44, 0.05)), rbox((0.10, 0.05, 1.45), 0.02, (0.90 * sg, 0.36, -0.36)))
         body.add("steel_dark", *[tube([(0.45 * sg, 0.42, z), (0.88 * sg, 0.36, z)], 0.018, 6) for z in (-0.8, 0.1)])
     for x in (-0.86, 0.86):
@@ -208,7 +208,7 @@ def build():
     for sg in (1, -1):
         pt = Part(vec(0.97 * sg, 0.68, -0.34))
         ribs = lambda z, s: sh(z, s) + vec(0.016, 0, 0) * np.sin((sh(z, s)[..., 1:2] - 0.5) * 2 * np.pi / 0.115)  # noqa: E731
-        z = np.linspace(-0.94, 0.30, 15)
+        z = np.linspace(-0.94, 0.30, 9)
         g = ruled(np.stack([z, sh.s_at(z, 0.45)], 1), np.stack([z, sh.s_at(z, 0.86)], 1), 14)
         pt.add("steel_raw", panel(ribs, g, mid, r=0.003, gap=0.0, depth=0.004, lift=0.036, near=0.008))
         z = np.linspace(-0.40, 0.16, 7)

@@ -33,8 +33,8 @@ def build():
     mid = vec(0, 0.5, 0)
 
     # Panels
-    body.add("paint", side_panel(sh, -2.06, -0.74, fa), side_panel(sh, -0.74, 0.50, rows=9), side_panel(sh, 0.50, 2.10, ra), both=True)
-    bonnet.add("paint", panel(sh, rect(-2.06, -0.80, -E, E, 20, 20), mid, depth=0.018))
+    body.add("paint", side_panel(sh, -2.06, -0.74, fa), side_panel(sh, -0.74, 0.50, rows=8), side_panel(sh, 0.50, 2.10, ra), both=True)
+    bonnet.add("paint", panel(sh, rect(-2.06, -0.80, -E, E, 18, 18), mid, depth=0.018))
     boot.add("paint", panel(sh, rect(1.36, 2.10, -E, E, 13, 20), mid, depth=0.018))
     body.add("paint", patch(sh, rect(-0.80, -0.60, -E, E, 3, 16), mid))
     body.add("paint", patch(sh, rect(1.12, 1.36, -E, E, 4, 16), mid))
@@ -168,7 +168,7 @@ def build():
     eng.add("steel_dark", tube([(-0.56, 0.80, -1.15), (0.56, 0.80, -1.15)], 0.016, 8))
     body.add("steel_dark", rbox((1.30, 0.56, 0.03), 0.01, (0, 0.60, -0.79)), rbox((1.36, 0.03, 1.28), 0.01, (0, 0.28, -1.42)))
     for sg in (1, -1):
-        body.add("steel_dark", rbox((0.03, 0.34, 1.26), 0.01, (0.61 * sg, 0.44, -1.42)), rbox((0.03, 0.16, 0.45), 0.01, (0.64 * sg, 0.73, -1.80)))
+        body.add("steel_dark", rbox((0.03, 0.34, 1.26), 0.01, (0.61 * sg, 0.44, -1.42)), rbox((0.03, 0.14, 0.42), 0.01, (0.60 * sg, 0.65, -1.80)))
         eng.add("steel_dark", drum(0.075, 0.10, 14, 0.02).turn("z", 90).move(0.54 * sg, 0.80, -1.38))
         # sills and floor edges
         body.add("steel_dark", rbox((0.10, 0.10, 1.66), 0.02, (0.80 * sg, 0.215, 0.0)))

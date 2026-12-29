@@ -56,7 +56,7 @@ void fragment() {
 	metal *= 1.0 - film;
 
 	float soot = clamp(burnt * (1.1 + g.b * 0.4), 0.0, 0.96);
-	col = mix(col, mix(vec3(0.012), vec3(0.12, 0.05, 0.028), smoothstep(0.5, 0.8, g.r)), soot);
+	col = mix(col, mix(vec3(0.012), vec3(0.12, 0.05, 0.028), smoothstep(0.68, 0.9, g.r) * smoothstep(0.02, 0.2, rust)), soot);
 	rough = mix(rough, 0.95, soot);
 	metal *= 1.0 - soot * 0.8;
 

@@ -82,7 +82,7 @@ def build():
                     body.add("steel_dark", m.move(cx + x, y0 + y, zf))
                     body.add("black", drum(0.071, 0.01, 14).turn("y", 90).move(cx + x, y0 + y, zf + fz * 0.004))
         # player's stripe, so the colour shows from above
-        body.add("paint", rbox((0.476, 0.406, 0.30), 0.006, (cx, y0 + 0.2, z0 + 0.20)).worn(0.12))
+        body.add("paint", rbox((0.476, 0.406, 0.352), 0.006, (cx, y0 + 0.2, z0 + 0.20)).worn(0.12))
         for z in (-0.10, 0.74):
             body.add("steel_dark", rbox((0.06, 0.05, 0.10), 0.006, (cx, y0 - 0.02, z)))
             body.add("steel_dark", tube([(0.42 * sg, 1.51, z * 0.5 + 0.05), (cx, y0 - 0.03, z)], 0.016, 7))

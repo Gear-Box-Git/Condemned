@@ -32,6 +32,8 @@ void fragment() {
 
 	// Paint: sun-faded in patches, never one flat colour.
 	vec3 deep = pow(paint, vec3(1.12)); // bright film-like tone mapping washes colour out; start richer
+	deep *= mix(1.0, 0.62, clamp(paint.r - paint.g * 1.6, 0.0, 1.0)); // red goes pink first
+	deep *= mix(vec3(1.0), vec3(0.93, 0.86, 0.5), clamp(min(paint.r, paint.g) * 1.8, 0.0, 1.0)); // then yellow, cream
 	vec3 col = deep * mix(0.58, 0.82, g.b);
 	col = mix(col, vec3(dot(col, vec3(0.3, 0.5, 0.2))) + 0.03, 0.10 * smoothstep(0.55, 1.0, g2.b));
 	col = mix(col, col * 1.3 + 0.03, scratch * 0.6);
@@ -58,7 +60,7 @@ void fragment() {
 
 	// Fire: soot black with ash and scorched rust.
 	float soot = clamp(burnt * (1.15 + g.b * 0.5) + smoothstep(0.62, 1.0, zones.x) * smoothstep(-0.35, -0.9, car_pos.z / half_size.y) * g.b * 0.7, 0.0, 0.97);
-	vec3 char_col = mix(vec3(0.012), vec3(0.11, 0.05, 0.03), smoothstep(0.55, 0.8, g.r));
+	vec3 char_col = mix(vec3(0.012), vec3(0.11, 0.05, 0.03), smoothstep(0.70, 0.90, g.r));
 	char_col = mix(char_col, vec3(0.17, 0.16, 0.15), smoothstep(0.86, 0.95, g2.r) * 0.7);
 	col = mix(col, char_col, soot);
 	rough = mix(rough, 0.95, soot);

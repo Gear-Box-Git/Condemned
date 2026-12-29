@@ -1,18 +1,27 @@
 extends Node3D
 ## Renders cars for looking at. Usage: tools/car_showcase.sh DIR CAR:COLOUR:VIEW[:STATE] ...
 ## COLOUR red blue yellow green. VIEW game rear front side top close. STATE fresh worn hurt
-## burning wreck braking open. "all" as CAR lines up the three cars; "four" shows all colours.
+## burning wreck braking open.
+## Set LIGHT=plain for the grey-box maps' weak high sun, DRIVE=1 to move at 25 m/s (smoke trails).
+## "all" as CAR lines up the three cars; "four" shows all colours.
 
 const COLOURS := {
 	"red": Color("e8261c"), "blue": Color("1f66ff"), "yellow": Color("ffc414"), "green": Color("1fae62")
 }
 ## Camera place and target, for a car at the origin facing -z.
 const VIEWS := {
-	"game": [Vector3(5.5, 11.0, 14.5), Vector3(0, 0.5, 0), 22.0], "rear": [Vector3(3.6, 2.9, 5.2), Vector3(0, 0.75, 0.1), 32.0],
-	"front": [Vector3(-3.4, 1.9, -5.4), Vector3(0, 0.72, -0.1), 30.0], "side": [Vector3(9.0, 1.6, 0.3), Vector3(0, 0.85, 0), 21.0],
-	"top": [Vector3(0.01, 8.5, 3.0), Vector3(0, 0.5, 0), 38.0], "close": [Vector3(2.1, 1.7, -3.2), Vector3(0.2, 0.75, -1.2), 45.0],
-	"behind": [Vector3(0, 2.6, 6.0), Vector3(0, 0.8, 0), 38.0], "engine": [Vector3(1.6, 2.6, -3.6), Vector3(0, 0.75, -1.2), 34.0],
-	"line": [Vector3(0, 6.5, 13.5), Vector3(0, 0.6, 0), 34.0], "lowfront": [Vector3(-2.2, 1.0, -4.6), Vector3(0, 0.7, -1.0), 42.0]
+	"game": [Vector3(5.5, 11.0, 14.5), Vector3(0, 0.5, 0), 22.0],
+	"rear": [Vector3(3.6, 2.9, 5.2), Vector3(0, 0.75, 0.1), 32.0],
+	"front": [Vector3(-3.4, 1.9, -5.4), Vector3(0, 0.72, -0.1), 30.0],
+	"side": [Vector3(9.0, 1.6, 0.3), Vector3(0, 0.85, 0), 21.0],
+	"top": [Vector3(0.01, 8.5, 3.0), Vector3(0, 0.5, 0), 38.0],
+	"close": [Vector3(2.1, 1.7, -3.2), Vector3(0.2, 0.75, -1.2), 45.0],
+	"behind": [Vector3(0, 2.6, 6.0), Vector3(0, 0.8, 0), 38.0],
+	"engine": [Vector3(1.6, 2.6, -3.6), Vector3(0, 0.75, -1.2), 34.0],
+	"far": [Vector3(3, 17.0, 26.0), Vector3(0, 0.6, 0), 24.0],
+	"distant": [Vector3(8, 45.0, 78.0), Vector3(0, 0.6, 0), 8.0],
+	"line": [Vector3(0, 6.5, 13.5), Vector3(0, 0.6, 0), 34.0],
+	"lowfront": [Vector3(-2.2, 1.0, -4.6), Vector3(0, 0.7, -1.0), 42.0],
 }
 
 var _cam := Camera3D.new()
@@ -26,6 +35,10 @@ func _ready() -> void:
 	sun.light_energy = 2.0
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 40.0
+	if OS.get_environment("LIGHT") == "plain":
+		sun.rotation_degrees = Vector3(-48, 40, 0)
+		sun.light_color = Color.WHITE
+		sun.light_energy = 1.0
 	add_child(sun)
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
@@ -91,8 +104,11 @@ func _shoot(car: String, colour: String, view: String, state: String, file: Stri
 	var v: Array = VIEWS[view]
 	_cam.fov = v[2]
 	_cam.look_at_from_position(v[0], v[1])
-	for i in 24 if state in ["burning", "wreck", "hurt"] else 3:
+	var speed := 25.0 if OS.get_environment("DRIVE") == "1" else 0.0
+	for i in 30 if state in ["burning", "wreck", "hurt"] else 3:
+		_cam.position.z -= speed / 24.0
 		for m in _models:
+			m.position.z -= speed / 24.0
 			m.pose(0.0 if view == "game" else 0.32, i * 0.4, PackedFloat32Array([0, 0, 0, 0]), Vector2.ZERO)
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw

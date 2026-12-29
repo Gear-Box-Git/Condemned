@@ -23,7 +23,7 @@ const LOOKS := {
 	"steel_dark": ["2b2a29", "6e6b66", 0.52, 0.65, 0.32, 0.5, 0.6, 0.3],
 	"steel_raw": ["6d6a66", "aba69e", 0.5, 0.75, 0.6, 0.5, 0.7, 0.45],
 	"chrome": ["b9b7b2", "dddad4", 0.2, 0.92, 0.22, 0.45, 0.3, 0.12],
-	"rim": ["8d8c8a", "c4c1bb", 0.38, 0.8, 0.14, 0.75, 0.5, 0.1],
+	"rim": ["8d8c8a", "c4c1bb", 0.38, 0.8, 0.14, 0.45, 0.5, 0.1],
 	"engine_metal": ["76746f", "b0aca4", 0.45, 0.8, 0.15, 0.5, 0.5, 0.25],
 	"exhaust": ["4d443d", "9a8f84", 0.5, 0.8, 0.5, 0.4, 0.4, 0.2],
 	"cover": ["1d1d1e", "a09c95", 0.42, 0.3, 0.12, 0.4, 0.8, 0.3],
@@ -37,8 +37,12 @@ const LOOKS := {
 	"lamp_white": ["cfcdc4", "cfcdc4", 0.12, 0.2, 0.0, 0.25, 0.0, 0.05],
 }
 ## Where smoke and fire come out, and where a held weapon sits.
-const ENGINE_AT := {&"muscle": Vector3(0, 0.86, -1.4), &"pickup": Vector3(0, 1.02, -1.55), &"buggy": Vector3(0, 1.1, 1.15)}
-const MOUNT_AT := {&"muscle": Vector3(0, 1.44, 0.22), &"pickup": Vector3(0, 1.9, -0.2), &"buggy": Vector3(0, 1.8, -0.3)}
+const ENGINE_AT := {
+	&"muscle": Vector3(0, 0.86, -1.4), &"pickup": Vector3(0, 1.02, -1.55), &"buggy": Vector3(0, 1.0, 1.2)
+}
+const MOUNT_AT := {
+	&"muscle": Vector3(0, 1.44, 0.22), &"pickup": Vector3(0, 1.72, -0.2), &"buggy": Vector3(0, 1.8, -0.3)
+}
 
 static var _smoke_pale: QuadMesh
 static var _smoke_dark: QuadMesh
@@ -78,7 +82,9 @@ func _build() -> void:
 		(self as Node3D if on_wheel else chassis).add_child(part)
 		parts[id] = part
 		_rest[id] = part.transform
-		_dress(part, 0.0 if on_wheel or String(id).contains("_f") or String(id).contains("_r") and id != &"side_r" else 1.0)
+		part.lod_bias = 2.0 # keeps the spoiler and lamp rack, which tell the cars apart, at a distance
+		var moving := on_wheel or part.name.begins_with("arm_") or part.name.begins_with("shock_")
+		_dress(part, 0.0 if moving else 1.0)
 	scene.free()
 	for id in WHEELS:
 		wheels.append(parts[id])
@@ -294,8 +300,12 @@ func detach_panel(zone: int) -> Node3D:
 	loose.transform = chassis.transform * part.transform
 	loose.set_instance_shader_parameter(&"part_at", part.get_instance_shader_parameter(&"part_at"))
 	# Its own materials, so it keeps its dents when the car is repaired or hit again.
+	var own: Array[Material] = []
 	for i in part.mesh.get_surface_count():
-		loose.set_surface_override_material(i, part.get_surface_override_material(i).duplicate())
+		own.append(part.get_surface_override_material(i).duplicate())
+		loose.set_surface_override_material(i, own[i])
+	# The meta outlives the mesh when the panel is freed; without it the renderer complains.
+	loose.set_meta(&"materials", own)
 	return loose
 
 

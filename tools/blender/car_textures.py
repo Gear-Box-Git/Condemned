@@ -54,7 +54,7 @@ def save(a, path):
 def build(out):
     n = 1024
     # red: flake shapes, rough-edged patches with specks round them. green: scratches. blue: soft grime
-    flakes = even(noise(n, 1.35, 1, 3) + 0.55 * noise(n, 0.7, 2, 24) + 0.35 * np.abs(noise(n, 1.0, 3, 10) - 0.5))
+    flakes = even(noise(n, 1.5, 1, 4) + 0.30 * noise(n, 0.8, 2, 24) + 0.30 * np.abs(noise(n, 1.0, 3, 10) - 0.5))
     grime = even(noise(n, 1.6, 4, 2) + 0.35 * noise(n, 0.9, 5, 20))
     save(np.stack([flakes, scratches(n, 900, 6), grime], 2), os.path.join(out, "grunge.webp"))
     # beaten, pitted sheet

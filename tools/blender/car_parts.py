@@ -36,19 +36,19 @@ def low_edge(sh, z0, z1, arch, step):
     return np.array(pts)
 
 
-def side_panel(sh, z0, z1, arch=None, top=E, rows=8, step=0.072, both=1, **kw):
+def side_panel(sh, z0, z1, arch=None, top=E, rows=7, step=0.072, both=1, **kw):
     low = low_edge(sh, z0, z1, arch, step)
     zt = 0.45 * low[:, 0] + 0.55 * np.linspace(z0, z1, len(low))
     high = np.stack([zt, np.full(len(low), top)], 1)
     return panel(sh, ruled(low, high, rows), vec(0, 0.55, (z0 + z1) / 2), **kw)
 
 
-def flare(sh, arch, out=0.042, width=0.075, lip=0.03, seg=18, low=None):
-    y0 = float(sh.c["y0"](arch.z)) if low is None else low
+def flare(sh, arch, out=0.042, width=0.075, seg=18):
+    y0 = float(sh.c["y0"](arch.z))
     a0 = np.arcsin(np.clip((y0 - arch.y + 0.01) / arch.r, -1, 1))
     th = np.linspace(np.pi - a0, a0, seg + 1)
     rows = [(width, 0.001), (width * 0.82, out * 0.45), (width * 0.42, out * 0.93),
-            (0.004, out), (-0.008, out - lip)]
+            (0.004, out), (-0.008, -0.012)]
     p, e = [], []
     for dr, lift in rows:
         r = arch.r + dr
@@ -75,7 +75,7 @@ def flare_bolts(sh, arch, n=7, out=0.042, width=0.075, r=0.009):
     return [rivet(q + vec(out * 0.74, 0, 0), (1, 0.35, 0), r) for q in p]
 
 
-def well(sh, arch, x0, low, seg=14):
+def well(sh, arch, x0, low, seg=11):
     """Dark liner inside a wheel arch."""
     r = arch.r + 0.012
     a0 = np.arcsin(np.clip((low - arch.y) / r, -1, 1))
@@ -252,10 +252,10 @@ def wheel(r, w, rim_r, tread, style):
     deep = 0.016 if tread == "road" else 0.03
     rr = r - deep
     side = [(rim_r - 0.008, -h * 0.72), (rim_r + 0.012, -h * 0.86), (lerp(rim_r, rr, 0.45), -h * 1.0), (rr - 0.035, -h * 0.97),
-            (rr - 0.008, -h * 0.84), (rr, -h * 0.62), (rr + 0.003, 0)]
+            (rr - 0.004, -h * 0.74), (rr + 0.003, 0)]
     prof = side + [(a, -x) for a, x in side[-2::-1]]
-    p.add("rubber", lathe(prof, 28, 50, 0.0))
-    for x in (-1, 1):  # raised ring on the wall
+    p.add("rubber", lathe(prof, 24, 50, 0.0))
+    for x in (1,):  # raised ring on the outer wall
         p.add("rubber", lathe([(lerp(rim_r, rr, 0.62) + 0.006 * k, x * (h + j * 0.004)) for k, j in ((-1, -1), (0, 1), (1, -1))][::x], 30, 80, 0.3))
 
     def block(a, x, sx, sa, tilt=0.0, up=deep, lean=0.0):
@@ -264,7 +264,7 @@ def wheel(r, w, rim_r, tread, style):
         return m
 
     if tread == "road":
-        n = 22
+        n = 20
         for i in range(n):
             a, g = TAU * i / n, TAU * r / n
             p.add("rubber", block(a, w * 0.17, w * 0.29, g * 0.74, 16), block(a + TAU / n / 2, -w * 0.17, w * 0.29, g * 0.74, 16))
@@ -338,7 +338,7 @@ def v8(part, at, scale=1.0, tall=0.0):
         for k in range(4):
             z = -0.2 + k * 0.133
             q.add("exhaust", tube(fillet([(0.24 * s, 0.09, z), (0.34 * s, 0.09, z), (0.36 * s, -0.06, z + 0.04), (0.33 * s, -0.24, 0.24)], 0.07, 2), 0.021, 7))
-            q.add("rubber", tube(fillet([(0.27 * s, 0.16, z + 0.03), (0.30 * s, 0.27, z + 0.03), (0.10 * s, 0.31, 0.2), (0.02 * s, 0.27, 0.27)], 0.05, 2), 0.006, 5))
+            q.add("rubber", tube(fillet([(0.27 * s, 0.16, z + 0.03), (0.30 * s, 0.27, z + 0.03), (0.10 * s, 0.31, 0.2), (0.02 * s, 0.27, 0.27)], 0.05, 1), 0.006, 4))
         q.add("exhaust", tube([(0.33 * s, -0.22, 0.18), (0.31 * s, -0.26, 0.55)], 0.034, 10))
     y = 0.27 + tall
     q.add("engine_metal", rbox((0.13, 0.09 + tall, 0.17), 0.012, (0, 0.24 + tall / 2, 0)))
@@ -427,8 +427,8 @@ def steering(part, at, tilt=25):
 def round_lamp(part, at, r=0.075, facing=1, guard=True, body="black"):
     """A deep round lamp looking forwards (facing=1) with a wire guard."""
     turn = 90 if facing > 0 else -90
-    part.add(body, lathe([(0, -0.09), (r * 0.5, -0.085), (r * 0.92, -0.04), (r * 1.05, 0.0), (r * 1.05, 0.02), (r * 0.95, 0.024), (r * 0.93, 0.006)], 18, 45, 0.3).turn("y", turn).move(*at))
-    part.add("lamp_white", lathe([(r * 0.94, 0.006), (r * 0.6, 0.016), (0, 0.022)], 18, 60, 0).turn("y", turn).move(*at))
+    part.add(body, lathe([(0, -0.09), (r * 0.5, -0.085), (r * 0.92, -0.04), (r * 1.05, 0.0), (r * 1.05, 0.02), (r * 0.95, 0.024), (r * 0.93, 0.006)], 14, 45, 0.3).turn("y", turn).move(*at))
+    part.add("lamp_white", lathe([(r * 0.94, 0.006), (r * 0.6, 0.016), (0, 0.022)], 14, 60, 0).turn("y", turn).move(*at))
     if guard:
         for k in (-0.4, 0.4):
             h = r * np.sqrt(1 - k * k)
@@ -451,7 +451,7 @@ def crate(part, at, size, turn=0.0, mat="olive"):
 def spare(part, at, r, w):
     q = wheel(r, w, r * 0.56, "road", "spoke")
     for k, m in q.items:
-        if m.v[:, 0].max() < -0.05:
+        if m.v[:, 0].max() < 0.0:
             continue  # underneath, never seen
         part.add(k, m.turn("z", 90).move(*at))
 

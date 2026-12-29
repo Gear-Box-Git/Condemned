@@ -379,7 +379,7 @@ def tube(path, r, n=8, caps=True, e=0.1, closed=False, flat=1.0):
     return _clean(join(parts))
 
 
-def rivet(at, d, r=0.011, seg=6):
+def rivet(at, d, r=0.011, seg=5):
     """A domed head standing on a surface."""
     m = lathe([(r, 0), (r * 0.8, r * 0.55), (0, r * 0.75)], seg, 80, 0.7)
     m.v, m.n = m.v[:, [1, 0, 2]] * vec(1, 1, -1), m.n[:, [1, 0, 2]] * vec(1, 1, -1)
