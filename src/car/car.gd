@@ -116,6 +116,8 @@ func _physics_process(dt: float) -> void:
 	_pose_visual(dt)
 	if weapon and not out and not controls_locked:
 		weapon.tick(dt, input.fire)
+		if weapon.is_empty():
+			weapon = null
 
 
 func _suspend() -> void:

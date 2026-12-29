@@ -29,3 +29,9 @@ Levels are whole-file LUFS for loops and the loudest 0.4 s for one-shots, true p
 | Masonry crack, groan, fall | -14 to -15 |
 | Match signals / menus | -15 to -22 / -20 to -27 |
 | Music, all four stems together | -16 |
+| `assets/cars/muscle.glb` | Original, made by `tools/blender/build_cars.py` | MIT |
+| `assets/cars/pickup.glb` | Original, made by `tools/blender/build_cars.py` | MIT |
+| `assets/cars/buggy.glb` | Original, made by `tools/blender/build_cars.py` | MIT |
+| `assets/cars/grunge.webp` | Original, made by `tools/blender/build_cars.py textures`: paint flakes, scratches and grime in red, green and blue | MIT |
+| `assets/cars/sheet_normal.webp` | Original, made by `tools/blender/build_cars.py textures`: beaten sheet metal | MIT |
+| `assets/cars/timber.webp` | Original, made by `tools/blender/build_cars.py textures`: weathered boards | MIT |

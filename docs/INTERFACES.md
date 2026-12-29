@@ -38,7 +38,7 @@ Systems emit and listen here, and never call each other. Add a signal when you n
 - `CarDamage`: zones front, rear, left, right. Penalties are capped by `MAX_PENALTY`.
 - `CarVisual`: everything drawn. Methods `pose`, `dent`, `set_damage`, `detach_panel`, `set_brake_lights`, `set_wreck`, `repair`, `weapon_mount`. The base class is a grey box; `CarModel` (`src/car/car_model.gd`) is used when `assets/cars/ID.glb` exists.
 
-Car model file: origin on the ground between the wheels, nodes `body`, `bonnet`, `boot`, `side_l`, `side_r`, `wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr`. Hubs must match `CarSpec.wheel_position()`.
+Car model file: origin on the ground between the wheels, nodes `body`, `bonnet`, `boot`, `side_l`, `side_r`, `wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr`, `engine` (seen once the bonnet is off) and optionally `arm_*` and `shock_*`, which follow the wheels. Hubs must match `CarSpec.wheel_position()`.
 
 Collision layers: 1 ground (wheels ride it), 2 scenery (walls; wheels ride it too, and the camera fades it), 4 cars, 8 debris. A body with meta `rough` costs grip and pace. A body with meta `fade` naming a node lets the camera make that node glassy when it hides a car.
 
