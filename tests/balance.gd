@@ -22,6 +22,10 @@ func _ready() -> void:
 		if what in [&"hit", &"splash"]:
 			landed[w] = landed.get(w, 0) + 1)
 	Bus.car_hit.connect(func(_c: Car, _p: Vector3, _k: float) -> void: n.car_hits += 1)
+	var outs := []
+	Bus.car_out.connect(func(_p: int, why: StringName, _at: Vector3) -> void:
+		outs.append("%s%d" % [why.left(1), m.clock])
+	)
 	var order: Array = []
 	var wins := {}
 	var wear := []
@@ -59,7 +63,7 @@ func _ready() -> void:
 	var t := maxf(n.car_ticks, 1.0)
 	print(JSON.stringify({
 		"seed": seed_value, "rounds": m.stats.round_times.map(func(x: float) -> int: return int(x)),
-		"causes": m.stats.causes, "resets": m.stats.resets, "spread": snappedf(n.spread / r, 0.1),
+		"outs": " ".join(outs), "causes": m.stats.causes, "resets": m.stats.resets, "spread": snappedf(n.spread / r, 0.1),
 		"passes_per_min": snappedf(n.passes / (r / 3600.0), 0.1),
 		"off_view_pct": snappedf(100.0 * n.off_view / t, 0.1),
 		"drift_pct": snappedf(100.0 * n.drift / t, 0.1),

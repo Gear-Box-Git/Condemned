@@ -56,7 +56,7 @@ Bots, resets and tests use only this. If a map describes its routes truthfully, 
 
 ## Maps: `src/map/game_map.gd`
 
-A map is `maps/ID/ID.gd` extending `GameMap`. In `build()` it must set `title`, `routes`, `start_s`, three `pieces` in order A, B, C, `small_drops` (at least 6), and `pickups`. It may tune `line_pace`, `camera_pitch`, `camera_near`, `camera_far`, `kill_y`, and restore moving parts in `on_round_start()`. IDs are in `GameMap.IDS`; `GameMap.plan(ID)` gives the centre line from the game plan.
+A map is `maps/ID/ID.gd` extending `GameMap`. In `build()` it must set `title`, `routes`, `start_s`, three `pieces` in order A, B, C, `small_drops` (at least 6), and `pickups`. It may tune `line_pace`, `camera_pitch`, `camera_near`, `camera_far`, `kill_y`, `lost_beyond`, and restore moving parts in `on_round_start()`. IDs are in `GameMap.IDS`; `GameMap.plan(ID)` gives the centre line from the game plan.
 
 ## Falling pieces: `src/map/demolition_piece.gd`
 

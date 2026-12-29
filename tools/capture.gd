@@ -31,7 +31,8 @@ func _ready() -> void:
 func _process(dt: float) -> void:
 	_t += dt
 	# Only draw the last moments before a shot: enough for particles, far less work.
-	RenderingServer.render_loop_enabled = _busy or _times.is_empty() or _t > _times[0] - WARM_UP
+	# Skipping the 3D view works under Vulkan, where render_loop_enabled = false does not.
+	get_viewport().disable_3d = not (_busy or _times.is_empty() or _t > _times[0] - WARM_UP)
 	if args.has("fall") and not _dropped and _t >= float(args.get("fallat", "1")):
 		_dropped = true
 		var i := int(args.fall)

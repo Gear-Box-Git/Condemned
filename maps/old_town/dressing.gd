@@ -40,7 +40,10 @@ const RING := [
 const FAR_HOUSES := ["house_d", "house_e", "house_h", "house_i", "house_a", "house_d", "house_c", "house_h", "house_b"]
 const FAR_WALLS := ["", "", "brick_red", "", "brick_cream", "plaster_flaking", "", "brick_dark", "plaster_ochre"]
 
-var map: GameMap
+## Heavy or plentiful parts, drawn a quarter of the town at a time.
+const SPLIT := ["tree_a", "tree_b", "shrub", "fence", "barrel", "tyre", "pallet"]
+
+var map: OldTown
 var line: TrackLine
 
 var _scenes := {}
@@ -53,7 +56,7 @@ var _rng := RandomNumberGenerator.new()
 
 
 func build(for_map: GameMap) -> void:
-	map = for_map
+	map = for_map as OldTown
 	line = map.routes.main
 	_rng.seed = 7
 	var road := MatLib.get_material(&"asphalt") as ShaderMaterial
@@ -61,8 +64,9 @@ func build(for_map: GameMap) -> void:
 		road.set_shader_parameter(&"lap", line.length)
 	_light()
 	_houses()
-	_edge()
-	_crane()
+	_edge(false)
+	_edge(true)
+	map.ball.finish()
 	_lamps()
 	_plants()
 	_wrecks()
@@ -164,7 +168,7 @@ func _scatter(file: String, part: String, at: Transform3D) -> void:
 	_node(file, part)
 	# Split across the town so most of it is culled.
 	var key := part
-	if part.begins_with("grass") or file == "chimney_bits":
+	if part.begins_with("grass") or file == "chimney_bits" or part in SPLIT:
 		key += "|%d%d" % [int(at.origin.x > -20.0), int(at.origin.z > 4.0)]
 	if not _many.has(key):
 		_many[key] = []
@@ -184,7 +188,7 @@ func _flush() -> void:
 		var node := MultiMeshInstance3D.new()
 		node.name = key.replace("|", "_")
 		node.multimesh = mm
-		if part.begins_with("grass") or part in ["manhole", "drain"]:
+		if part.begins_with("grass") or part in ["manhole", "drain", "tyre", "pallet", "brick", "half"]:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)
 	_many.clear()
@@ -233,12 +237,7 @@ func _nearest(at: Transform3D, size: Vector3) -> float:
 func _house(model: String, at: Transform3D, wall: String, parent: Node3D = self) -> MeshInstance3D:
 	var m := _place(model, model, at, parent)
 	m.name = "%s_%d" % [model, _taken.size()]
-	if wall != "":
-		var swap := MatLib.get_material(StringName(wall))
-		for i in m.mesh.get_surface_count():
-			var id := m.mesh.surface_get_material(i).resource_name
-			if i == 0 and (id.begins_with("brick") or id.begins_with("plaster")):
-				m.set_surface_override_material(i, swap)
+	m.set_surface_override_material(0, _wall_swap(model, wall))
 	var box := m.mesh.get_aabb()
 	var size := _footprint(model.trim_suffix("_far"))
 	size.y = box.end.y - 1.5
@@ -277,17 +276,15 @@ func _roadside(entry: Array, parent: Node3D = self) -> Node3D:
 func _houses() -> void:
 	for entry: Array in RING:
 		_roadside(entry)
-	# The block the wrecking ball will flatten, kept apart for piece B.
-	var block := Node3D.new()
-	block.name = "block_b"
-	add_child(block)
-	_roadside([96.0, -1, "house_c", 0.3, ""], block)
+	# The wrecking ball brings the corner house and the ground it falls on.
+	_taken.append([map.ball.footprint().origin, 9.0])
 	_rows_behind()
 
 
 ## Streets behind the ring, on a loose grid.
 func _rows_behind() -> void:
 	var k := 0
+	var blocks := {}
 	for row in range(-7, 8):
 		for col in range(-10, 9):
 			var at := Vector3(
@@ -302,82 +299,83 @@ func _rows_behind() -> void:
 				continue
 			var spot := _beside(where.x, where.y)
 			var angle := snappedf(spot.basis.get_euler().y, PI * 0.5) + _rng.randf_range(-0.06, 0.06)
-			var m := _house(
-				model + "_far", Transform3D(Basis(Vector3.UP, angle), at), FAR_WALLS[(k * 5 + row) % FAR_WALLS.size()]
-			)
-			if where.y > 62.0:
-				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var spin := Transform3D(Basis(Vector3.UP, angle), at)
+			var wall: String = FAR_WALLS[(k * 5 + row) % FAR_WALLS.size()]
 			k += 1
+			if where.y < 46.0:  # may come between lens and cars, so it must be able to fade
+				_house(model + "_far", spin, wall)
+				continue
+			_taken.append([at, 9.0])
+			var block := [int(floor(at.x / 62.0)), int(floor(at.z / 62.0)), where.y > 62.0]
+			if not blocks.has(block):
+				blocks[block] = []
+			blocks[block].append([_node(model + "_far", model + "_far").mesh, spin, _wall_swap(model + "_far", wall)])
+	for block: Array in blocks:
+		var m := TownKit.place(self, TownKit.merge(blocks[block]), Transform3D.IDENTITY)
+		if block[2]:
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## The material that recolours a house's walls, or null to leave them.
+func _wall_swap(model: String, wall: String) -> Material:
+	var id := _node(model, model).mesh.surface_get_material(0).resource_name
+	return (
+		MatLib.get_material(StringName(wall))
+		if wall and (id.begins_with("brick") or id.begins_with("plaster"))
+		else null
+	)
+
+
+## Nothing may stand on the shortcut, even before it opens.
+func _on_shortcut(at: Vector3, reach: float) -> bool:
+	return map.ball.off_lane(at) < reach
 
 
 func _is_taken(at: Vector3, reach: float) -> bool:
 	return _taken.any(func(t: Array) -> bool: return at.distance_to(t[0]) < t[1] + reach)
 
 
-## The town's outer edge: concrete barriers round the bends, hoardings between houses on
-## the straights. It is one unbroken wall to a car, so whoever runs wide slides along it
-## instead of getting lost between the houses.
-func _edge() -> void:
-	var body := StaticBody3D.new()
-	body.collision_layer = Car.LAYER_SCENERY
-	body.collision_mask = 0
-	add_child(body)
+## The town's edges: concrete barriers round the bends, hoardings between houses on the
+## straights. Each is one unbroken wall to a car, so whoever runs wide slides along it
+## instead of getting lost between the houses. The wrecking ball gets the panels that
+## close its shortcut.
+func _edge(inner: bool) -> void:
+	var body := TownKit.body(self, Car.LAYER_SCENERY)
 	var s := 0.0
 	while s < line.length - 1.0:
 		var bend := s < 18.0 or s > 316.0 or (s > 111.0 and s < 193.0)
-		var lateral := 15.8 if bend else 14.1
+		var lateral := -13.4 if inner else _outer_edge(s)
 		var from := line.point(s, lateral)
 		# Step so the panels meet on the outside of the curve.
 		var next := s + 0.5
 		var span := 2.98 if bend else 3.95
 		while line.point(next, lateral).distance_to(from) < span:
 			next += 0.05
-		var to := line.point(next, lateral)
+		var to := line.point(next, lateral if inner else _outer_edge(next))
 		var mid := (from + to) * 0.5
 		mid.y = 0.0
-		var out := (to - from).cross(Vector3.UP).normalized()
+		var out := (to - from).cross(Vector3.UP).normalized() * (-1.0 if inner else 1.0)
 		var at := Transform3D(Basis.looking_at(out), mid)
-		var shape := CollisionShape3D.new()
-		var box := BoxShape3D.new()
-		box.size = Vector3(span + 0.5, 1.7, 0.5)
-		shape.shape = box
-		shape.transform = at.translated(Vector3.UP * 0.85)
-		body.add_child(shape)
-		if not _is_taken(mid, -1.2):
+		var part := "barrier" if bend else "fence"
+		var hidden := _is_taken(mid, -1.2)
+		# Taller than it looks: a car thrown off the chimney ramp must not clear it.
+		var size := Vector3(span + 0.5, 3.2, 0.5)
+		if inner and map.ball.claim_gate(null if hidden else _node("street", part).mesh, at, size):
+			s = next
+			continue
+		TownKit.add_shape(body, TownKit.box(size), at.translated(Vector3.UP * 1.6))
+		if not hidden:
 			if bend:
 				at = at.rotated_local(Vector3.UP, _rng.randf_range(-0.03, 0.03))
-			_scatter("street", "barrier" if bend else "fence", at)
+			_scatter("street", part, at)
 		s = next
 
 
-func _crane() -> void:
-	var at := _beside(149.0, 27.0, 0.0)
-	at.basis = at.basis.rotated(Vector3.UP, PI)
-	var root := Node3D.new()
-	root.name = "crane"
-	add_child(root)
-	root.transform = at
-	_place("crane", "crawler", Transform3D(Basis(Vector3.UP, 0.5), Vector3.ZERO), root)
-	var house := _place("crane", "house", Transform3D(Basis(Vector3.UP, 0.42), Vector3.ZERO), root)
-	var tilt := deg_to_rad(57.0)
-	var foot := Vector3(0.2, 1.9, -1.9)
-	_place("crane", "boom", Transform3D(Basis(Vector3.RIGHT, tilt), foot), house)
-	var tip := foot + Vector3(0, sin(tilt), -cos(tilt)) * 25.1
-	var ball := Vector3(tip.x, 7.0, tip.z - 0.35)
-	_place("crane", "ball", Transform3D(Basis(), ball), house)
-	_cable(house, tip + Vector3(0, 0, -0.35), ball + Vector3.UP * 1.6)
-	var mast := Vector3(0.2, 5.3, 1.7)
-	for x: float in [-0.3, 0.3]:
-		_cable(house, tip + Vector3(x * 0.6, 0.3, 0), mast + Vector3(x, 0, 0))
-	_solid(root, at, Vector3(4.6, 5.0, 6.5))
-	_taken.append([at.origin, 6.0])
-
-
-func _cable(parent: Node3D, a: Vector3, b: Vector3) -> void:
-	var d := b - a
-	var up := d.normalized()
-	var x := up.cross(Vector3(0.31, 0.2, 0.93)).normalized()
-	_place("crane", "cable", Transform3D(Basis(x, d, x.cross(up)), a), parent)
+## Wider in the bends, easing in and out so there is no corner to catch on.
+func _outer_edge(s: float) -> float:
+	var west := maxf(1.0 - smoothstep(4.0, 24.0, s), smoothstep(310.0, 330.0, s))
+	var east := smoothstep(105.0, 125.0, s) * (1.0 - smoothstep(180.0, 200.0, s))
+	return 14.1 + 1.7 * maxf(west, east)
 
 
 func _lamps() -> void:
@@ -385,8 +383,11 @@ func _lamps() -> void:
 	var s := 6.0
 	while s < line.length - 10.0:
 		var side := -1.0 if k % 2 == 0 else 1.0
-		if not (side > 0.0 and s > 112.0 and s < 132.0):
-			_scatter("lamp", "lamp", _beside(s, 10.45 * side))
+		# Not under the chimney, and the gas main owns the one beside its crater.
+		if not (side > 0.0 and s > 112.0 and s < 132.0) and absf(s - GasMain.LAMP_S) > 1.0:
+			var at := _beside(s, 10.45 * side)
+			if not _on_shortcut(at.origin, 4.9):
+				_scatter("lamp", "lamp", at)
 		s += 19.5
 		k += 1
 
@@ -410,7 +411,6 @@ func _plants() -> void:
 		[186.0, -14.0],
 		[200.0, -15.0],
 		[225.0, -16.0],
-		[165.0, -26.0],
 		[36.0, 13.2],
 		[72.5, 13.0],
 		[90.0, 13.4],
@@ -426,7 +426,11 @@ func _plants() -> void:
 		[333.0, 14.5],
 		[360.0, 14.0]
 	]:
-		var p := line.point(spot[0], spot[1])
+		# Behind the hoardings, so no crown hangs between the lens and the road.
+		var lat: float = spot[1]
+		var p := line.point(spot[0], minf(lat, -16.4) if lat < 0.0 else maxf(lat, 17.2))
+		if _on_shortcut(p, 7.5):
+			continue
 		_tree("tree_a" if _rng.randf() < 0.55 else "tree_b", Vector3(p.x, 0, p.z), _rng.randf_range(0.8, 1.05))
 	# Waste ground: tufts gather along edges and walls, a few stand in the open.
 	for i in 2600:
@@ -436,7 +440,7 @@ func _plants() -> void:
 		var lat := 10.0 + (out * out * 34.0 if side > 0.0 else out * 16.0)
 		var p := line.point(s, lat * side)
 		p.y = -0.04
-		if _is_taken(p, -3.2) or absf(line.project(p).y) < 9.95:
+		if _is_taken(p, -3.2) or absf(line.project(p).y) < 9.95 or _on_shortcut(p, 5.0):
 			continue
 		if _clump(p) < 0.5 and _rng.randf() < 0.85:
 			continue
@@ -447,7 +451,7 @@ func _plants() -> void:
 			_rng.randf() * line.length, _rng.randf_range(13.0, 40.0) * (-0.5 if _rng.randf() < 0.3 else 1.0)
 		)
 		p.y = -0.05
-		if absf(line.project(p).y) > 12.0 and not _is_taken(p, -2.0) and _clump(p) > 0.45:
+		if absf(line.project(p).y) > 12.0 and not _is_taken(p, -2.0) and _clump(p) > 0.45 and not _on_shortcut(p, 6.0):
 			_tree("shrub", p, _rng.randf_range(0.6, 1.2))
 
 
@@ -457,14 +461,16 @@ func _clump(p: Vector3) -> float:
 
 
 func _wrecks() -> void:
+	var body := TownKit.body(self, Car.LAYER_SCENERY)
+	var yards := {}
 	for w: Array in [
-		[344.0, -13.6, "saloon", 1.2],
+		[344.0, -16.6, "saloon", 1.2],
 		[14.0, -17.5, "pickup", 0.5],
-		[126.0, -13.2, "saloon_b", 1.75],
-		[247.0, -14.0, "saloon", 1.6],
+		[127.0, -16.8, "saloon_b", 1.75],
+		[215.0, -17.0, "saloon", 1.6],
 		[158.0, -17.0, "pickup", 0.7],
 		[166.0, -20.5, "saloon", 1.9],
-		[172.0, -16.0, "saloon_b", 2.6],
+		[173.0, -16.4, "saloon_b", 2.6],
 		[137.0, 19.0, "saloon", 1.2],
 		[180.0, 19.5, "pickup", 1.1],
 		[332.5, 19.5, "saloon_b", 2.4],
@@ -472,14 +478,19 @@ func _wrecks() -> void:
 	]:
 		var at := _beside(w[0], w[1], w[3])
 		at.origin.y = -0.03
-		var m := _place("wrecks", w[2], at)
-		_solid(m, at, Vector3(1.8, 1.4, 4.4))
+		var corner := [at.origin.x > -20.0, at.origin.z > 4.0]
+		if not yards.has(corner):
+			yards[corner] = []
+		yards[corner].append([_node("wrecks", w[2]).mesh, at])
+		TownKit.add_shape(body, TownKit.box(Vector3(1.8, 1.4, 4.4)), at.translated(Vector3.UP * 0.7))
 		_taken.append([at.origin, 2.4])
+	for corner: Array in yards:
+		TownKit.place(self, TownKit.merge(yards[corner]), Transform3D.IDENTITY)
 
 
 func _litter() -> void:
 	for d: Array in [
-		[46.5, -15.5, "dumpster", 0.1],
+		[51.0, -16.0, "dumpster", 0.1],
 		[53.6, 14.6, "dumpster", 0.2],
 		[90.0, 15.8, "dumpster", -0.2],
 		[231.0, 15.4, "dumpster", 0.1],
@@ -502,15 +513,15 @@ func _litter() -> void:
 		_scatter("street", "hydrant", _beside(spot.x, spot.y + signf(spot.y) * 0.4))
 	# A breaker's yard fills the ground inside the east bend, clear of the chimney's fall.
 	for d: Array in [
-		["dumpster", 37.0, -5.0, 0.4],
-		["dumpster", 40.6, -4.2, 0.7],
+		["dumpster", 39.4, -2.6, 0.4],
+		["dumpster", 28.4, -9.8, 0.7],
 		["crate", 34.0, -2.0, 0.2],
 		["crate", 35.2, -2.4, 1.0],
 		["pallet", 39.0, 0.5, 0.3],
 		["pallet", 33.2, 2.6, 1.3]
 	]:
 		_scatter("street", d[0], Transform3D(Basis(Vector3.UP, d[3]), Vector3(d[1], 0, d[2])))
-	for k in 4:
+	for k in 2:
 		_scatter(
 			"street",
 			"fence",
@@ -537,7 +548,7 @@ func _litter() -> void:
 	]:
 		var mid := line.point(spot.x, spot.y)
 		mid.y = 0.0
-		if absf(line.project(mid).y) < 13.0:
+		if absf(line.project(mid).y) < 13.0 or _on_shortcut(mid, 8.0):
 			continue
 		for i in _rng.randi_range(4, 8):
 			var p := mid + Vector3(_rng.randf_range(-2.4, 2.4), 0, _rng.randf_range(-2.4, 2.4))
@@ -575,7 +586,7 @@ func _litter() -> void:
 		var p := line.point(
 			_rng.randf() * line.length, _rng.randf_range(10.2, 30.0) * (-0.6 if _rng.randf() < 0.4 else 1.0)
 		)
-		if absf(line.project(p).y) < 10.0 or _is_taken(p, -3.0):
+		if absf(line.project(p).y) < 10.0 or _is_taken(p, -3.0) or _on_shortcut(p, 4.0):
 			continue
 		if not _is_taken(p, 1.2) and _rng.randf() < 0.6:
 			continue
