@@ -1,4 +1,4 @@
-class_name WreckingBall
+class_name WreckingCrane
 extends DemolitionPiece
 ## Piece B. A crane in the infield knocks down the corner house on the main straight.
 ## What is left is a bumpy lane of rubble between two stubs of wall: a shortcut from the

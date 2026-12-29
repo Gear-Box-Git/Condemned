@@ -11,6 +11,7 @@ MatchScene ── MatchRunner ─┬─ GameMap ─ RouteMap ─ TrackLine
                            ├─ HumanDriver / BotDriver ─► CarInput
                            ├─ RedLine, ChaseCamera, WeaponPickup
                            └─ MatchRules (no nodes)
+Menus ─► Flow.play(GameConfig) ─► MatchScene ─► MatchRunner.finished ─► results screen
 Bus (events) ─► Hud, Sfx, camera shake, rumble        Saves (settings, bindings, medals)
 ```
 
@@ -55,7 +56,7 @@ Bots, resets and tests use only this. If a map describes its routes truthfully, 
 
 ## Maps: `src/map/game_map.gd`
 
-A map is `maps/ID/ID.gd` extending `GameMap`. In `build()` it must set `title`, `routes`, `start_s`, three `pieces` in order A, B, C, `small_drops` (at least 6), and `pickups`. It may tune `line_pace`, `camera_pitch`, `camera_near`, `camera_far`, `kill_y`, and restore moving parts in `on_round_start()`. IDs are in `GameMap.IDS`; `GameMap.plan(ID)` gives the centre line from the game plan.
+A map is `maps/ID/ID.gd` extending `GameMap`. In `build()` it must set `title`, `routes`, `start_s`, three `pieces` in order A, B, C, `small_drops` (at least 6), and `pickups`. It may tune `line_pace`, `camera_pitch`, `camera_near`, `camera_far`, `kill_y`, `lost_beyond`, and restore moving parts in `on_round_start()`. IDs are in `GameMap.IDS`; `GameMap.plan(ID)` gives the centre line from the game plan.
 
 ## Falling pieces: `src/map/demolition_piece.gd`
 
@@ -75,7 +76,26 @@ The piece also adds the branches and stretches its fall creates. `maps/old_town/
 
 ## Weapons: `src/weapons/`
 
-`src/weapons/ID.gd` extends `Weapon`: set `ammo` and `cooldown`, override `_use()`, `_automatic()` if held, and `bot_wants_fire(rivals)`. Add the ID to `Weapon.ids()`. Spawn things under `world`; it is cleared each round except for nodes in the group `keep`. Put anything bots should drive round in the group `bot_avoid` with meta `avoid_radius`. Things a magnet can grab go in `magnetic`.
+`src/weapons/ID.gd` extends `Weapon`: set `ammo` and `cooldown`, override `_use()`, `_automatic()` if held, and `bot_wants_fire(rivals)`. For something that goes on after the button (a ball on its chain, a pulling magnet) set `active`, do the work in `_running(dt, pressed)`, and set `ammo` to 0 when it ends. Add the ID to `Weapon.ids()`, its models to `tools/blender/build_weapons.py`, how it sits on a car to `WeaponRig` and how it looks on a pick-up to `WeaponArt.DISPLAY`.
+
+- Spawn things under `world`; it is cleared each round except for nodes in the group `keep`.
+- Hit cars with `Blow.strike(car, at, dir, damage, shove, spin, attacker)`. It respects the short shield after a reset, and heavy cars move less. `Blow.gap(car, point)` is the distance from the bodywork.
+- Marks on the road extend `GroundPatch`: the mesh follows the ground, and it goes when the ground under it falls. Keep them under about 15 cm so every route stays open.
+- Chip scenery with `Chips.spawn(world, at, normal, strength)`.
+- Put anything bots should drive round in the group `bot_avoid` with meta `avoid_radius`.
+- Any `RigidBody3D` in the group `magnetic` can be grabbed by a magnet. Meta `bite` is the damage it does when thrown.
+- `Bus.weapon_moment(weapon, what, at, strength)` says what happens after the trigger, for sound and rumble:
+
+| Weapon | Moments |
+|---|---|
+| `rivet_gun` | `chip` |
+| `dynamite` | `land` |
+| `ball_and_chain` | `drop`, `hit`, `clang` (scenery), `release` |
+| `magnet` | `hum`, `grab`, `throw`, `hit` |
+| `wet_cement` | `pour`, `splash`, `set` |
+| `breaker` | `charge`, `hit`, `miss` |
+
+`WeaponPickup.offer` is the weapon a pick-up will give. It follows from the slot, the round and how often it was taken, so tests repeat.
 
 ## Camera: `ChaseCamera`
 
@@ -83,11 +103,31 @@ Reads the map's main line and the live cars. Nothing else moves it. Shake it wit
 
 ## Sound: `Sfx`
 
-`Sfx.play(event, position, strength)`, `Sfx.attach_car(car)`, `Sfx.set_music_intensity(0..1)`. It listens to `Bus` itself, so most systems never call it.
+It listens to `Bus` itself, so most systems never call it.
+
+- `Sfx.play(event, position, strength)`: any event in `SoundBank.EVENTS`; leave the position out for menus and signals. Unknown names only warn.
+- `Sfx.loop_on(node, loop, level, pitch)`: a long noise that follows a node: `fire`, `gas_flame`, `water`, `slide`, `steel_roll`, `jet`. Call it when the level changes; 0 stops it.
+- `Sfx.play_music(track)`, `Sfx.stop_music()`, `Sfx.set_music_intensity(0..1)`: rounds start the map's track by themselves and damage builds it up. With no map loaded, the menu track plays as long as the intensity is above 0.
+- `Bus.weapon_moment(weapon, what, at, strength)`: what a weapon does after the trigger. `Sfx.MOMENTS` lists the pairs it answers.
+
+**A new map** needs no sound code. Its line in `SoundBank.MAPS` already names the track, the ground on and off the road, and for A, B and C the material, extra sounds and what keeps burning or pouring afterwards. Correct the line if the fall you build differs. The landing sounds come from `impacts()`; do not also emit `Bus.explosion` for a piece that is `gas` or lists `explosion`. A body with meta `surface` (`snow`, `ice`, `sand`, `plates`, `boards`, `wet`, `rubble`) changes the tyre noise on it.
+
+## Launching a mode: `Flow`
+
+Menus fill a `GameConfig` and call `Flow.play(config)`. `MatchScene` makes the runner for `config.mode`, adds the HUD, pause menu and results screen, and starts it. The runner emits `finished(result)` once. `Flow.to_menus(screen)` goes back. A runner never pauses the tree or changes scene itself. `Flow.cup` holds the cup being played between maps.
 
 ## Saves: `Saves`
 
-`setting(key)`, `set_setting(key, value)`, `bindings_for(device)`, `bind(device, action, code)`. Medals and looks live in `data["medals"]` and `data["looks"]`. Always write through `save_file()`: it writes a temporary file, checks it, keeps a backup and swaps.
+`setting(key)`, `set_setting(key, value)`, `bindings_for(device)`, `bind(device, action, code)`. Solo jobs: `medal(map)`, `best(map)`, `record_job(map, medal, score, lower_is_better)`, `medal_total()`. Other facts: `progress(key, none)`, `set_progress(key, value)`. Looks picked: `look(player, car)`, `set_look(player, car, look)`. Which looks are unlocked is worked out from the medals, never stored.
+
+```
+{ "version": 1, "settings": {}, "bindings": {"keys1": {}, "keys2": {}, "pad": {}},
+  "medals": {"old_town": {"medal": 0-3, "best": 41.2}},
+  "looks": {"0_muscle": {"paint": "id", "armour": "id"}},
+  "progress": {"tutorial_done": true}, "setup": {last choices in the menus} }
+```
+
+Always write through `save_file()`: it writes a temporary file, checks it, keeps a backup and swaps.
 
 ## Materials: `MatLib`
 

@@ -57,6 +57,17 @@ Heavy, wide sans-serif (Archivo, expanded). Top left: four chips, coloured tag t
 
 Stray shots chip scenery.
 
+As built (a car is wrecked at 100% damage):
+
+| Weapon | Numbers |
+|---|---|
+| Rivet gun | 14 rivets, 4.5% each, 45 m |
+| Dynamite | 2 sticks, 15 to 60% by distance, 6.5 m |
+| Ball and chain | 9 s on a 4.4 m chain, 5 to 30% by closing speed; fire again lets it go |
+| Magnet | pulls for up to 1.4 s from 15 m, throws up to 5 things at 5.5 to 11% each; always finds two scraps, more near litter and fallen pieces, tears off a panel that already hangs loose, and takes lit dynamite |
+| Wet cement | 2 patches, costs about 8 m/s, no damage; sets into a 13 cm bump |
+| Breaker | one blow of 40%, 2.3 m reach, 0.18 s wind-up |
+
 ## Maps
 
 Exact centre lines for all eight are in `data/track_plans.json`. Letters give what the late-round pictures show.

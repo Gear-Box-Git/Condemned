@@ -12,7 +12,7 @@ const HALF_ROAD := 5.6
 const PIT := Rect2(-45.8, 35.9, 10.4, 8.8)
 
 var chimney: Chimney
-var ball: WreckingBall
+var ball: WreckingCrane
 var gas_main: GasMain
 
 
@@ -22,11 +22,12 @@ func build() -> void:
 	routes = RouteMap.new(line, HALF_ROAD)
 	start_s = line.project(Vector3(26, 0, -31)).x
 	line_pace = 18.0
+	lost_beyond = 10.4
 	_build_ground()
 	chimney = Chimney.new()
 	add_child(chimney)
 	chimney.setup(self, line.project(Vector3(29, 0, 29)).x)
-	ball = WreckingBall.new()
+	ball = WreckingCrane.new()
 	add_child(ball)
 	ball.setup(self)
 	gas_main = GasMain.new()

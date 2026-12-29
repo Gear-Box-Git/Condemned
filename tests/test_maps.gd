@@ -51,10 +51,13 @@ func test_bots_lap_every_combination() -> void:
 			await get_tree().physics_frame
 			var done := await _lap(m)
 			check(done == 4, "%s mask %d: %d of 4 bots finished a lap" % [id, mask, done])
+			check(m.stats.resets <= 2, "%s mask %d needed %d resets" % [id, mask, m.stats.resets])
+			m.stats.resets = 0
 		await drop_match(m)
 
 
-## Every bot drives alone in turn slots, no line, no fighting. Returns how many lapped.
+## All four bots together, no line and no weapons. Stuck cars get the same reset as in a
+## match, but needing more than a couple means the route is a trap. Returns how many lapped.
 func _lap(m: MatchRunner) -> int:
 	for c in m.cars:
 		c.start_fresh(m.map.grid_transform(c.player))
@@ -66,10 +69,17 @@ func _lap(m: MatchRunner) -> int:
 	for tick in 60 * 45:
 		await get_tree().physics_frame
 		m._track_progress()
+		m._help_out(1.0 / 60.0)
 		m._poll(1.0 / 60.0)
 		for c in m.cars:
 			if c.race_s > m.map.routes.main.length:
 				finished[c.player] = true
 		if finished.size() == 4:
 			break
+	for c in m.cars:
+		if not finished.has(c.player):
+			print("    P%d %s stopped at s=%.0f lateral=%.1f y=%.1f speed=%.1f tilt=%.2f" % [
+				c.player + 1, c.spec.id, c.spot.s, c.spot.lateral, c.global_position.y,
+				c.forward_speed, c.global_basis.y.y
+			])
 	return finished.size()

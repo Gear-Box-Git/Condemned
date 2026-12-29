@@ -227,6 +227,14 @@ func _fight(into: CarInput, rivals: Array[Car], dt: float) -> void:
 			_fire_hold = 0.4
 
 
+## Put back on the road: forget the manoeuvre that got it lost.
+func on_reset() -> void:
+	_branch = -1
+	_reverse = 0.0
+	_stuck = 0.0
+	_lateral = car.spot.lateral
+
+
 ## Which big piece to charge. Weak bots pick anything; better ones push the most cracked
 ## piece when it helps their car, and finish one that will land on the leader.
 func pick_piece(options: Array, charges: PackedInt32Array) -> int:
