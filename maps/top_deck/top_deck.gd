@@ -20,6 +20,7 @@ var slab: RoofSlab
 var tank: WaterTank
 var ramp: SpiralRamp
 var west: Node3D
+var dressing: DeckDressing
 
 
 func build() -> void:
@@ -50,7 +51,7 @@ func build() -> void:
 		for lateral: float in [-3.4, 0.0, 3.4]:
 			pickups.append(Vector2(along, lateral))
 	_add_drops()
-	var dressing := DeckDressing.new()
+	dressing = DeckDressing.new()
 	add_child(dressing)
 	dressing.build(self)
 	for p in pieces:
