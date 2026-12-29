@@ -75,7 +75,7 @@ Exact centre lines for all eight are in `data/track_plans.json`. Letters give wh
 ### Old Town
 Warm afternoon, red and cream brick shops of two to four storeys, cobbled pavements, cracked asphalt with dashed white edges and yellow centre dashes, dusty lots. Boarded windows, fire escapes, awnings in red, blue, green and yellow, water tanks and air units on roofs, parked wrecks, curved lamp posts. Three blocks stand on the infield. Travel is anticlockwise, main straight along the south.
 - **A Chimney:** stands on the infield before the east bend, falls south across the end of the straight. The shaft breaks into tubes with toothed ends; the rubble in front makes a ramp.
-- **B Wrecking ball:** yellow crawler crane outside the east bend. The infield block beside the chimney is flattened, opening a shortcut.
+- **B Wrecking ball:** yellow crawler crane in the infield, inside the east bend. The infield block beside the chimney is flattened, opening a shortcut.
 - **C Gas main:** crater early on the main straight with lifted slabs round the rim, so two cars no longer fit side by side.
 - Job: flatten 5 marked buildings while rivals try to stop you.
 

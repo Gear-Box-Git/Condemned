@@ -209,7 +209,8 @@ func _drive(dt: float) -> void:
 	elif drifting and (absf(_slip) < 0.1 or speed < 6.0):
 		drifting = false
 	if drifting:
-		grip *= DRIFT_GRIP
+		# A held slide near 25 degrees; past that the tyres bite again instead of spinning out.
+		grip *= lerpf(DRIFT_GRIP, 1.05, smoothstep(0.4, 0.85, absf(_slip)))
 		# Sliding would bleed all the speed away; hand most of it back while on the gas.
 		push += throttle * minf(absf(side_speed) * 1.1, 9.0)
 		if input.handbrake:
@@ -226,6 +227,8 @@ func _drive(dt: float) -> void:
 	if drifting:
 		# Turn the nose toward travel, so letting go of the stick straightens the car.
 		want += -_slip * 1.6
+		if absf(_slip) > 0.55 and signf(want) == signf(_slip):
+			want *= 0.4
 		if absf(_slip) > 0.9:
 			want += -signf(_slip) * 1.2
 	var yaw := angular_velocity.dot(_normal)
@@ -257,6 +260,9 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			continue
 		var id := other.get_instance_id()
 		var n := state.get_contact_local_normal(i)
+		if other is Car and not out:
+			# Leaning on each other must not lock two cars together: ease them apart.
+			state.linear_velocity += Vector3(n.x, 0.0, n.z) * 9.0 * state.step
 		if _hit_cool.has(id) or n.y > 0.75:
 			continue
 		var at := state.get_contact_local_position(i)
@@ -286,7 +292,7 @@ func _shoved(other: Car, at: Vector3, n: Vector3, closing: float) -> void:
 	var mine := maxf(-last_velocity.dot(n), 0.0)
 	# The one doing the ramming takes far less.
 	var blame := theirs / maxf(theirs + mine, 0.1)
-	take_hit(at, -n, maxf(closing - 2.5, 0.0) * 0.024 * lerpf(0.35, 1.2, blame), other.player)
+	take_hit(at, -n, maxf(closing - 2.5, 0.0) * 0.032 * lerpf(0.35, 1.2, blame), other.player)
 	Bus.car_hit.emit(self, at, clampf(closing / 18.0, 0.0, 1.0))
 
 

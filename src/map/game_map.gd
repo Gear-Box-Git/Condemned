@@ -20,6 +20,8 @@ var pickups: Array[Vector2] = []
 var start_s := 0.0
 ## Below this height a car has fallen out of the map.
 var kill_y := -12.0
+## Metres off the road at which a car counts as lost and is put back.
+var lost_beyond := 14.0
 ## Red line pace in m/s before it speeds up, for slower or faster maps.
 var line_pace := 17.0
 ## Camera defaults a map may tune.

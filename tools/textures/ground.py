@@ -178,5 +178,28 @@ def chimney_cracks():
     write("chimney_cracks", np.stack([np.clip(early, 0, 1), np.clip(late, 0, 1), halo], -1), 88)
 
 
+def road_burst():
+    """Decal, 11 m square: cracks running out of a burst main. A is where it shows."""
+    n = 1024
+    r = rng(161)
+    crack = np.zeros((n, n))
+    pad = np.zeros((n, n))
+    for k in range(17):
+        a = k / 17 * 2 * np.pi + r.normal(0, 0.12)
+        _walk(pad, r, n / 2 + np.sin(a) * 20, n / 2 + np.cos(a) * 20, a, r.integers(150, 290), r.uniform(2.6, 5.0), 0.13, 0.012)
+    for rad in (95, 175, 250):  # broken rings
+        a = r.uniform(0, 6)
+        for _ in range(4):
+            _walk(pad, r, n / 2 + np.sin(a) * rad, n / 2 + np.cos(a) * rad, a + np.pi / 2, int(rad * 0.75), 2.6, 0.05, 0.01)
+            a += r.uniform(1.2, 1.9)
+    crack = gaussian_filter(pad, 0.7)
+    y, x = np.mgrid[0:n, 0:n] - n / 2
+    d = np.hypot(x, y) / (n / 2)
+    soot = np.clip(gaussian_filter(crack, 10) * 1.5, 0, 0.5) * step(1.0, 0.5, d)
+    a = np.clip(np.maximum(crack * 1.2, soot), 0, 1) * step(1.0, 0.85, d)
+    col = mix(solid((n, n), rgb(62, 56, 50)), solid((n, n), rgb(12, 10, 9)), np.clip(crack * 1.4, 0, 1))
+    write("road_burst", np.concatenate([col, a[..., None]], -1), 90)
+
+
 if __name__ == "__main__":
-    asphalt(); road_detail(); dirt(); roof_felt(); grime(); chimney_cracks()
+    asphalt(); road_detail(); dirt(); roof_felt(); grime(); chimney_cracks(); road_burst()

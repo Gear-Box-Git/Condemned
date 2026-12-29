@@ -3,7 +3,7 @@ extends Weapon
 ## another car in between.
 
 const RANGE := 45.0
-const DAMAGE := 0.045
+const DAMAGE := 0.05
 
 
 func _init() -> void:
@@ -29,7 +29,7 @@ func _use() -> bool:
 		end = hit.position
 		var target := hit.collider as Car
 		if target:
-			Blow.strike(target, hit.position, dir, DAMAGE, dir * 0.25, 0.0, car.player)
+			Blow.strike(target, hit.position, dir, DAMAGE, -target.forward() * 0.45, 0.0, car.player)
 		else:
 			Chips.spawn(world, hit.position, hit.normal, 0.35)
 			Bus.weapon_moment.emit(id, &"chip", hit.position, 0.35)

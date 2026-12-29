@@ -93,21 +93,24 @@ func poll(into: CarInput, rivals: Array[Car], dt: float) -> void:
 
 func _corner_speed(line: TrackLine, s: float, speed: float) -> float:
 	var best := 99.0
-	var reach := 8.0 + speed * 1.1
+	var reach := 14.0 + speed * 1.1
 	var d := 2.0
 	while d < reach:
 		var k := absf(line.curvature(s + d, 9.0))
 		if k > 0.004:
-			var v := sqrt(car.spec.grip * 0.92 / k)
+			var v := sqrt(car.spec.grip * 0.84 / k)
 			# Room to brake before getting there.
-			best = minf(best, sqrt(v * v + 2.0 * car.spec.brake * 0.45 * maxf(d - 3.0, 0.0)))
+			best = minf(best, sqrt(v * v + 2.0 * car.spec.brake * 0.45 * maxf(d - 9.0, 0.0)))
 		d += 4.0
 	return best
 
 
 func _choose_branch(mask: int) -> void:
 	if _branch >= 0:
-		if not map.routes.branches[_branch].is_open(mask):
+		var on := map.routes.branches[_branch]
+		var past := map.routes.main.delta(on.s_from, car.spot.s)
+		# Closed again, or shoved past the turning: stay on the road.
+		if not on.is_open(mask) or (car.spot.branch != _branch and past > 14.0):
 			_branch = -1
 		return
 	for i in map.routes.branches.size():
@@ -155,6 +158,7 @@ func _choose_lateral(mask: int, rivals: Array[Car], speed: float) -> void:
 				var side := absf(r.spot.lateral - at)
 				if side < 2.6 and r.forward_speed < speed + 1.5:
 					cost += (2.6 - side) * 2.2 * (1.0 - gap / (look * 1.3))
+		cost += _tempting(at, s, look, rivals)
 		cost += _hazard_cost(routes.main.point(s + look * 0.6, at))
 		cost += _hazard_cost(routes.main.point(s + look, at))
 		if cost < best:
@@ -163,9 +167,34 @@ func _choose_lateral(mask: int, rivals: Array[Car], speed: float) -> void:
 	_lateral = pick
 
 
+## Reasons to leave the racing line: a crate when unarmed, or a rival alongside to shove.
+func _tempting(at: float, s: float, look: float, rivals: Array[Car]) -> float:
+	var cost := 0.0
+	if car.weapon == null:
+		for p: WeaponPickup in map.get_tree().get_nodes_in_group(&"pickups"):
+			if not p.is_ready():
+				continue
+			var there := map.routes.main.project(p.global_position)
+			var gap := map.routes.main.delta(s, there.x)
+			if gap > 2.0 and gap < look * 1.6:
+				cost -= maxf(1.6 - absf(there.y - at), 0.0) * 0.9
+	# Nobody sane shoves going into a bend.
+	var bend := absf(map.routes.main.curvature(s + look, 20.0)) + absf(map.routes.main.curvature(s, 12.0))
+	if skill > 0 and car.damage.total < 0.7 and bend < 0.03:
+		for r in rivals:
+			var gap := r.race_s - car.race_s
+			var side := r.spot.lateral - car.spot.lateral
+			if absf(gap) < 3.5 and absf(side) < 5.0:
+				# Aim past them, so the shove carries through.
+				cost += absf(r.spot.lateral + signf(side) * 1.0 - at) * 0.55
+	return cost
+
+
 func _hazard_cost(p: Vector3) -> float:
 	var cost := 0.0
 	for h: Node3D in map.get_tree().get_nodes_in_group(&"bot_avoid"):
+		if h.get_meta(&"avoid_owner", -1) == car.player:
+			continue
 		var d := h.global_position.distance_to(p)
 		var r: float = h.get_meta(&"avoid_radius", 2.5)
 		if d < r + 1.2:
@@ -196,6 +225,14 @@ func _fight(into: CarInput, rivals: Array[Car], dt: float) -> void:
 		into.fire = rng.randf() < [0.4, 0.75, 1.0][skill]
 		if not into.fire:
 			_fire_hold = 0.4
+
+
+## Put back on the road: forget the manoeuvre that got it lost.
+func on_reset() -> void:
+	_branch = -1
+	_reverse = 0.0
+	_stuck = 0.0
+	_lateral = car.spot.lateral
 
 
 ## Which big piece to charge. Weak bots pick anything; better ones push the most cracked

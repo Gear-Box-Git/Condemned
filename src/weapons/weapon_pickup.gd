@@ -57,6 +57,10 @@ func _on_round(number: int, _decider: bool) -> void:
 	_stock()
 
 
+func is_ready() -> bool:
+	return _wait <= 0.0
+
+
 func _physics_process(dt: float) -> void:
 	if _wait > 0.0:
 		_wait -= dt
