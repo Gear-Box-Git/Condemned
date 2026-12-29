@@ -20,3 +20,4 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 - Party matches with empty seats, the four-map Cup, Practice with pieces to drop and raise, a framework for Solo Jobs with three medals, and a playable tutorial
 - Paint and armour looks that medals unlock
 - Solo job in Old Town, Five to Flatten: ram five marked houses until they collapse while two rivals hunt you
+- Solo job in Last Ride, Runaway Wheel: the big wheel follows you round the lap while the coaster and the carousel come down ahead. A mirror shows how close it is

@@ -91,3 +91,7 @@ Each step waits for the player to do the thing. If they cannot, it lets them thr
 ## 21. Old Town's job forgives a wreck
 
 Two rivals ram the player, who also rams houses, so a car takes a lot. The player feels half of each blow, a fallen house mends the car, and a wreck costs a few seconds instead of the job. The clock is the only judge. Medals are 95, 65 and 45 seconds, set from a test bot that takes 45 to 63; people should check them.
+
+## 22. The runaway wheel is seen in a mirror
+
+The chase camera looks ahead, and a wheel 36 metres tall right behind the car would sit across the lens. A driving mirror shows it without turning the view. The wheel speeds up when it drops back, so it stays 12 to 35 metres behind, but it is never faster than a clean lap. Any finish earns bronze; silver is 19.5 seconds and gold 17.7. Test bots take 17.2 to 18.6, so people should check them.
