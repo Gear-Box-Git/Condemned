@@ -1,0 +1,33 @@
+# Condemned (working title)
+
+Four armed cars race through places marked for demolition. Get knocked out and you bring part of the map down on everyone else. It stays down, so the track you finish on isn't the one you started on.
+
+A local party game for 1 to 4 players on one shared screen, with bots filling the empty seats.
+
+**Status:** early development. Old Town is the first map. The name will change before release; see [issue tracker](../../issues).
+
+## Run it
+
+1. Install [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) (standard build, no .NET).
+2. Open this folder in Godot and press F5, or run `godot --path .`
+
+| | Keyboard 1 | Keyboard 2 | Gamepad |
+|---|---|---|---|
+| Accelerate / brake, reverse | W / S | Up / Down | RT / LT |
+| Steer | A D | Left Right | Left stick |
+| Handbrake | Space | Ctrl | A |
+| Fire | F | Enter | X |
+| Look back | Q | Shift | Y |
+
+`godot --path . -- --bots` lets the bots play by themselves.
+
+## Documents
+
+- [Design](docs/DESIGN.md): what the game is, map by map
+- [Interfaces](docs/INTERFACES.md): how the systems fit together
+- [Decisions](docs/DECISIONS.md): what was chosen and why, including target hardware
+- [Contributing](CONTRIBUTING.md), [Changelog](CHANGELOG.md), [Asset sources](docs/ASSETS.md)
+
+## Licence
+
+Code and original assets are under the [MIT licence](LICENSE). Third-party assets keep their own licences, all listed in [docs/ASSETS.md](docs/ASSETS.md).
