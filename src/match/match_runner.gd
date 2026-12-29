@@ -47,7 +47,7 @@ func setup(for_config: GameConfig) -> void:
 	add_child(world)
 	line = RedLine.new()
 	add_child(line)
-	line.setup(map.routes, map.line_pace)
+	line.setup(map.routes, map.start_s, map.line_pace)
 	for p in MatchRules.PLAYERS:
 		var car := Car.create(config.cars[p], p, GameConfig.PLAYER_COLOURS[p])
 		car.add_to_group(&"cars")
@@ -178,7 +178,7 @@ func _track_progress() -> void:
 		lead = maxf(lead, c.race_s)
 	# Pack aid: the further back, the stronger the tow. Same for humans and bots.
 	for c in live():
-		c.boost = 1.0 + 0.09 * clampf((lead - c.race_s - 4.0) / 40.0, 0.0, 1.0)
+		c.boost = 1.0 + 0.11 * clampf((lead - c.race_s - 2.0) / 28.0, 0.0, 1.0)
 
 
 func _advance_line(dt: float) -> void:

@@ -62,7 +62,7 @@ func _burst() -> void:
 			continue
 		var k := 1.0 - d / RADIUS
 		var dir := (to.normalized() + Vector3.UP * 0.7).normalized()
-		car.take_hit(car.global_position - to.normalized() * 1.5 + Vector3.UP * 0.4, dir, 0.12 + 0.34 * k, owner_player)
+		car.take_hit(car.global_position - to.normalized() * 1.5 + Vector3.UP * 0.4, dir, 0.15 + 0.45 * k, owner_player)
 		car.apply_central_impulse(dir * car.mass * (3.0 + 8.0 * k))
 		car.apply_torque_impulse(Vector3.UP * car.inertia.y * k * (1.5 if to.cross(car.forward()).y > 0.0 else -1.5))
 	Bus.explosion.emit(at, 1.0)

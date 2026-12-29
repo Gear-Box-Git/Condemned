@@ -13,12 +13,14 @@ var active := false
 
 var _routes: RouteMap
 var _pace := 17.0
+var _start_s := 0.0
 var _overtime := -1.0
 var _mesh: MeshInstance3D
 
 
-func setup(routes: RouteMap, pace: float) -> void:
+func setup(routes: RouteMap, start_s: float, pace: float) -> void:
 	_routes = routes
+	_start_s = start_s
 	_pace = pace
 	_mesh = MeshInstance3D.new()
 	_mesh.mesh = ImmediateMesh.new()
@@ -72,10 +74,11 @@ func _quad(im: ImmediateMesh, a: float, b: float, ua: float, ub: float) -> void:
 	# A strip on the road behind a low wall of light. UV.y: 0-1 strip, 1-2 wall.
 	var line := _routes.main
 	var up := Vector3.UP
-	var fa := line.point(race_s, a) + up * 0.09
-	var fb := line.point(race_s, b) + up * 0.09
-	var ba := line.point(race_s - 7.0, a) + up * 0.09
-	var bb := line.point(race_s - 7.0, b) + up * 0.09
+	var s := _start_s + race_s
+	var fa := line.point(s, a) + up * 0.09
+	var fb := line.point(s, b) + up * 0.09
+	var ba := line.point(s - 7.0, a) + up * 0.09
+	var bb := line.point(s - 7.0, b) + up * 0.09
 	var rows := [
 		[ba, bb, fb, fa, 0.0, 1.0],
 		[fa, fb, fb + up * 1.5, fa + up * 1.5, 1.0, 2.0]

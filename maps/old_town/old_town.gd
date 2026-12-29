@@ -21,8 +21,10 @@ func build() -> void:
 	add_child(chimney)
 	chimney.setup(self, line.project(Vector3(29, 0, 29)).x)
 	pieces = [chimney, _stand_in(1, "Wrecking ball"), _stand_in(2, "Gas main")]
-	for spot: Vector2 in [Vector2(35, -2.5), Vector2(35, 2.5), Vector2(-110, 0), Vector2(-60, -3)]:
-		pickups.append(Vector2(line.wrap_s(start_s + spot.x), spot.y))
+	# Rows of three across the road, so everyone in the pack can reach one.
+	for along: float in [48.0, 128.0, 205.0, 305.0]:
+		for lateral: float in [-3.4, 0.0, 3.4]:
+			pickups.append(Vector2(line.wrap_s(start_s + along), lateral))
 	_add_drops()
 	var dressing := "res://maps/old_town/dressing.gd"
 	if ResourceLoader.exists(dressing):

@@ -2,6 +2,8 @@ extends Node
 ## Saves screenshots while bots race. --shots=DIR --at=4,8,12 (race seconds since start)
 ## --view=x,y,z,tx,ty,tz for a fixed camera, --fall=I to drop piece I at --fallat.
 
+const WARM_UP := 0.7
+
 var args := {}
 var runner: MatchRunner
 var _t := 0.0
@@ -28,6 +30,8 @@ func _ready() -> void:
 
 func _process(dt: float) -> void:
 	_t += dt
+	# Only draw the last moments before a shot: enough for particles, far less work.
+	RenderingServer.render_loop_enabled = _busy or _times.is_empty() or _t > _times[0] - WARM_UP
 	if args.has("fall") and not _dropped and _t >= float(args.get("fallat", "1")):
 		_dropped = true
 		var i := int(args.fall)

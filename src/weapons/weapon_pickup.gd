@@ -2,7 +2,7 @@ class_name WeaponPickup
 extends Area3D
 ## A crate on the road that hands over a weapon, then comes back a few seconds later.
 
-const RESPAWN_SECONDS := 6.0
+const RESPAWN_SECONDS := 4.0
 
 var _wait := 0.0
 var _box: Node3D
@@ -14,7 +14,7 @@ func _ready() -> void:
 	collision_mask = Car.LAYER_CAR
 	var shape := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()
-	sphere.radius = 1.5
+	sphere.radius = 1.7
 	shape.shape = sphere
 	shape.position.y = 0.8
 	add_child(shape)

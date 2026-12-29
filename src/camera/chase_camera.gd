@@ -13,6 +13,7 @@ var cars: Array[Car] = []
 ## Multiplies every shake; tests set 0.
 var shake_scale := 1.0
 
+## Race distance, like Car.race_s: measured from the start line.
 var _s := 0.0
 var _s_speed := 0.0
 var _dist := 26.0
@@ -69,20 +70,21 @@ func _process(dt: float) -> void:
 		_s = want_s
 		_s_speed = 0.0
 		_dist = map.camera_near + 6.0
-		_heading = _want_heading(line, want_s)
+		_heading = _want_heading(line, map.start_s + want_s)
 		_side = Vector3.ZERO
 	# Critically damped spring that also matches the pack's pace, so it never trails.
 	var w := 5.0
 	var acc := (want_s - _s) * w * w + (pace - _s_speed) * 2.0 * w
 	_s_speed += acc * dt
 	_s += _s_speed * dt
-	_heading = _heading.slerp(_want_heading(line, _s), 1.0 - exp(-dt * 3.2)).normalized()
+	_heading = _heading.slerp(_want_heading(line, map.start_s + _s), 1.0 - exp(-dt * 3.2)).normalized()
 
 	# Cars on a branch pull the view sideways off the main line.
 	var centre := Vector3.ZERO
 	for c in pack:
 		centre += c.get_global_transform_interpolated().origin / pack.size()
-	var focus := line.point(_s)
+	var at := map.start_s + _s
+	var focus := line.point(at)
 	var off := centre - focus
 	off -= _heading * off.dot(_heading)
 	_side = _side.lerp(off * 0.8, 1.0 - exp(-dt * 3.0))

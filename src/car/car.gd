@@ -286,12 +286,12 @@ func _shoved(other: Car, at: Vector3, n: Vector3, closing: float) -> void:
 	var mine := maxf(-last_velocity.dot(n), 0.0)
 	# The one doing the ramming takes far less.
 	var blame := theirs / maxf(theirs + mine, 0.1)
-	take_hit(at, -n, maxf(closing - 3.0, 0.0) * 0.011 * lerpf(0.35, 1.2, blame), other.player)
+	take_hit(at, -n, maxf(closing - 2.5, 0.0) * 0.024 * lerpf(0.35, 1.2, blame), other.player)
 	Bus.car_hit.emit(self, at, clampf(closing / 18.0, 0.0, 1.0))
 
 
 func _scraped(at: Vector3, n: Vector3, closing: float) -> void:
-	take_hit(at, -n, maxf(closing - 6.0, 0.0) * 0.006, -1)
+	take_hit(at, -n, maxf(closing - 6.0, 0.0) * 0.01, -1)
 	Bus.car_hit.emit(self, at, clampf(closing / 22.0, 0.0, 1.0))
 
 

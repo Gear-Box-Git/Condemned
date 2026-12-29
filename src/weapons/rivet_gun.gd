@@ -2,7 +2,7 @@ extends Weapon
 ## Quick weak shots straight ahead. Counter: swerve, or put another car in between.
 
 const RANGE := 45.0
-const DAMAGE := 0.03
+const DAMAGE := 0.045
 
 
 func _init() -> void:
