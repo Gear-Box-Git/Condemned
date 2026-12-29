@@ -49,6 +49,10 @@ func _ready() -> void:
 	Bus.match_ended.connect(_on_match_end)
 
 
+static func make_font(width: float, weight: float) -> FontVariation:
+	return UiStyle.font(width, weight)
+
+
 func _build_scores() -> void:
 	var row := HBoxContainer.new()
 	row.position = Vector2(34, 30)
@@ -60,6 +64,7 @@ func _build_scores() -> void:
 		var pair := HBoxContainer.new()
 		pair.add_theme_constant_override("separation", 0)
 		row.add_child(pair)
+		pair.visible = runner.config.devices[p] != GameConfig.DEVICE_EMPTY
 		var colour := Palette.player(p)
 		var left := UiStyle.chip(colour)
 		left.corner_radius_top_right = 0

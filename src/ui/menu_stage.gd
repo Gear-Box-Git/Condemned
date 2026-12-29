@@ -45,8 +45,7 @@ func set_car(p: int, id: StringName, look: Dictionary) -> void:
 	var v := CarVisual.create(CarSpec.get_spec(id), Palette.player(p))
 	v.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(v)
-	if v.has_method(&"set_look"):
-		v.call(&"set_look", look)
+	Looks.apply(v, look)
 	# Side by side across the road, noses toward the camera.
 	v.global_transform = _spot * Transform3D(Basis.IDENTITY, Vector3((1.5 - p) * CAR_GAP, 0.07, 0))
 	v.pose(0.0, 0.0, PackedFloat32Array([0, 0, 0, 0]), Vector2.ZERO)

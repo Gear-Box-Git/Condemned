@@ -109,13 +109,13 @@ func test_party_from_title_to_launch() -> void:
 	await _press(m.host, "accept right accept", 0)
 	await _press(m.host, "accept accept")
 	check(m.host.top() is MapScreen, "then maps")
-	# Up to the options, points to 10, back down, start.
-	await _press(m.host, "up right down accept")
+	# Up to the options, points to 12, back down, start.
+	await _press(m.host, "up up right down down accept")
 	equal(Flow.heading, Flow.MATCH, "launches")
-	equal(Flow.config.points_target, 10, "option used")
+	equal(Flow.config.points_target, 12, "option used")
 	equal(Flow.config.devices, [KEYS, 0, GameConfig.DEVICE_BOT, GameConfig.DEVICE_BOT] as Array[int], "seats used")
 	equal(Flow.config.map_id, &"old_town", "map used")
-	equal(int(Saves.data["setup"]["points"]), 10, "choice remembered")
+	equal(int(Saves.data["setup"]["points"]), 12, "choice remembered")
 	m.queue_free()
 	# Coming back for another map keeps everyone's seat.
 	m = await _menus(&"maps")

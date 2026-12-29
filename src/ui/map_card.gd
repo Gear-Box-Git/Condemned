@@ -12,6 +12,8 @@ var selected := false
 var order := 0
 var medal := -1
 
+## Kept here: a texture nobody holds is gone before the frame is drawn.
+var _picture: Texture2D
 var _outline := PackedVector2Array()
 
 
@@ -27,6 +29,7 @@ static func make(id: StringName, card_size: Vector2, is_large := false) -> MapCa
 
 func show_map(id: StringName) -> void:
 	map_id = id
+	_picture = MapInfo.preview(id)
 	_outline.clear()
 	var plan := GameMap.plan(id)
 	var box := Rect2(Vector2(plan[0][0], plan[0][1]), Vector2.ZERO)
@@ -40,7 +43,7 @@ func show_map(id: StringName) -> void:
 
 func _draw() -> void:
 	var box := Rect2(Vector2.ZERO, size)
-	var picture := MapInfo.preview(map_id)
+	var picture := _picture
 	var ready_to_play := GameMap.exists(map_id)
 	if picture:
 		var aspect := size.x / size.y

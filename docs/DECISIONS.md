@@ -51,3 +51,31 @@ One simple licence for the whole project. Third-party assets keep theirs.
 ## 11. All sound is synthesised by script
 
 Every sound and every note comes from Python in `tools/audio/`, with no samples and no outside recordings, so there is nothing to license and any sound can be changed and rebuilt. Falls are made by material, not by map: eight materials cover 24 pieces, and a table picks one for each. Music is four race tracks in four stems that join as pieces fall, two maps to a track, and one menu track. What would change it: a listener finding a sound unconvincing that synthesis cannot fix. Then a CC0 recording may replace it, logged in `ASSETS.md`.
+
+## 12. Cup points are 5, 3, 2, 0
+
+Level players share the better place. The table is split by matches won, then by round points; players level on all three share the cup. Winning matters most, but a steady second place can still take a cup from someone who won once and came last after that.
+
+## 13. Short matches keep the demolition
+
+Bots fill to four by default. If someone turns bots off, two or three cars race. The player whose knockout ends the round then still gets their charge or small drop, because otherwise a two-car match would never change the map. Four-car rules are untouched.
+
+## 14. Looks unlock by medal count
+
+Bronze counts one, silver two, gold three, 24 in all. Nothing is tied to one map, so nobody is stuck behind a job they dislike. The first unlock comes with the first medal and the last with the last.
+
+## 15. The tutorial waits, but never traps
+
+Each step waits for the player to do the thing. If they cannot, it lets them through after 14 to 40 seconds. All three big pieces start with two charges, so the player's own charge brings one down in front of them.
+
+## 16. Menu keys are fixed, driving keys are not
+
+Every driving button can be remapped, and a clash swaps the two actions, so nothing is left without a button. Menu buttons never change, so no binding can lock anyone out of the settings.
+
+## 17. Colour-blind sets are measured
+
+Each player palette is checked in a test by simulating full protan, deutan or tritan vision and requiring every pair to stay at least 0.2 apart in Oklab. Tags and optional shapes carry the same information without colour. Warnings turn from red to orange in both sets, because dark red disappears on asphalt without red cones.
+
+## 18. The menus sit in a real place
+
+The stage behind the menus is a real map with the chosen cars parked on it. It shows what the game looks like at once, and there is no second set of art to keep up.

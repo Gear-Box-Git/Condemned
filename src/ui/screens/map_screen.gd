@@ -67,19 +67,27 @@ func build() -> void:
 func _add_options(draft: GameConfig) -> void:
 	if draft.mode in [&"party", &"cup"]:
 		list.choice(
-			"Bots", [0, 1, 2], ["Easy", "Normal", "Hard"], draft.bot_skill,
+			"Bot skill", [0, 1, 2], Modes.SKILLS, draft.bot_skill,
 			func(v: int) -> void: draft.bot_skill = v
 		)
 		list.choice(
-			"Points to win", [4, 6, 8, 10, 12], [4, 6, 8, 10, 12], draft.points_target,
+			"Points to win", Modes.POINT_TARGETS, Modes.POINT_TARGETS, draft.points_target,
 			func(v: int) -> void: draft.points_target = v
 		)
+		# A match needs two cars.
+		var free := 4 - draft.humans().size()
+		var counts := range(maxi(free - 2, 0), free + 1)
+		_rivals = free
+		if counts.size() > 1:
+			list.choice("Bots", counts, counts, _rivals, func(v: int) -> void: _rivals = v)
 	elif draft.mode == &"practice":
 		for i in 3:
 			var bit := 1 << i
 			list.toggle("Piece %s down" % "ABC"[i], _mask & bit != 0, func(on: bool) -> void:
 				_mask = (_mask | bit) if on else (_mask & ~bit))
-		list.choice("Bots on track", [0, 1, 2, 3], ["None", 1, 2, 3], _rivals, func(v: int) -> void: _rivals = v)
+		var most := range(5 - draft.humans().size())
+		_rivals = mini(_rivals, most.size() - 1)
+		list.choice("Bots", most, most, _rivals, func(v: int) -> void: _rivals = v)
 	if not list.rows.is_empty():
 		list.rows[list.index].select(false)
 
@@ -121,23 +129,25 @@ func _refresh() -> void:
 
 
 func _job_facts(id: StringName) -> void:
-	var job := Flow.job(id)
-	_facts.add_child(UiStyle.label(str(job.get("title", "Solo job")), 34))
-	_facts.add_child(UiStyle.text(str(job.get("goal", "")), 26, 620.0))
-	var targets: Array = job.get("targets", [])
+	var job := Jobs.for_map(id)
+	if job == null:
+		_facts.add_child(UiStyle.text("No job here yet.", 26, 620.0, UiStyle.SOFT))
+		return
+	_facts.add_child(UiStyle.label(job.title, 34))
+	_facts.add_child(UiStyle.text(job.goal, 26, 620.0))
 	for i in range(2, -1, -1):
 		var line := UiStyle.row(14)
 		var dot := UiStyle.panel(UiStyle.MEDALS[i + 1], 0, 0)
 		dot.add_theme_stylebox_override("panel", UiStyle.chip(UiStyle.MEDALS[i + 1], 17, 0, 0))
 		dot.custom_minimum_size = Vector2(34, 34)
 		line.add_child(dot)
-		var words := UiStyle.MEDAL_NAMES[i + 1]
-		if i < targets.size():
-			words += "   " + str(targets[i])
+		var words := "%s   %s" % [UiStyle.MEDAL_NAMES[i + 1], job.score_text(job.targets[i])]
 		line.add_child(UiStyle.label(words, 27, UiStyle.PAPER if Saves.medal(id) > i else UiStyle.SOFT))
 		_facts.add_child(line)
 	var earned := Saves.medal(id)
-	_facts.add_child(UiStyle.label("Your best: %s" % UiStyle.MEDAL_NAMES[earned], 26, UiStyle.SOFT))
+	if earned > 0:
+		var words := "Your best: %s, %s" % [UiStyle.MEDAL_NAMES[earned], job.score_text(Saves.best(id))]
+		_facts.add_child(UiStyle.label(words, 26, UiStyle.SOFT))
 
 
 func _focus_maps(i: int) -> void:
@@ -181,24 +191,26 @@ func nav(action: StringName, _device: int) -> bool:
 	return true
 
 
+func _can_play(id: StringName) -> bool:
+	return GameMap.exists(id) and (menus().draft.mode != &"job" or Jobs.exists(id))
+
+
 func _accept() -> void:
 	var id := GameMap.IDS[_at]
 	var draft := menus().draft
-	if not GameMap.exists(id):
+	if not _can_play(id):
 		UiStyle.sound(&"ui_error")
 		return
 	UiStyle.sound(&"ui_accept")
 	if draft.mode == &"cup":
 		_cup.append(id)
 		_refresh()
-		if _cup.size() == 4:
+		if _cup.size() == Cup.MAPS:
+			draft.fill_with_bots(_rivals)
 			menus().launch(_cup)
 		return
 	if draft.mode == &"practice":
 		draft.start_mask = _mask
-		var left := _rivals
-		for p in 4:
-			if draft.devices[p] in [GameConfig.DEVICE_BOT, GameConfig.DEVICE_EMPTY]:
-				draft.devices[p] = GameConfig.DEVICE_BOT if left > 0 else GameConfig.DEVICE_EMPTY
-				left -= 1
+	if draft.mode != &"job":
+		draft.fill_with_bots(_rivals)
 	menus().launch()

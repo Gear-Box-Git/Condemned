@@ -15,7 +15,7 @@ func _ready() -> void:
 			args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 		config = _from_args(args)
 	var again := config.copy()
-	runner = Flow.new_runner(config)
+	runner = Modes.create_runner(config)
 	add_child(runner)
 	runner.setup(config)
 	var hud := Hud.new()
@@ -31,7 +31,7 @@ func _ready() -> void:
 	pause.again = again
 	add_child(pause)
 	Sfx.set_music_intensity(0.0)
-	if config.start_mask:
+	if config.start_mask and not runner is FreeRunner:
 		for i in 3:
 			if config.start_mask & (1 << i):
 				runner.rules.charges[i] = MatchRules.CHARGES_TO_FALL

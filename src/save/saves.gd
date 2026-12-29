@@ -29,7 +29,12 @@ func _ready() -> void:
 
 func load_file() -> void:
 	data = DEFAULTS.duplicate(true)
-	for candidate: String in [path, path + ".bak"]:
+	var files: Array[String] = [path, path + ".bak"]
+	# Some systems swap files in two steps. Stopped between them, the new save is still
+	# complete under its temporary name.
+	if not FileAccess.file_exists(path):
+		files.insert(0, path + ".tmp")
+	for candidate in files:
 		var found: Variant = _read(candidate)
 		if found is Dictionary:
 			_merge(data, found)

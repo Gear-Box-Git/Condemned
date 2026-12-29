@@ -21,9 +21,8 @@ func menus() -> Menus:
 
 func build() -> void:
 	var m := menus()
-	var looks := Flow.looks()
-	m.seats.paints = looks[0]
-	m.seats.armours = looks[1]
+	m.seats.paints = Looks.paints().map(_id).filter(func(id: StringName) -> bool: return Looks.is_paint_unlocked(id))
+	m.seats.armours = Looks.armours().map(_id).filter(func(id: StringName) -> bool: return Looks.is_armour_unlocked(id))
 	m.seats.ready.fill(false)
 	m.seats.write_to(m.draft)
 	var title := "Pick your car" if m.seats.limit == 1 else "Who's driving?"
@@ -39,6 +38,17 @@ func build() -> void:
 		add_child(c)
 		_cards.append(c)
 		_fill(p)
+
+
+static func _id(look: Dictionary) -> StringName:
+	return look.id
+
+
+static func _title(from: Array[Dictionary], id: StringName) -> String:
+	for l in from:
+		if l.id == id:
+			return l.title
+	return from[0].title
 
 
 func _process(_dt: float) -> void:
@@ -69,8 +79,8 @@ func _fill(p: int) -> void:
 			box.add_child(UiStyle.text("Press Space, Enter or A to join", 23, 290.0))
 		return
 	var chosen: Array[String] = [CarSpec.get_spec(seats.car[p]).title, "", ""]
-	chosen[1] = Flow.look_title(seats.look[p].get("paint", &""), "Standard paint")
-	chosen[2] = Flow.look_title(seats.look[p].get("armour", &""), "Standard armour")
+	chosen[1] = _title(Looks.paints(), seats.look[p].get("paint", Looks.PLAIN)) + " paint"
+	chosen[2] = _title(Looks.armours(), seats.look[p].get("armour", Looks.PLAIN))
 	for r in seats.rows():
 		var on := seats.row[p] == r and not seats.ready[p]
 		var line := UiStyle.panel(UiStyle.PAPER if on else Color.TRANSPARENT, 12, 4)

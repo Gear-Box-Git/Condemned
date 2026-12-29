@@ -8,7 +8,7 @@ const MENUS := "res://src/ui/menus.tscn"
 ## What MatchScene plays next. Null means it reads the command line.
 var config: GameConfig
 ## The cup being played, or null. Holds the running standings between maps.
-var cup: RefCounted
+var cup: Cup
 ## Screen the menus open on.
 var screen: StringName = &"title"
 
@@ -72,47 +72,3 @@ func _go(scene: String) -> void:
 		await get_tree().process_frame
 	cover.queue_free()
 	_going = false
-
-
-# What the modes know. These scripts belong to src/modes and may not exist yet.
-
-
-static func _modes_script(file: String) -> GDScript:
-	var path := "res://src/modes/%s.gd" % file
-	return load(path) if ResourceLoader.exists(path) else null
-
-
-func new_cup(maps: Array[StringName], base: GameConfig) -> RefCounted:
-	var script := _modes_script("cup")
-	return script.new(maps, base) if script else null
-
-
-func new_runner(what: GameConfig) -> MatchRunner:
-	var script := _modes_script("modes")
-	return script.call(&"create_runner", what) if script else MatchRunner.new()
-
-
-func job(map_id: StringName) -> Dictionary:
-	var script := _modes_script("jobs")
-	return script.call(&"for_map", map_id) if script else {}
-
-
-## Unlocked look ids: [paints, armours].
-func looks() -> Array:
-	var script := _modes_script("looks")
-	var out: Array = [[], []]
-	if script:
-		for i in 2:
-			for l: Dictionary in script.call([&"paints", &"armours"][i]):
-				if script.call(&"is_unlocked", l.id):
-					out[i].append(l.id)
-	return out
-
-
-func look_title(id: StringName, none: String) -> String:
-	var script := _modes_script("looks")
-	if script:
-		for l: Dictionary in script.call(&"paints") + script.call(&"armours"):
-			if l.id == id:
-				return l.title
-	return none

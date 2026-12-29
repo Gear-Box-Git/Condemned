@@ -10,6 +10,10 @@ func _init() -> void:
 	back_hint = ""
 
 
+static func _tag(p: int) -> String:
+	return GameConfig.PLAYER_TAGS[p]
+
+
 func _menu() -> PauseMenu:
 	return host.get_parent() as PauseMenu
 
@@ -31,13 +35,18 @@ func build() -> void:
 		var medal := int(result.medal)
 		colour = UiStyle.MEDALS[medal]
 		words = UiStyle.MEDAL_NAMES[medal]
+		if medal == 0:
+			words = "Job done" if result.get("done", false) else "Not this time"
+	elif config.mode == Modes.TUTORIAL:
+		colour = Palette.player(0)
+		words = "You're ready"
 	elif winner >= 0:
 		colour = Palette.player(winner)
 		words = "%s wins" % GameConfig.PLAYER_TAGS[winner]
-	if cup and cup.call(&"is_over"):
-		var champions: Array = cup.call(&"champions")
+	if cup and cup.is_over():
+		var champions := cup.champions()
 		colour = Palette.player(champions[0])
-		words = " and ".join(champions.map(func(p: int) -> String: return GameConfig.PLAYER_TAGS[p]))
+		words = " and ".join(PackedStringArray(champions.map(_tag)))
 		words += " wins the cup" if champions.size() == 1 else " share the cup"
 	var head := UiStyle.panel(colour, 40, 8)
 	head.add_child(UiStyle.label(words, 96, UiStyle.text_on(colour), UiStyle.heavy()))
@@ -48,25 +57,30 @@ func build() -> void:
 	var inner := UiStyle.column(12)
 	body.add_child(inner)
 	var points: PackedInt32Array = result.get("points", PackedInt32Array())
-	if not solo and points.size() == 4 and winner >= 0:
+	if not solo and points.size() == 4 and winner >= 0 and config.mode != Modes.TUTORIAL:
 		_table(inner, config, points, winner, cup)
 	for l: String in result.get("lines", []):
 		inner.add_child(UiStyle.label(l, 32))
 	for id: StringName in result.get("unlocked", []):
-		inner.add_child(UiStyle.label("Unlocked: %s" % Flow.look_title(id, String(id)), 32, UiStyle.MEDALS[3]))
+		inner.add_child(UiStyle.label("Unlocked: %s" % Looks.title(id), 32, UiStyle.MEDALS[3]))
+	if cup and not cup.is_over():
+		inner.add_child(UiStyle.label("Map %d of %d. Next: %s" % [
+			cup.played.size(), Cup.MAPS, MapInfo.title(cup.maps[cup.played.size()])
+		], 28, UiStyle.SOFT))
 	list = MenuList.new(620.0, 34)
 	inner.add_child(list)
 	_buttons(cup, String(config.mode))
 
 
-func _table(into: Container, config: GameConfig, points: PackedInt32Array, winner: int, cup: RefCounted) -> void:
-	var totals: Variant = cup.call(&"standings") if cup else null
-	var order: Array = range(4).filter(func(p: int) -> bool: return config.devices[p] != GameConfig.DEVICE_EMPTY)
+func _table(into: Container, config: GameConfig, points: PackedInt32Array, winner: int, cup: Cup) -> void:
+	var order: Array = config.seats()
 	order.sort_custom(func(a: int, b: int) -> bool:
 		if points[a] != points[b]:
 			return points[a] > points[b]
 		return a == winner or (b != winner and a < b))
-	var best := maxi(points[order[0]], 1)
+	if cup:
+		order = cup.standings()
+	var best := maxi(points[winner], 1)
 	for p: int in order:
 		var line := UiStyle.row(20)
 		line.add_child(UiStyle.player_chip(p, 32))
@@ -85,8 +99,8 @@ func _table(into: Container, config: GameConfig, points: PackedInt32Array, winne
 		track.add_child(bar)
 		line.add_child(track)
 		line.add_child(_number(str(points[p]), UiStyle.PAPER))
-		if totals != null:
-			line.add_child(_number("Cup %d" % totals[p], UiStyle.SOFT))
+		if cup:
+			line.add_child(_number("Cup %d" % cup.table[p], UiStyle.MEDALS[3]))
 		into.add_child(line)
 
 
@@ -97,10 +111,12 @@ func _number(words: String, colour: Color) -> Label:
 	return n
 
 
-func _buttons(cup: RefCounted, mode: String) -> void:
-	if cup and not cup.call(&"is_over"):
-		list.button("Next map", func() -> void: Flow.play(cup.call(&"next_config")))
-	elif cup == null:
+func _buttons(cup: Cup, mode: String) -> void:
+	if cup and not cup.is_over():
+		list.button("Next map", func() -> void: Flow.play(cup.next_config()))
+	elif cup:
+		list.button("New cup", func() -> void: Flow.to_menus(&"maps"))
+	else:
 		list.button("Try again" if mode in ["job", "tutorial"] else "Play again", func() -> void:
 			var config := _menu().again.copy()
 			config.match_seed += 1

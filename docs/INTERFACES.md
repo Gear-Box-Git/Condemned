@@ -97,6 +97,45 @@ It listens to `Bus` itself, so most systems never call it.
 
 Menus fill a `GameConfig` and call `Flow.play(config)`. `MatchScene` makes the runner for `config.mode`, adds the HUD, pause menu and results screen, and starts it. The runner emits `finished(result)` once. `Flow.to_menus(screen)` goes back. A runner never pauses the tree or changes scene itself. `Flow.cup` holds the cup being played between maps.
 
+## Modes: `src/modes/`
+
+`Modes.create_runner(config)` gives the runner for `config.mode`. All of them are `MatchRunner`s, so HUD, camera and sound need no special cases. A seat set to `DEVICE_EMPTY` has a parked car and no driver; `config.seats()`, `humans()` and `fill_with_bots(n)` help. Rules need at least two seats.
+
+| Mode | Runner | Ends when |
+|---|---|---|
+| party, cup | `MatchRunner` | someone wins the match |
+| job | `JobRunner` | the job is done or failed |
+| practice | `PracticeRunner` | the player leaves; no result |
+| tutorial | `TutorialRunner` | the last step; sets progress `tutorial_done` |
+
+`FreeRunner` is the base for the last three: no points, no red line, and cars that go out return. Override `_go`, `_tick_racing`, `_tick_over`, `_on_out` or `_cause_of` to change what racing means. `ModeHud` draws what these modes say.
+
+**Cup.** `Cup.new(four map ids, base config)`, then `next_config()`, play it, `record(result)`, until `is_over()`. Read `table`, `standings()`, `champions()`. `Cup.draw_maps(seed)` picks four.
+
+**Solo jobs.** A map's job is `maps/ID/job.gd` extending `SoloJob`; `Jobs.for_map(ID)` finds it, or gives null. In `_init()` set `title`, `goal`, `targets` (bronze, silver, gold), `unit`, `lower_is_better`, and if needed `rivals`, `time_limit`, `steps_total`, `always_armed`. Then override what the job needs:
+
+| Method | Job |
+|---|---|
+| `_begin()` | build markers and moving parts under `runner.world`, in group `keep` |
+| `_tick(dt)` | watch progress; call `step_done()`, `complete()` or `fail(why)` |
+| `score()` | time or steps by default |
+| `marks()` | world points the HUD rings, with arrows when off screen |
+| `_on_hit(strength)`, `_on_player_out(cause)`, `_on_time_up()`, `_on_caught()` | events |
+
+`start_chase(behind, pace)` runs something after the player: a flood, a wheel, an avalanche. Draw it from `chase_s`. The result adds `medal`, `score`, `best`, `done`, `improved`, `lines` and `unlocked` (look ids). Tests check every job's facts through `problems()`.
+
+**Looks.** `Looks.paints()` and `armours()` list `{id, title, medals}`. `is_paint_unlocked(id)` and `is_armour_unlocked(id)` compare with the medals won. `Looks.apply(visual, look)` dresses a car. Looks never change handling, and paint keeps the player's colour on most of the car.
+
+## Menus: `src/ui/`
+
+`MenuHost` holds a stack of `MenuScreen`s and is used by both the main menus and `PauseMenu`. A page overrides `build()` and, if a `MenuList` is not enough, `nav(action, device)`, where the action is up, down, left, right, accept or back. `UiStyle` has the fonts, colours and slabs. `Seats` is the joining logic, without nodes.
+
+- Player colours: always `Palette.player(p)`, never `GameConfig.PLAYER_COLOURS`, so colour-blind sets work. Warnings: `Palette.warning()`.
+- Button names: `KeyNames.text(device, action)`.
+- `MatchRunner.set_driver(player, device)` hands a car to another device or a bot in the middle of a round.
+- **A new map** needs its picture: `tools/make_preview.sh ID` writes `assets/previews/ID.webp`. Its name, sentence and piece names are in `src/ui/map_info.gd`. It opens in the menus as soon as `maps/ID/ID.gd` exists.
+- Pictures of every page: `tools/menu_capture.sh DIR`.
+
 ## Saves: `Saves`
 
 `setting(key)`, `set_setting(key, value)`, `bindings_for(device)`, `bind(device, action, code)`. Solo jobs: `medal(map)`, `best(map)`, `record_job(map, medal, score, lower_is_better)`, `medal_total()`. Other facts: `progress(key, none)`, `set_progress(key, value)`. Looks picked: `look(player, car)`, `set_look(player, car, look)`. Which looks are unlocked is worked out from the medals, never stored.

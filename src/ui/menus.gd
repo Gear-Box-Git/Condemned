@@ -43,7 +43,9 @@ func _restore() -> void:
 		draft.devices.fill(GameConfig.DEVICE_BOT)
 		var saved: Dictionary = Saves.data["setup"]
 		draft.bot_skill = clampi(int(saved.get("bot_skill", 1)), 0, 2)
-		draft.points_target = clampi(int(saved.get("points", 8)), 4, 16)
+		draft.points_target = int(saved.get("points", 8))
+		if not draft.points_target in Modes.POINT_TARGETS:
+			draft.points_target = 8
 		var map_id := StringName(str(saved.get("map", "old_town")))
 		draft.map_id = MapInfo.playable(map_id if map_id in GameMap.IDS else &"old_town")
 		var car := StringName(str(saved.get("car", "muscle")))
@@ -96,7 +98,7 @@ func pick_mode(mode: StringName) -> void:
 func seats_done() -> void:
 	seats.write_to(draft)
 	if draft.mode == &"tutorial":
-		draft.map_id = MapInfo.playable(&"old_town")
+		draft.map_id = Modes.TUTORIAL_MAP
 		launch()
 	else:
 		host.push(MapScreen.new())
@@ -107,11 +109,9 @@ func launch(cup_maps: Array[StringName] = []) -> void:
 	draft.match_seed = _dice().randi() % 100000 + 1
 	Flow.cup = null
 	if draft.mode == &"cup":
-		Flow.cup = Flow.new_cup(cup_maps, draft)
-		if Flow.cup:
-			Flow.play(Flow.cup.call(&"next_config"))
-			return
-		draft.map_id = cup_maps[0]
+		Flow.cup = Cup.new(cup_maps, draft)
+		Flow.play(Flow.cup.next_config())
+		return
 	Flow.play(draft.copy())
 
 

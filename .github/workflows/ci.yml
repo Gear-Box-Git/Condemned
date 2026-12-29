@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [rules, saves, input, menus, falls, maps, match, audio, car_model]
+        suite: [rules, saves, input, menus, falls, maps, match, audio, car_model, modes]
     steps:
       - uses: actions/checkout@v7
       - name: Get Godot
@@ -41,6 +41,15 @@ jobs:
         run: |
           godot --headless --import 2>&1 | tee import.log
           ! grep -q 'SCRIPT ERROR' import.log
+      - name: Kill the game while it saves
+        if: matrix.suite == 'saves'
+        run: tests/crash_saves.sh
+      - name: Play from the title to a match and back
+        if: matrix.suite == 'menus'
+        run: |
+          set -o pipefail
+          godot --headless --fixed-fps 60 tests/smoke.tscn 2>&1 | tee smoke.log
+          ! grep -q 'SCRIPT ERROR' smoke.log
       - name: Test ${{ matrix.suite }}
         run: |
           set -o pipefail

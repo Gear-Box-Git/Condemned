@@ -41,6 +41,7 @@ func open(screen: MenuScreen) -> void:
 	show()
 	host.input.set_process_input(true)
 	get_tree().paused = true
+	hud.hide()
 	Rumble.stop_all()
 	host.push(screen)
 
@@ -53,6 +54,7 @@ func resume() -> void:
 	host.input.release_all()
 	host.input.set_process_input(false)
 	hide()
+	hud.show()
 	_was_down = true
 	get_tree().paused = false
 
@@ -121,9 +123,8 @@ func _on_finished(result: Dictionary) -> void:
 	if over:
 		return
 	over = true
-	var cup := Flow.cup
-	if cup:
-		cup.call(&"record", result)
+	if Flow.cup:
+		Flow.cup.record(result)
 	# Let the winning moment play before covering it.
 	await get_tree().create_timer(1.6, true).timeout
 	if visible:
