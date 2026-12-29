@@ -114,7 +114,7 @@ Overcast city. Two-storey car park roof, loop pinched in the middle, parked cars
 - **B Water tank:** red tank falls by the north-west corner; pools make it slippery.
 - **C Spiral ramp:** collapses, rubble over the far bend.
 - Job: push every parked car off.
-- As built: 383 m lap, about 17 s. The slab folds in three as it drops 5.6 m, so the lap runs downhill, round a low far bend and back up. Cars on it ride it down; only the sliding parked cars wreck anyone. The pile leaves the outer 6.2 m of the bend, and the wall beside it is gone. The ramp's lift shaft falls across the end of the same bend and leaves the inner 6.4 m, so with both down it is a chicane. The tank leaves 7.5 m of the north road. Its four road pools and one infield pool take 45% of the grip.
+- As built: 383 m lap, about 18 s, 20 with everything down. The slab folds in three as it drops 5.6 m, so the lap runs downhill, round a low far bend and back up. Cars on it ride it down; only the sliding parked cars wreck anyone. The pile leaves the outer 6.2 m of the bend, and the wall beside it is gone. The ramp's lift shaft falls across the end of the same bend and leaves the inner 6.4 m, so with both down it is a chicane. The tank leaves 7.5 m of the north road. Its four road pools and one infield pool take 45% of the grip.
 
 ### Whiteout
 Ski village in low sun, log chalets with lit windows, snow banks and red poles. Longest track, four hairpins.
