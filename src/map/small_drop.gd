@@ -31,11 +31,17 @@ func drop() -> void:
 	used = true
 	_t = 0.0
 	_marker = LandingMarker.new()
+	var spot := place()
 	for i in 12:
 		var a := TAU * i / 12.0
-		_marker.outline.append(Vector2(at.x, at.z) + Vector2.from_angle(a) * radius)
+		_marker.outline.append(Vector2(spot.x, spot.z) + Vector2.from_angle(a) * radius)
 	get_parent().add_child(_marker)
-	Bus.small_drop_warning.emit(at, WARNING_SECONDS)
+	Bus.small_drop_warning.emit(spot, WARNING_SECONDS)
+
+
+## Where it lands in the world: a drop may stand on something that has itself come down.
+func place() -> Vector3:
+	return global_transform * at
 
 
 func _physics_process(dt: float) -> void:
@@ -49,9 +55,10 @@ func _physics_process(dt: float) -> void:
 	if f >= 1.0:
 		_landed = true
 		_marker.queue_free()
+		var spot := place()
 		for car: Car in get_tree().get_nodes_in_group(&"cars"):
-			if not car.out and car.global_position.distance_to(at) < radius + 1.0:
-				car.take_hit(at + Vector3.UP, Vector3.DOWN, 0.4, -1)
+			if not car.out and car.global_position.distance_to(spot) < radius + 1.0:
+				car.take_hit(spot + Vector3.UP, Vector3.DOWN, 0.4, -1)
 				car.apply_central_impulse(Vector3.UP * car.mass * 2.0)
 		_land()
-		Bus.small_drop_landed.emit(at)
+		Bus.small_drop_landed.emit(spot)

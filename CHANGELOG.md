@@ -17,3 +17,4 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 - All six weapons with models, effects, counters and bot use: rivet gun, dynamite, ball and chain, magnet, wet cement and breaker. Pick-ups show what they give; dents and set cement stay until the match ends
 - Bots move out of line when a car with a breaker or rivet gun is close behind them
 - Last Ride: a dusk funfair on a figure of eight. The big wheel rolls through the crossing, the coaster folds over the back straight, the carousel waltzes into the left loop.
+- Top Deck: a pinched loop on a car park roof. Half the roof tilts down a floor and its parked cars pile up on the bend, a water tank bursts and leaves slippery pools, and a spiral ramp comes down on the far bend
