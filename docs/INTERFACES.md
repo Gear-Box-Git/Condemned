@@ -41,11 +41,12 @@ Systems emit and listen here, and never call each other. Add a signal when you n
 
 Car model file: origin on the ground between the wheels, nodes `body`, `bonnet`, `boot`, `side_l`, `side_r`, `wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr`, `engine` (seen once the bonnet is off) and optionally `arm_*` and `shock_*`, which follow the wheels. Hubs must match `CarSpec.wheel_position()`.
 
-Collision layers: 1 ground (wheels ride it), 2 scenery (walls; wheels ride it too, and the camera fades it), 4 cars, 8 debris. A body with meta `rough` costs grip and pace. A body with meta `fade` naming a node lets the camera make that node glassy when it hides a car.
+Collision layers: 1 ground (wheels ride it), 2 scenery (walls; wheels ride it too, and the camera fades it), 4 cars, 8 debris. A body with meta `rough` costs grip and pace. Meta `slick` (0 to 1) is the share of grip that water or ice takes away. A body with meta `fade` naming a node lets the camera make that node glassy when it hides a car.
 
 ## Track: `src/track/`
 
 - `TrackLine`: a smooth line with `point(s, lateral)`, `tangent`, `right`, `curvature`, `project(pos, hint)`.
+- `TrackLine.follow(height)`: when the ground itself sinks, lower the line with it. Distances do not change.
 - `RouteMap.main`: the closed centre line, the ruler for progress.
 - `RouteMap.add_branch(id, points, half_width, needs_down, needs_up)`: another road, open for some masks. Its length is mapped onto the main line between where it leaves and rejoins. It must skip less than half a lap.
 - `RouteMap.add_stretch(s_from, s_to, needs_down, needs_up)`: changes part of the main line: `lat_min`, `lat_max` (what is still drivable), `speed_min` (jumps), `speed_max`, `closed` (only a branch leads on).
@@ -72,7 +73,7 @@ States: STANDING, WARNING (3 s, marker shown), FALLING, DOWN. The base runs them
 
 The piece also adds the branches and stretches its fall creates. `maps/old_town/chimney.gd` is the worked example.
 
-`SmallDrop` is the same idea for signs and barrels: `_pose(t)` from 0 to 1, then `_land()`.
+`SmallDrop` is the same idea for signs and barrels: `_pose(t)` from 0 to 1, then `_land()`. It may stand on a part of the map that moves: give it the transform of that part (`TopDeck` does).
 
 ## Weapons: `src/weapons/`
 

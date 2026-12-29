@@ -40,6 +40,8 @@ var side_speed := 0.0
 var drifting := false
 var grounded := 0
 var on_rough := false
+## Share of its grip the ground takes away: meta `slick` on a pool or a sheet of ice.
+var slick := 0.0
 var last_velocity := Vector3.ZERO
 var last_attacker := -1
 
@@ -129,6 +131,7 @@ func _suspend() -> void:
 	var up := global_basis.y
 	grounded = 0
 	on_rough = false
+	slick = 0.0
 	var normal := Vector3.ZERO
 	var reach := spec.travel + spec.wheel_radius
 	for i in 4:
@@ -151,6 +154,7 @@ func _suspend() -> void:
 			normal += hit.normal
 			if hit.collider.has_meta(&"rough"):
 				on_rough = true
+			slick += float(hit.collider.get_meta(&"slick", 0.0)) * 0.25
 			var arm: Vector3 = hit.position - global_position
 			var vel := (linear_velocity + angular_velocity.cross(arm)).dot(up)
 			var push := maxf((squash + sag) * SPRING - vel * DAMPER, 0.0)
@@ -203,6 +207,7 @@ func _drive(dt: float) -> void:
 
 	# Across it
 	var grip := spec.grip * damage.grip_factor()
+	grip *= 1.0 - slick
 	if on_rough:
 		grip *= spec.rough_grip
 		if spec.rough_grip < 0.9:

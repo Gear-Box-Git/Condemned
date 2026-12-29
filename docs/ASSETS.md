@@ -37,6 +37,8 @@ Every asset in the repository is listed here with its source and licence. Origin
 | `maps/old_town/models/gas_main.glb` | Original, built by `tools/blender/build_old_town.py gas`: broken pipe, road slabs and setts | MIT |
 | `maps/last_ride/models/wheel.glb`, `coaster.glb`, `carousel.glb` | Original, built by `tools/blender/build_last_ride.py`, standing and wrecked versions | MIT |
 | `maps/last_ride/models/tents.glb`, `stalls.glb`, `yard.glb`, `drops.glb` | Original, built by `tools/blender/build_last_ride.py props`. Signs show shapes, no words or brands | MIT |
+| `maps/top_deck/models/*.glb` | Original, built by `tools/blender/build_top_deck.py`: roof edge, props, parked cars (invented, not real models), tank, spiral ramp, rubble, signs, taller city blocks | MIT |
+| `maps/top_deck/*.gdshader` | Original | MIT |
 
 ## Sound
 

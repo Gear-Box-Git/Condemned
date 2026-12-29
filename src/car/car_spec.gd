@@ -43,8 +43,9 @@ static func get_spec(car_id: StringName) -> CarSpec:
 		&"pickup":
 			c.title = "Pickup"
 			c.mass = 1550.0
-			c.top_speed = 30.2
-			c.accel = 14.5
+			c.top_speed = 31.0
+			c.accel = 15.2
+			c.grip = 24.6
 			c.half = Vector3(1.0, 0.5, 2.35)
 			c.box_height = 0.92
 			c.wheel_radius = 0.42
