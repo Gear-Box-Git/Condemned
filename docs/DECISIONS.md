@@ -79,3 +79,7 @@ Bronze counts one, silver two, gold three, 24 in all. Nothing is tied to one map
 ## 18. The tutorial waits, but never traps
 
 Each step waits for the player to do the thing. If they cannot, it lets them through after 14 to 40 seconds. All three big pieces start with two charges, so the player's own charge brings one down in front of them.
+
+## 19. Old Town's job forgives a wreck
+
+Two rivals ram the player, who also rams houses, so a car takes a lot. The player feels half of each blow, a fallen house mends the car, and a wreck costs a few seconds instead of the job. The clock is the only judge. Medals are 95, 65 and 45 seconds, set from a test bot that takes 45 to 63; people should check them.

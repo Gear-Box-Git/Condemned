@@ -25,6 +25,8 @@ var rival_skill := 1
 var weapon_crates := true
 ## A weapon the player always holds, or empty.
 var always_armed := &""
+## Share of every blow the player's car feels.
+var softness := 1.0
 ## Seconds allowed, or 0 for no limit.
 var time_limit := 0.0
 ## Whether rivals who drop out of the picture rejoin behind the player.
@@ -48,6 +50,11 @@ var chase_pace := 0.0
 ## Override: build markers and moving parts. Add nodes under runner.world, in group "keep".
 func _begin() -> void:
 	pass
+
+
+## Override to give rivals their own way of driving. Null means an ordinary bot.
+func rival_driver(_rival: Car) -> BotDriver:
+	return null
 
 
 ## Override: called every physics tick while the job runs.

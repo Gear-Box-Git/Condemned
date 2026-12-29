@@ -7,6 +7,8 @@ const GRAVITY_SCALE := 1.7
 const SPRING := 190.0
 const DAMPER := 17.0
 const DRIFT_GRIP := 0.52
+## A blow against scenery this fast, in m/s, counts as strength 1 in Bus.car_hit.
+const SCRAPE_SPEED := 22.0
 const LAYER_GROUND := 1
 const LAYER_SCENERY := 2
 const LAYER_CAR := 4
@@ -28,6 +30,8 @@ var out := false
 var boost := 1.0
 var controls_locked := true
 var shield := 0.0
+## Share of every blow that counts. Solo jobs lower it; matches leave it at 1 for everyone.
+var softness := 1.0
 ## Set by sticky patches each tick, eased back here.
 var drag_factor := 0.0
 
@@ -298,11 +302,12 @@ func _shoved(other: Car, at: Vector3, n: Vector3, closing: float) -> void:
 
 func _scraped(at: Vector3, n: Vector3, closing: float) -> void:
 	take_hit(at, -n, maxf(closing - 6.0, 0.0) * 0.01, -1)
-	Bus.car_hit.emit(self, at, clampf(closing / 22.0, 0.0, 1.0))
+	Bus.car_hit.emit(self, at, clampf(closing / SCRAPE_SPEED, 0.0, 1.0))
 
 
 ## All damage comes through here. `dir` is the way the blow travels, in world space.
 func take_hit(at: Vector3, dir: Vector3, amount: float, attacker: int) -> void:
+	amount *= softness
 	if out or shield > 0.0 or amount <= 0.0:
 		return
 	if attacker >= 0:
@@ -325,14 +330,19 @@ func place(xform: Transform3D, speed := 0.0) -> void:
 	reset_physics_interpolation()
 
 
+## Good as new, on the spot.
+func mend() -> void:
+	damage.reset()
+	visual.repair()
+	visual.set_damage(damage.zones, damage.total)
+
+
 func start_fresh(xform: Transform3D) -> void:
 	out = false
 	freeze = false
 	collision_layer = LAYER_CAR
-	damage.reset()
-	visual.repair()
+	mend()
 	visual.set_wreck(false)
-	visual.set_damage(damage.zones, damage.total)
 	weapon = null
 	shield = 0.0
 	drag_factor = 0.0

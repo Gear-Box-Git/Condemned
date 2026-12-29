@@ -26,7 +26,21 @@ func setup(for_config: GameConfig) -> void:
 
 func _begin_round() -> void:
 	super()
+	cars[0].softness = job.softness
 	job.begin(self)
+	for p in range(1, 4):
+		if config.is_bot(p):
+			var d := job.rival_driver(cars[p])
+			if d:
+				drivers[p] = d
+
+
+## Jobs may call for standing about, turning round and ramming things, so the player is
+## only reset when truly stuck.
+func _help_out(dt: float) -> void:
+	_idle[0] = 0.0
+	_wrong[0] = 0.0
+	super(dt)
 
 
 func _tick_racing(dt: float) -> void:

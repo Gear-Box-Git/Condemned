@@ -128,6 +128,7 @@ func move_to(c: Car, race_s: float) -> void:
 	reset_car(c)
 	c.spot = map.routes.locate(c.global_position, s, map.mask())
 	c.race_s = race_s + map.routes.main.delta(s, c.spot.s)
+	_best_s[c.player] = c.race_s
 
 
 func _clean(c: Car) -> void:
@@ -135,6 +136,8 @@ func _clean(c: Car) -> void:
 		c.remove_meta(&"crushed")
 	_stuck[c.player] = 0.0
 	_wrong[c.player] = 0.0
+	_idle[c.player] = 0.0
+	_best_s[c.player] = c.race_s
 
 
 func _frame() -> void:

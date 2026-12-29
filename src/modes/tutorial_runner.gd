@@ -224,6 +224,9 @@ func _tick_line(dt: float, me: Car) -> void:
 		line.gap = lerpf(LINE_GAP.x, LINE_GAP.y, done_share)
 	elif step_time < LINE_WAITS:
 		return
+	else:
+		# Faster than a car can reverse, whichever way it has ended up facing.
+		line.race_s += 8.0 * dt
 	line.advance(dt, me.race_s)
 	if step_id() == &"line":
 		if done_share >= 1.0:

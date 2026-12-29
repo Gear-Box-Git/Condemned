@@ -141,6 +141,8 @@ Menus fill a `GameConfig` and call `Flow.play(config)`. `MatchScene` makes the r
 | `marks()` | world points the HUD rings, with arrows when off screen |
 | `_on_hit(strength)`, `_on_player_out(cause)`, `_on_time_up()`, `_on_caught()` | events |
 
+`rival_driver(car)` can give rivals their own driver; `HunterDriver` rams the player when near. `softness` is the share of each blow the player feels. `maps/old_town/job.gd` is the worked example.
+
 `start_chase(behind, pace)` runs something after the player: a flood, a wheel, an avalanche. Draw it from `chase_s`. The result adds `medal`, `score`, `best`, `done`, `improved`, `lines` and `unlocked` (look ids). Tests check every job's facts through `problems()`.
 
 **Looks.** `Looks.paints()` and `armours()` list `{id, title, medals}`. `is_paint_unlocked(id)` and `is_armour_unlocked(id)` compare with the medals won. `Looks.apply(visual, look)` dresses a car. Looks never change handling, and paint keeps the player's colour on most of the car.
