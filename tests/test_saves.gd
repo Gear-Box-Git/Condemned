@@ -55,3 +55,29 @@ func test_wrong_types_are_dropped() -> void:
 	equal(s.setting("music"), 0.7, "bad type keeps the default")
 	equal(s.setting("shake"), 0.5, "good value kept")
 	s.free()
+
+
+func test_jobs_keep_the_best() -> void:
+	var s := _fresh()
+	check(s.record_job(&"old_town", 2, 41.5, true), "first run counts")
+	check(not s.record_job(&"old_town", 1, 50.0, true), "a worse run changes nothing")
+	check(s.record_job(&"old_town", 1, 40.0, true), "a better score counts")
+	s.load_file()
+	equal(s.medal(&"old_town"), 2, "best medal kept after loading")
+	equal(s.best(&"old_town"), 40.0, "best score kept")
+	equal(s.medal_total(), 2, "total")
+	s.data["medals"]["pit"] = "junk"
+	equal(s.medal(&"pit"), 0, "a damaged entry reads as none")
+	s.free()
+
+
+func test_progress_and_looks() -> void:
+	var s := _fresh()
+	equal(s.progress("tutorial_done", false), false, "default")
+	s.set_progress("tutorial_done", true)
+	s.set_look(1, &"buggy", {"paint": "rust"})
+	s.load_file()
+	equal(s.progress("tutorial_done", false), true, "progress kept")
+	equal(s.look(1, &"buggy").get("paint"), "rust", "look kept")
+	equal(s.look(0, &"buggy"), {}, "other players untouched")
+	s.free()
