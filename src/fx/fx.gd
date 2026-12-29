@@ -138,7 +138,8 @@ static func dust(parent: Node, at: Vector3, size: float, colour: Color, amount :
 
 static func scorch(parent: Node, at: Vector3, radius: float) -> void:
 	var d := Decal.new()
-	d.size = Vector3(radius * 2.0, 1.5, radius * 2.0)
+	# Shallow, so it marks the road and not the cars that drive over it.
+	d.size = Vector3(radius * 2.0, 0.5, radius * 2.0)
 	d.texture_albedo = _soft_dot()
 	d.modulate = Color(0.02, 0.018, 0.015)
 	d.albedo_mix = 0.9
@@ -146,3 +147,69 @@ static func scorch(parent: Node, at: Vector3, radius: float) -> void:
 	parent.add_child(d)
 	d.global_position = at
 	d.cull_mask = 1
+
+
+## A muzzle flash: one bright puff and a light, gone in a blink.
+static func flash(parent: Node, at: Vector3, size: float) -> void:
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.75, 0.4)
+	light.light_energy = 5.0 * size
+	light.omni_range = 7.0 * size
+	parent.add_child(light)
+	light.global_position = at
+	light.reset_physics_interpolation()
+	var glow := MeshInstance3D.new()
+	glow.mesh = puff_mesh(0.9 * size, Color(1.0, 0.7, 0.3), 3.0)
+	(glow.mesh.surface_get_material(0) as BaseMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	light.add_child(glow)
+	var t := light.create_tween()
+	t.tween_interval(0.06)
+	t.tween_callback(light.queue_free)
+
+
+## Broken bits thrown off a surface, with a little dust.
+static func crumbs(parent: Node, at: Vector3, normal: Vector3, amount: int, size: float) -> void:
+	var m := ParticleProcessMaterial.new()
+	m.direction = (normal + Vector3.UP * 0.5).normalized()
+	m.spread = 40.0
+	m.initial_velocity_min = 2.0
+	m.initial_velocity_max = 7.0
+	m.gravity = Vector3(0, -16, 0)
+	m.angle_max = 360.0
+	m.scale_min = 0.5
+	m.scale_max = 1.5
+	m.color = Color(0.42, 0.33, 0.27)
+	var b := BoxMesh.new()
+	b.size = Vector3(size, size * 0.7, size * 1.3)
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 0.95
+	b.material = mat
+	_burst(parent, at, amount, 0.7, m, b)
+	dust(parent, at, 0.25 + size * 2.0, Color(0.6, 0.53, 0.46, 0.35), 4)
+
+
+## Wet drops flung up and out.
+static func splash(parent: Node, at: Vector3, colour: Color, amount: int) -> void:
+	var m := ParticleProcessMaterial.new()
+	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	m.emission_sphere_radius = 0.6
+	m.direction = Vector3.UP
+	m.spread = 55.0
+	m.initial_velocity_min = 2.0
+	m.initial_velocity_max = 5.5
+	m.gravity = Vector3(0, -15, 0)
+	m.scale_min = 0.5
+	m.scale_max = 1.6
+	m.color = colour
+	var s := SphereMesh.new()
+	s.radius = 0.09
+	s.height = 0.18
+	s.radial_segments = 6
+	s.rings = 3
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 0.35
+	s.material = mat
+	_burst(parent, at, amount, 0.6, m, s)

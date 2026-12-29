@@ -76,7 +76,26 @@ The piece also adds the branches and stretches its fall creates. `maps/old_town/
 
 ## Weapons: `src/weapons/`
 
-`src/weapons/ID.gd` extends `Weapon`: set `ammo` and `cooldown`, override `_use()`, `_automatic()` if held, and `bot_wants_fire(rivals)`. Add the ID to `Weapon.ids()`. Spawn things under `world`; it is cleared each round except for nodes in the group `keep`. Put anything bots should drive round in the group `bot_avoid` with meta `avoid_radius`. Things a magnet can grab go in `magnetic`.
+`src/weapons/ID.gd` extends `Weapon`: set `ammo` and `cooldown`, override `_use()`, `_automatic()` if held, and `bot_wants_fire(rivals)`. For something that goes on after the button (a ball on its chain, a pulling magnet) set `active`, do the work in `_running(dt, pressed)`, and set `ammo` to 0 when it ends. Add the ID to `Weapon.ids()`, its models to `tools/blender/build_weapons.py`, how it sits on a car to `WeaponRig` and how it looks on a pick-up to `WeaponArt.DISPLAY`.
+
+- Spawn things under `world`; it is cleared each round except for nodes in the group `keep`.
+- Hit cars with `Blow.strike(car, at, dir, damage, shove, spin, attacker)`. It respects the short shield after a reset, and heavy cars move less. `Blow.gap(car, point)` is the distance from the bodywork.
+- Marks on the road extend `GroundPatch`: the mesh follows the ground, and it goes when the ground under it falls. Keep them under about 15 cm so every route stays open.
+- Chip scenery with `Chips.spawn(world, at, normal, strength)`.
+- Put anything bots should drive round in the group `bot_avoid` with meta `avoid_radius`.
+- Any `RigidBody3D` in the group `magnetic` can be grabbed by a magnet. Meta `bite` is the damage it does when thrown.
+- `Bus.weapon_moment(weapon, what, at, strength)` says what happens after the trigger, for sound and rumble:
+
+| Weapon | Moments |
+|---|---|
+| `rivet_gun` | `chip` |
+| `dynamite` | `land` |
+| `ball_and_chain` | `drop`, `hit`, `clang` (scenery), `release` |
+| `magnet` | `hum`, `grab`, `throw`, `hit` |
+| `wet_cement` | `pour`, `splash`, `set` |
+| `breaker` | `charge`, `hit`, `miss` |
+
+`WeaponPickup.offer` is the weapon a pick-up will give. It follows from the slot, the round and how often it was taken, so tests repeat.
 
 ## Camera: `ChaseCamera`
 
