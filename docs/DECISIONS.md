@@ -72,6 +72,10 @@ Last Ride's road meets itself on the level. It stays one centre line: a car's pl
 
 Its hub and cabins stop cars. The lattice overhead has no collision, so resets, which look for the road from above, cannot put a car on top of it. It fades while anyone drives beneath.
 
-## 17. What is over the road dissolves, its shadow stays
+## 17. The roof is a chain of rigid slabs, and the line follows it
+
+When Top Deck's roof drops, everything on it moves with its slab, and the centre line, camera, bots and pick-ups are lowered to match. Distances along the lap are not measured again, so nobody's place changes. Cars standing on the slab ride it down: wrecking half the map at once would punish drivers who had nowhere to go.
+
+## 18. What is over the road dissolves, its shadow stays
 
 Breaker's Beach races inside a ship, under a crane. `SeeThrough` thins out decks, the bridge and girders while they stand between the camera and the pack, and leaves their shadows on the sand, so it still feels like being indoors. The camera never has to dive under a roof.

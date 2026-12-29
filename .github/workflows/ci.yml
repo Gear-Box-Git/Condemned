@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [rules, saves, input, falls, maps, match, audio, car_model, weapons, breakers_beach]
+        suite: [rules, saves, input, falls, maps, match, audio, car_model, weapons, breakers_beach, top_deck]
     steps:
       - uses: actions/checkout@v7
       - name: Get Godot
