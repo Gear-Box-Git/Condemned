@@ -2,7 +2,18 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
+uid="uid://ytbhgymdkopj"
+path="res://.godot/imported/panel_rip_2.ogg-1dba1053bde71cfe0c3c3afe0b9f941b.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/impacts/panel_rip_2.ogg"
+dest_files=["res://.godot/imported/panel_rip_2.ogg-1dba1053bde71cfe0c3c3afe0b9f941b.oggvorbisstr"]
 
 [params]
 
 loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

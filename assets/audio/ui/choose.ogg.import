@@ -2,7 +2,18 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
+uid="uid://bsr6kk20v2ou8"
+path="res://.godot/imported/choose.ogg-c1d0cc305482473c2ec2da4fb70129d3.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/ui/choose.ogg"
+dest_files=["res://.godot/imported/choose.ogg-c1d0cc305482473c2ec2da4fb70129d3.oggvorbisstr"]
 
 [params]
 
 loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

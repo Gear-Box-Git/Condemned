@@ -2,7 +2,18 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
+uid="uid://cvsn0204t57hg"
+path="res://.godot/imported/buggy_idle.ogg-88a78e1670b6411f7f8fbf7389469a9a.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/engines/buggy_idle.ogg"
+dest_files=["res://.godot/imported/buggy_idle.ogg-88a78e1670b6411f7f8fbf7389469a9a.oggvorbisstr"]
 
 [params]
 
 loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

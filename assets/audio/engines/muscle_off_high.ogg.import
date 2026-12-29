@@ -2,7 +2,18 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
+uid="uid://db4ane5fyudbr"
+path="res://.godot/imported/muscle_off_high.ogg-a5accb6142c143393758f3b4d3925ca8.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/engines/muscle_off_high.ogg"
+dest_files=["res://.godot/imported/muscle_off_high.ogg-a5accb6142c143393758f3b4d3925ca8.oggvorbisstr"]
 
 [params]
 
 loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

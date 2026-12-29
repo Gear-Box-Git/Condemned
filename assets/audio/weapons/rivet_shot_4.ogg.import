@@ -2,7 +2,18 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
+uid="uid://bmt6dki3nepdg"
+path="res://.godot/imported/rivet_shot_4.ogg-b4b1d94a48d3c8a7442a0d788141a65c.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/weapons/rivet_shot_4.ogg"
+dest_files=["res://.godot/imported/rivet_shot_4.ogg-b4b1d94a48d3c8a7442a0d788141a65c.oggvorbisstr"]
 
 [params]
 
 loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

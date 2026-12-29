@@ -2,7 +2,18 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
+uid="uid://db5mn8grcc0xr"
+path="res://.godot/imported/match_win.ogg-b09f216d98f80ebe5c2ec1543216b77c.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/match/match_win.ogg"
+dest_files=["res://.godot/imported/match_win.ogg-b09f216d98f80ebe5c2ec1543216b77c.oggvorbisstr"]
 
 [params]
 
 loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

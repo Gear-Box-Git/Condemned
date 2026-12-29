@@ -2,7 +2,18 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
+uid="uid://bei07or0gpica"
+path="res://.godot/imported/buggy_on_mid.ogg-9e668ac0d53b58ad474bda844ba438ec.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/engines/buggy_on_mid.ogg"
+dest_files=["res://.godot/imported/buggy_on_mid.ogg-9e668ac0d53b58ad474bda844ba438ec.oggvorbisstr"]
 
 [params]
 
 loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

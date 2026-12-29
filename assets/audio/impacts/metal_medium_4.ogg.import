@@ -2,7 +2,18 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
+uid="uid://bxakbcj05n1yb"
+path="res://.godot/imported/metal_medium_4.ogg-60acfc340019b3668d18c665e753687f.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/impacts/metal_medium_4.ogg"
+dest_files=["res://.godot/imported/metal_medium_4.ogg-60acfc340019b3668d18c665e753687f.oggvorbisstr"]
 
 [params]
 
 loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

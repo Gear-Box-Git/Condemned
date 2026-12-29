@@ -2,7 +2,18 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
+uid="uid://br64b4gl03fi7"
+path="res://.godot/imported/overtime_siren.ogg-db6ab67013bdc37f99436cbbf7af2676.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/match/overtime_siren.ogg"
+dest_files=["res://.godot/imported/overtime_siren.ogg-db6ab67013bdc37f99436cbbf7af2676.oggvorbisstr"]
 
 [params]
 
 loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

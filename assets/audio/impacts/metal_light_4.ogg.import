@@ -2,7 +2,18 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
+uid="uid://cvt5obg6o535d"
+path="res://.godot/imported/metal_light_4.ogg-ddc301221eeb7891903c6536e8670bba.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/impacts/metal_light_4.ogg"
+dest_files=["res://.godot/imported/metal_light_4.ogg-ddc301221eeb7891903c6536e8670bba.oggvorbisstr"]
 
 [params]
 
 loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
