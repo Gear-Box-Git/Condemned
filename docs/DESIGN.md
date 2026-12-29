@@ -128,6 +128,7 @@ Abandoned airport at sunset, terminal and round hangars. Wide fast triangle, run
 - **B Airliner:** snaps; the body is a one-car tunnel on the north-east road, a wing is a ramp on the runway.
 - **C Fuel tanks:** blow up, burning fuel on the last bend sets cars alight.
 - Job: catch a departing plane.
+- As built: 536 m lap, about 22 s. Every piece leaves two ways. The tower snaps at the apron's edge, so there is a 5.9 m gap through the break and the open runway past the cab. The tunnel lane is 4.2 m wide and starts at the outer kerb; the apron road round it is wider and longer. The wing rises 1.75 m and is optional. The fuel burns over the inside half of the last bend: a crossing costs about a fifth of a car, the outer lane is clear and longer. The smoke leans away from the road.
 
 ## Build order
 
