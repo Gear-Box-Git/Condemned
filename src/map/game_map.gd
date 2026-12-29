@@ -73,6 +73,12 @@ func set_mask(value: int) -> void:
 			pieces[i].set_charges(MatchRules.CHARGES_TO_FALL, false)
 
 
+## Lane open to one car at s. The same as routes.lane() unless a map has ground that others
+## use up, like ice that carries one car. Only from what a driver could see.
+func lane_for(_car: Car, s: float, state: int, margin: float) -> Vector2:
+	return routes.lane(s, state, margin)
+
+
 func is_settled() -> bool:
 	return not pieces.any(func(p: DemolitionPiece) -> bool: return p.is_busy())
 

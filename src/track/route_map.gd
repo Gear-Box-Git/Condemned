@@ -60,6 +60,8 @@ class Spot:
 
 var main: TrackLine
 var half_width := 6.5
+## Share of its usual grip a car has on this road: less than 1 on snow. Bots slow down for it.
+var grip := 1.0
 var branches: Array[Branch] = []
 var stretches: Array[Stretch] = []
 

@@ -65,3 +65,7 @@ if __name__ == "__main__":
     surface("chimney_brick", 4, albedo="brick_red", relief="brick", crack="chimney_cracks", tint=(216, 204, 200), blotch=0.75, runs=0.35,
             anchored="false", sooty=1.0)
     material("tumble", "tumble", {"albedo_tex": "brick_red_a", "normal_tex": "brick_n", "orm_tex": "brick_orm"})
+    material("snow", "snow", {"normal_tex": "snow_n", "data_tex": "snow_d", "grime_tex": "grime"})
+    material("spruce", "spruce", {"albedo_tex": "spruce_a"})
+    material("window_lit", "window_lit", {"grime_tex": "grime"})
+    surface("icicle", 2, albedo="cloth", relief="glass_dark", blotch=0.0, runs=0.0, shine=0.9, tint=(255, 255, 255))

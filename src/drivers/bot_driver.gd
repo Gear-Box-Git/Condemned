@@ -68,7 +68,7 @@ func poll(into: CarInput, rivals: Array[Car], dt: float) -> void:
 			_branch = -1
 	else:
 		var s := car.spot.s
-		var lane := routes.lane(s + ahead, mask, 1.5)
+		var lane := map.lane_for(car, s + ahead, mask, 1.5)
 		target = routes.main.point(s + ahead, clampf(_lateral + _noise, lane.x, lane.y))
 		want_speed = _corner_speed(routes.main, s, speed)
 		var r := routes.speed_range(s + 4.0, mask)
@@ -98,7 +98,7 @@ func _corner_speed(line: TrackLine, s: float, speed: float) -> float:
 	while d < reach:
 		var k := absf(line.curvature(s + d, 9.0))
 		if k > 0.004:
-			var v := sqrt(car.spec.grip * 0.84 / k)
+			var v := sqrt(car.spec.grip * map.routes.grip * 0.84 / k)
 			# Room to brake before getting there.
 			best = minf(best, sqrt(v * v + 2.0 * car.spec.brake * 0.45 * maxf(d - 9.0, 0.0)))
 		d += 4.0
@@ -144,7 +144,7 @@ func _choose_lateral(mask: int, rivals: Array[Car], speed: float) -> void:
 		var fits := true
 		at = lerpf(-routes.half_width + 1.5, routes.half_width - 1.5, f)
 		for d: float in [4.0, look * 0.5, look, look * 1.5]:
-			var lane := routes.lane(s + d, mask, 1.3)
+			var lane := map.lane_for(car, s + d, mask, 1.3)
 			var out_by := maxf(lane.x - at, at - lane.y)
 			if out_by > 0.0:
 				cost += out_by * (9.0 if d <= look else 4.0)
