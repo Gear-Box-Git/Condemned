@@ -1,0 +1,98 @@
+# Interfaces
+
+How the systems meet. Build against these and you can work in parallel. Changing one needs its own pull request that updates this file.
+
+Units are metres, seconds, radians. Forward is -Z, up is +Y. Physics runs at 60 Hz. `player` is 0 to 3.
+
+```
+MatchScene ── MatchRunner ─┬─ GameMap ─ RouteMap ─ TrackLine
+                           │      └─ DemolitionPiece A B C, SmallDrop
+                           ├─ Car x4 ─ CarSpec, CarDamage, CarVisual, Weapon
+                           ├─ HumanDriver / BotDriver ─► CarInput
+                           ├─ RedLine, ChaseCamera, WeaponPickup
+                           └─ MatchRules (no nodes)
+Bus (events) ─► Hud, Sfx, camera shake, rumble        Saves (settings, bindings, medals)
+```
+
+## Rules: `src/core/match_rules.gd`
+
+Plain object, no clock, no scene. `start_round()`, `knock_out({player: progress})`, `plant_charge(player, piece)`, `use_small_choice(player)`. Read `points`, `alive`, `pending`, `charges`, `fallen_mask()`, `match_winner`. Every rule change starts here with a test.
+
+**Mask:** bit 0 is A, bit 1 is B, bit 2 is C, set when that piece is down. Used everywhere.
+
+## Events: `Bus` in `src/core/bus.gd`
+
+Systems emit and listen here, and never call each other. Add a signal when you need one; do not change the arguments of an existing one.
+
+## Driving: `CarInput`
+
+`throttle`, `brake`, `steer`, `handbrake`, `fire`, `look_back`. Anything that drives a car fills one of these: `HumanDriver.poll(input)`, `BotDriver.poll(input, rivals, dt)`.
+
+## Cars: `src/car/`
+
+- `CarSpec.get_spec(id)`: handling numbers for `muscle`, `pickup`, `buggy`.
+- `Car.take_hit(world_point, world_direction, amount, attacker)`: the only way to hurt a car. `amount` is a share of a whole car, so 1.0 wrecks it. `attacker` is a player or -1.
+- `Car.drag_factor` (0 to 1): set each tick while on something sticky.
+- `Car.race_s`: distance raced, never wrapped. Compare cars with this.
+- `Car.spot`: where it is on the route (`s`, `lateral`, `branch`, `off_road`).
+- `CarDamage`: zones front, rear, left, right. Penalties are capped by `MAX_PENALTY`.
+- `CarVisual`: everything drawn. Methods `pose`, `dent`, `set_damage`, `detach_panel`, `set_brake_lights`, `set_wreck`, `repair`, `weapon_mount`. The base class is a grey box; `CarModel` (`src/car/car_model.gd`) is used when `assets/cars/ID.glb` exists.
+
+Car model file: origin on the ground between the wheels, nodes `body`, `bonnet`, `boot`, `side_l`, `side_r`, `wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr`, `engine` (seen once the bonnet is off) and optionally `arm_*` and `shock_*`, which follow the wheels. Hubs must match `CarSpec.wheel_position()`.
+
+Collision layers: 1 ground (wheels ride it), 2 scenery (walls; wheels ride it too, and the camera fades it), 4 cars, 8 debris. A body with meta `rough` costs grip and pace. A body with meta `fade` naming a node lets the camera make that node glassy when it hides a car.
+
+## Track: `src/track/`
+
+- `TrackLine`: a smooth line with `point(s, lateral)`, `tangent`, `right`, `curvature`, `project(pos, hint)`.
+- `RouteMap.main`: the closed centre line, the ruler for progress.
+- `RouteMap.add_branch(id, points, half_width, needs_down, needs_up)`: another road, open for some masks. Its length is mapped onto the main line between where it leaves and rejoins. It must skip less than half a lap.
+- `RouteMap.add_stretch(s_from, s_to, needs_down, needs_up)`: changes part of the main line: `lat_min`, `lat_max` (what is still drivable), `speed_min` (jumps), `speed_max`, `closed` (only a branch leads on).
+
+Bots, resets and tests use only this. If a map describes its routes truthfully, bots can drive it.
+
+`RoadBuilder.sweep(line, profile)` makes roads, kerbs and walls along a line. UVs are in metres.
+
+## Maps: `src/map/game_map.gd`
+
+A map is `maps/ID/ID.gd` extending `GameMap`. In `build()` it must set `title`, `routes`, `start_s`, three `pieces` in order A, B, C, `small_drops` (at least 6), and `pickups`. It may tune `line_pace`, `camera_pitch`, `camera_near`, `camera_far`, `kill_y`, and restore moving parts in `on_round_start()`. IDs are in `GameMap.IDS`; `GameMap.plan(ID)` gives the centre line from the game plan.
+
+## Falling pieces: `src/map/demolition_piece.gd`
+
+States: STANDING, WARNING (3 s, marker shown), FALLING, DOWN. The base runs them. A piece sets `index`, `title`, `fall_seconds`, `landing_zone`, `badge_standing`, `badge_down` and overrides:
+
+| Method | Job |
+|---|---|
+| `_show_cracks(stage)` | look after 0, 1 or 2 charges |
+| `_pose(t)` | place every moving part at `t` seconds. **Depends on `t` alone** |
+| `_hazards(t)` | boxes that wreck cars at `t` |
+| `_set_down(down)` | swap collision and art between standing and wreckage; must work both ways |
+| `impacts()` | `[[t, position, strength], ...]` for dust, sound and shake |
+
+The piece also adds the branches and stretches its fall creates. `maps/old_town/chimney.gd` is the worked example.
+
+`SmallDrop` is the same idea for signs and barrels: `_pose(t)` from 0 to 1, then `_land()`.
+
+## Weapons: `src/weapons/`
+
+`src/weapons/ID.gd` extends `Weapon`: set `ammo` and `cooldown`, override `_use()`, `_automatic()` if held, and `bot_wants_fire(rivals)`. Add the ID to `Weapon.ids()`. Spawn things under `world`; it is cleared each round except for nodes in the group `keep`. Put anything bots should drive round in the group `bot_avoid` with meta `avoid_radius`. Things a magnet can grab go in `magnetic`.
+
+## Camera: `ChaseCamera`
+
+Reads the map's main line and the live cars. Nothing else moves it. Shake it with `Bus.camera_shake`.
+
+## Sound: `Sfx`
+
+`Sfx.play(event, position, strength)`, `Sfx.attach_car(car)`, `Sfx.set_music_intensity(0..1)`. It listens to `Bus` itself, so most systems never call it.
+
+## Saves: `Saves`
+
+`setting(key)`, `set_setting(key, value)`, `bindings_for(device)`, `bind(device, action, code)`. Medals and looks live in `data["medals"]` and `data["looks"]`. Always write through `save_file()`: it writes a temporary file, checks it, keeps a backup and swaps.
+
+## Materials: `MatLib`
+
+Models carry material names only. `MatLib.apply(node)` swaps in `assets/materials/NAME.tres`. UVs on models are in metres.
+
+## Tests
+
+`tests/run.tscn` runs every `tests/test_*.gd`. `test_maps` and `test_falls` pick up a new map as soon as its folder exists: eight combinations on paper, a clear road, bots lapping each one, and identical falls.

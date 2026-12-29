@@ -1,0 +1,122 @@
+# Design
+
+This records what the owner's game plan shows, read in full with all 25 pictures. The plan wins on vision and look; the owner's written brief wins on rules. The pictures are private mock-ups and are not in this repository.
+
+## The idea
+
+Four drivers race through places marked for demolition. Lose, and you choose what falls on everyone else. Damage to the map lasts the whole match. "If you keep getting knocked out, you decide what the map becomes."
+
+## Rules
+
+- 1 to 4 players on one screen, bots fill to four.
+- A round is about 40 seconds. A red line trails the pack; caught, wrecked or fallen cars are out. After 40 seconds the line closes in until one car is left.
+- Last car 2 points, second 1. First to 8 wins. A tie for the lead at 8 or more plays a decider between the tied players.
+- First out charges a big piece, A, B or C. Charges 1 and 2 crack it, the 3rd drops it. Second out drops something small. 5 seconds, then it picks for you.
+- 3 second warning and a red landing marker before a fall. Falls wreck cars.
+- Cars are repaired each round. The map is not. Each piece always falls the same way. All 8 combinations leave a route.
+- Simultaneous knockouts rank by progress. No charges on fallen pieces. Stuck and wrong-way cars are reset. Losing a controller pauses.
+- Three charges on three pieces means the last piece tends to fall around round nine, near the end of a match.
+
+## The look
+
+"Real places, real materials and believable wreckage. The silly part is what the drivers do to it."
+
+- **Light:** low warm sun, long soft shadows, slight haze, gentle vignette. Dusk on Last Ride and Final Call. Cold blue shade on Whiteout.
+- **Colour:** muted, dusty surroundings. Saturated colour belongs to the four cars, shop awnings and the marker. This is what keeps the cars readable.
+- **Cars:** true proportions, home-made armour bolted on, worn paint. Each has a silhouette you can name from behind:
+  - Muscle car: long low coupe, boot spoiler, bull bar, side plates with rivets, a gun on the bonnet.
+  - Pickup: cab with a rack of four round lamps, cables from rack to bed, crate and red drum in the bed, plank bumper.
+  - Buggy: open tube frame, very large knobbly tyres, exposed engine at the back, visible driver, twin launcher boxes on top.
+- **Damage:** bonnet flips up and comes off, engine shows and burns, paint chips to bare metal, rust and soot. Pale smoke is a warning, black smoke is worse, flames are nearly out. Smoke rises off the road, never across it.
+- **Wreckage:** brick breaks into chunks with ragged edges and rings of courses still showing; steel lattice bends; concrete shows bent bars. Every big piece needs standing, cracked and fallen versions.
+
+## Camera
+
+Behind and above the pack, looking forward along the track, 30 to 40 degrees down. All four cars sit in the middle of the picture with the next hazard visible beyond them. Never side-on.
+
+## HUD
+
+Heavy, wide sans-serif (Archivo, expanded). Top left: four chips, coloured tag then score on near-black. Top right: map name on near-black. Rounded coloured tag with a small pointer over each car. White discs with black rings and letters mark A, B and C. Nothing else during a race except the held weapon and charge count.
+
+## Cars and weapons
+
+| Car | Strength | Best on |
+|---|---|---|
+| Muscle car | fastest in a straight line | Final Call, Spillway |
+| Pickup | heaviest, hardest to shove | Top Deck, Old Town |
+| Buggy | grips and climbs rubble, better as the map gets worse | late rounds |
+
+| Weapon | What it does | Counter |
+|---|---|---|
+| Rivet gun | quick weak shots ahead, good for finishing a burning car | swerve, or hide behind another car |
+| Dynamite | dropped behind, 2 s fuse, dents the road | steer round it, or shove its owner back |
+| Ball and chain | trails; brake or turn hard to swing it | stay close behind, or well clear |
+| Magnet | grabs loose panels and rubble, throws them forward | leave no litter near it, break its line |
+| Wet cement | sticky patch, a small bump next round | go round; it helps nobody next round |
+| Breaker | one big hit from the front bumper at close range | keep to the side |
+
+Stray shots chip scenery.
+
+## Maps
+
+Exact centre lines for all eight are in `data/track_plans.json`. Letters give what the late-round pictures show.
+
+### Old Town
+Warm afternoon, red and cream brick shops of two to four storeys, cobbled pavements, cracked asphalt with dashed white edges and yellow centre dashes, dusty lots. Boarded windows, fire escapes, awnings in red, blue, green and yellow, water tanks and air units on roofs, parked wrecks, curved lamp posts. Three blocks stand on the infield. Travel is anticlockwise, main straight along the south.
+- **A Chimney:** stands on the infield before the east bend, falls south across the end of the straight. The shaft breaks into tubes with toothed ends; the rubble in front makes a ramp.
+- **B Wrecking ball:** yellow crawler crane outside the east bend. The infield block beside the chimney is flattened, opening a shortcut.
+- **C Gas main:** crater early on the main straight with lifted slabs round the rim, so two cars no longer fit side by side.
+- Job: flatten 5 marked buildings while rivals try to stop you.
+
+### Spillway
+Green valley, concrete dam with buttresses and streaks, brick gatehouses. Top road along the crest, big bends each side, low road past the outflow.
+- **A Dam gate:** gap in the crest, wide waterfall; the low straight floods brown and four plank rafts replace it.
+- **B Power pylon:** lattice tower across the uphill bend, one narrow way round.
+- **C Turbine hall:** explodes, burning heap by the downhill road, debris on it.
+- Job: outrun the flood to the top.
+
+### Breaker's Beach
+Pale sand, teal sea, palms, tyre stacks along the edge. A long rust and black hull lies over the north straight as a tunnel.
+- **A Ship's bridge:** white tower slides off and lands beside the wavy south road, pinching it.
+- **B Hull wall:** two plates fold out into ramps, opening the ship's side.
+- **C Dockside crane:** yellow gantry comes down on the right bend, propeller in the road.
+- Job: steal scrap before the tide.
+
+### Last Ride
+Dusk funfair, strings of bulbs, striped tents, stalls. Flat figure of eight with a level crossing.
+- **A Big wheel:** rolls off its stand through the crossing and lies flat, propped on its cabins, over the lower right bend. Drive the gaps.
+- **B Roller coaster:** wooden section drops by the back straight, track across the verge, cars spilled.
+- **C Carousel:** spins across the middle into the left loop and lies tilted.
+- Job: stay ahead of the wheel for a lap.
+
+### Blast Pit
+Ochre stepped quarry. High road along a ledge, low road with a kink.
+- **A Rock face:** boulders the size of cars bury the top road; weave, or drop down the slope.
+- **B Conveyor bridge:** breaks over the right bend, low gap to duck through.
+- **C Dump truck:** yellow giant on its side across half the low road.
+- Job: carry explosives down without a big hit.
+
+### Top Deck
+Overcast city. Two-storey car park roof, loop pinched in the middle, parked cars on the infield, guard hut.
+- **A Roof slab:** the east half tilts down one floor; parked cars slide into a heap on the bend.
+- **B Water tank:** red tank falls by the north-west corner; pools make it slippery.
+- **C Spiral ramp:** collapses, rubble over the far bend.
+- Job: push every parked car off.
+
+### Whiteout
+Ski village in low sun, log chalets with lit windows, snow banks and red poles. Longest track, four hairpins.
+- **A Avalanche:** buries the top straight and a chalet; a higher snow road forms.
+- **B Cable car:** tower falls, two red cabins on the bottom straight.
+- **C Frozen pond:** breaks into sheets, each sinks after one car.
+- Job: beat the avalanche down.
+
+### Final Call
+Abandoned airport at sunset, terminal and round hangars. Wide fast triangle, runway along the south.
+- **A Control tower:** topples over the runway, a gap at each end.
+- **B Airliner:** snaps; the body is a one-car tunnel on the north-east road, a wing is a ramp on the runway.
+- **C Fuel tanks:** blow up, burning fuel on the last bend sets cars alight.
+- Job: catch a departing plane.
+
+## Build order
+
+Old Town with the chimney until racing is fun, then all systems, Last Ride, the other maps, Spillway and Whiteout last, then polish.

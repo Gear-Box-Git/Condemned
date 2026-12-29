@@ -1,0 +1,326 @@
+{
+ "demolition/charge_planted": {
+  "loop": false,
+  "lufs": -18.0
+ },
+ "demolition/collapse_1": {
+  "loop": false,
+  "lufs": -10.5
+ },
+ "demolition/collapse_2": {
+  "loop": false,
+  "lufs": -10.5
+ },
+ "demolition/fall": {
+  "loop": false,
+  "lufs": -15.0
+ },
+ "demolition/groan": {
+  "loop": false,
+  "lufs": -15.0
+ },
+ "demolition/masonry_crack_1": {
+  "loop": false,
+  "lufs": -14.0
+ },
+ "demolition/masonry_crack_2": {
+  "loop": false,
+  "lufs": -14.0
+ },
+ "demolition/rattle_1": {
+  "loop": false,
+  "lufs": -22.0
+ },
+ "demolition/rattle_2": {
+  "loop": false,
+  "lufs": -22.0
+ },
+ "demolition/small_warning": {
+  "loop": false,
+  "lufs": -20.0
+ },
+ "engines/buggy_idle": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/buggy_off_high": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/buggy_off_low": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/buggy_on_high": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/buggy_on_low": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/buggy_on_mid": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/muscle_idle": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/muscle_off_high": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/muscle_off_low": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/muscle_on_high": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/muscle_on_low": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/muscle_on_mid": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/pickup_idle": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/pickup_off_high": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/pickup_off_low": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/pickup_on_high": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/pickup_on_low": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/pickup_on_mid": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "impacts/glass_1": {
+  "loop": false,
+  "lufs": -20.0
+ },
+ "impacts/glass_2": {
+  "loop": false,
+  "lufs": -20.0
+ },
+ "impacts/glass_3": {
+  "loop": false,
+  "lufs": -20.0
+ },
+ "impacts/metal_heavy_1": {
+  "loop": false,
+  "lufs": -15.0
+ },
+ "impacts/metal_heavy_2": {
+  "loop": false,
+  "lufs": -15.0
+ },
+ "impacts/metal_heavy_3": {
+  "loop": false,
+  "lufs": -15.0
+ },
+ "impacts/metal_heavy_4": {
+  "loop": false,
+  "lufs": -15.0
+ },
+ "impacts/metal_light_1": {
+  "loop": false,
+  "lufs": -21.0
+ },
+ "impacts/metal_light_2": {
+  "loop": false,
+  "lufs": -21.0
+ },
+ "impacts/metal_light_3": {
+  "loop": false,
+  "lufs": -21.0
+ },
+ "impacts/metal_light_4": {
+  "loop": false,
+  "lufs": -21.0
+ },
+ "impacts/metal_light_5": {
+  "loop": false,
+  "lufs": -21.0
+ },
+ "impacts/metal_medium_1": {
+  "loop": false,
+  "lufs": -17.0
+ },
+ "impacts/metal_medium_2": {
+  "loop": false,
+  "lufs": -17.0
+ },
+ "impacts/metal_medium_3": {
+  "loop": false,
+  "lufs": -17.0
+ },
+ "impacts/metal_medium_4": {
+  "loop": false,
+  "lufs": -17.0
+ },
+ "impacts/metal_medium_5": {
+  "loop": false,
+  "lufs": -17.0
+ },
+ "impacts/panel_rip_1": {
+  "loop": false,
+  "lufs": -17.0
+ },
+ "impacts/panel_rip_2": {
+  "loop": false,
+  "lufs": -17.0
+ },
+ "impacts/panel_rip_3": {
+  "loop": false,
+  "lufs": -17.0
+ },
+ "loops/rubble": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "loops/scrape": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "loops/skid": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "loops/wind": {
+  "loop": true,
+  "lufs": -26.0
+ },
+ "match/countdown": {
+  "loop": false,
+  "lufs": -19.0
+ },
+ "match/go": {
+  "loop": false,
+  "lufs": -16.0
+ },
+ "match/knocked_out": {
+  "loop": false,
+  "lufs": -16.0
+ },
+ "match/line_alarm": {
+  "loop": true,
+  "lufs": -22.0
+ },
+ "match/match_win": {
+  "loop": false,
+  "lufs": -15.0
+ },
+ "match/overtime_siren": {
+  "loop": false,
+  "lufs": -17.0
+ },
+ "match/respawn": {
+  "loop": false,
+  "lufs": -22.0
+ },
+ "match/round_win": {
+  "loop": false,
+  "lufs": -16.0
+ },
+ "music/notice_bass": {
+  "loop": true,
+  "lufs": -22.5
+ },
+ "music/notice_drums": {
+  "loop": true,
+  "lufs": -21.0
+ },
+ "music/notice_guitar": {
+  "loop": true,
+  "lufs": -22.5
+ },
+ "music/notice_high": {
+  "loop": true,
+  "lufs": -22.0
+ },
+ "ui/accept": {
+  "loop": false,
+  "lufs": -23.0
+ },
+ "ui/back": {
+  "loop": false,
+  "lufs": -23.0
+ },
+ "ui/choose": {
+  "loop": false,
+  "lufs": -20.0
+ },
+ "ui/move": {
+  "loop": false,
+  "lufs": -27.0
+ },
+ "weapons/debris_1": {
+  "loop": false,
+  "lufs": -20.0
+ },
+ "weapons/debris_2": {
+  "loop": false,
+  "lufs": -20.0
+ },
+ "weapons/debris_3": {
+  "loop": false,
+  "lufs": -20.0
+ },
+ "weapons/dry_click": {
+  "loop": false,
+  "lufs": -26.0
+ },
+ "weapons/dynamite_fuse": {
+  "loop": false,
+  "lufs": -22.0
+ },
+ "weapons/explosion_1": {
+  "loop": false,
+  "lufs": -12.0
+ },
+ "weapons/explosion_2": {
+  "loop": false,
+  "lufs": -12.0
+ },
+ "weapons/explosion_3": {
+  "loop": false,
+  "lufs": -12.0
+ },
+ "weapons/pickup": {
+  "loop": false,
+  "lufs": -20.0
+ },
+ "weapons/rivet_shot_1": {
+  "loop": false,
+  "lufs": -20.0
+ },
+ "weapons/rivet_shot_2": {
+  "loop": false,
+  "lufs": -20.0
+ },
+ "weapons/rivet_shot_3": {
+  "loop": false,
+  "lufs": -20.0
+ },
+ "weapons/rivet_shot_4": {
+  "loop": false,
+  "lufs": -20.0
+ }
+}

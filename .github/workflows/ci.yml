@@ -1,0 +1,48 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  GODOT: 4.7.2-stable
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install gdtoolkit==4.8.0
+      - run: gdlint src maps tests tools
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [rules, saves, input, falls, maps, match, audio, car_model]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get Godot
+        run: |
+          file=Godot_v${GODOT}_linux.x86_64
+          base=https://github.com/godotengine/godot/releases/download/$GODOT
+          curl -sSfLO $base/$file.zip
+          curl -sSfLO $base/SHA512-SUMS.txt
+          grep " $file.zip\$" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q $file.zip && mv $file /usr/local/bin/godot
+          rm $file.zip SHA512-SUMS.txt
+      - name: Import
+        run: |
+          godot --headless --import 2>&1 | tee import.log
+          ! grep -q 'SCRIPT ERROR' import.log
+      - name: Test ${{ matrix.suite }}
+        run: |
+          set -o pipefail
+          godot --headless --fixed-fps 60 tests/run.tscn -- ${{ matrix.suite }} 2>&1 | tee test.log
+          ! grep -q 'SCRIPT ERROR' test.log
