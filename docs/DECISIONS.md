@@ -51,3 +51,15 @@ One simple licence for the whole project. Third-party assets keep theirs.
 ## 11. All sound is synthesised by script
 
 Every sound and every note comes from Python in `tools/audio/`, with no samples and no outside recordings, so there is nothing to license and any sound can be changed and rebuilt. Falls are made by material, not by map: eight materials cover 24 pieces, and a table picks one for each. Music is four race tracks in four stems that join as pieces fall, two maps to a track, and one menu track. What would change it: a listener finding a sound unconvincing that synthesis cannot fix. Then a CC0 recording may replace it, logged in `ASSETS.md`.
+
+## 12. The wrecking ball is not a physics body
+
+A heavy body on a jointed chain tugs its car about, stretches at speed and tangles. The ball carries its own momentum in script, the chain only ever pulls the ball, and it glances off its own car's tail. So braking and turning swing it the same way every time and it cannot trip its owner.
+
+## 13. Pick-ups show what they give
+
+The weapon hovers over its plate, and a row of three always offers three kinds. Choosing a lane is then a choice of weapon. The order is fixed, not random, so tests repeat.
+
+## 14. Marks on the road are low and capped
+
+Dynamite dents (9 cm lip) and set cement (13 cm) are real bumps that last the match, but no more than 14 and 8 at a time, and tests drive every car over them at full speed. They can never close a route.

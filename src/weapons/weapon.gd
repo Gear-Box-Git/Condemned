@@ -9,13 +9,18 @@ var world: Node3D
 var id: StringName
 var ammo := 1
 var cooldown := 0.4
+## The model on the car. It goes by itself when the car no longer holds this weapon.
+var rig: WeaponRig
+## True while something is under way that _running() looks after: a ball on its chain, a
+## magnet pulling. _use() is not called meanwhile. Set ammo to 0 when it is over.
+var active := false
 
 var _wait := 0.0
 var _was_down := false
 
 
 static func ids() -> Array[StringName]:
-	return [&"rivet_gun", &"dynamite"]
+	return [&"rivet_gun", &"ball_and_chain", &"wet_cement", &"dynamite", &"magnet", &"breaker"]
 
 
 static func create(weapon_id: StringName, owner_car: Car, in_world: Node3D) -> Weapon:
@@ -24,6 +29,9 @@ static func create(weapon_id: StringName, owner_car: Car, in_world: Node3D) -> W
 	w.id = weapon_id
 	w.car = owner_car
 	w.world = in_world
+	w.rig = WeaponRig.new()
+	w.rig.weapon = w
+	owner_car.add_child(w.rig)
 	return w
 
 
@@ -37,14 +45,22 @@ func _use() -> bool:
 	return true
 
 
+## Called every frame while `active`. `pressed` is true on the frame fire goes down.
+func _running(_dt: float, _pressed: bool) -> void:
+	pass
+
+
 func tick(dt: float, fire: bool) -> void:
 	_wait -= dt
-	if fire and _wait <= 0.0 and ammo > 0 and (_automatic() or not _was_down):
+	var pressed := fire and not _was_down
+	_was_down = fire
+	if active:
+		_running(dt, pressed)
+	elif fire and _wait <= 0.0 and ammo > 0 and (_automatic() or pressed):
 		if _use():
 			ammo -= 1
 			_wait = cooldown
 			Bus.weapon_fired.emit(car, id)
-	_was_down = fire
 
 
 func is_empty() -> bool:
