@@ -82,7 +82,7 @@ The piece also adds the branches and stretches its fall creates. `maps/old_town/
 - Hit cars with `Blow.strike(car, at, dir, damage, shove, spin, attacker)`. It respects the short shield after a reset, and heavy cars move less. `Blow.gap(car, point)` is the distance from the bodywork.
 - Marks on the road extend `GroundPatch`: the mesh follows the ground, and it goes when the ground under it falls. Keep them under about 15 cm so every route stays open.
 - Chip scenery with `Chips.spawn(world, at, normal, strength)`.
-- Put anything bots should drive round in the group `bot_avoid` with meta `avoid_radius`.
+- Put anything bots should drive round in the group `bot_avoid` with meta `avoid_radius`. With meta `avoid_owner` that player's bot ignores it; with `avoid_only` no other bot heeds it. `LaneWarning` uses the second to move bots out of line with a breaker or rivet gun behind them.
 - Any `RigidBody3D` in the group `magnetic` can be grabbed by a magnet. Meta `bite` is the damage it does when thrown.
 - `Bus.weapon_moment(weapon, what, at, strength)` says what happens after the trigger, for sound and rumble:
 

@@ -299,3 +299,38 @@ func test_pickups_offer_every_weapon() -> void:
 			equal(row.size(), 3, "three kinds in a row")
 	equal(seen.size(), 6, "all six are on the map")
 	await drop_match(m)
+
+
+## The same start twice: a bot with an armed car on its tail leaves that lane.
+func test_bots_leave_the_lane_of_an_armed_car() -> void:
+	for id: StringName in [&"breaker", &"rivet_gun"]:
+		var picks := []
+		for armed: bool in [false, true]:
+			var m := await make_match(5, 0, 2, &"old_town", false)
+			m.set_physics_process(false)
+			for i in 2:
+				var c := m.cars[i]
+				c.start_fresh(m.map.road_transform(m.map.start_s + 24.0 - i * 10.0, 0.0))
+				c.spot = m.map.routes.locate(c.global_position, m.map.start_s, 0)
+				c.race_s = 24.0 - i * 10.0
+				c.linear_velocity = c.forward() * 26.0
+			for i: int in [2, 3]:
+				m.cars[i].out = true
+			var chaser := m.cars[1]
+			if armed:
+				chaser.weapon = Weapon.create(id, chaser, m.world)
+			await _wait(0.05)
+			var bot: BotDriver = m.drivers[0]
+			bot._lateral = 0.0
+			bot._choose_lateral(0, [chaser] as Array[Car], m.cars[0].forward_speed)
+			picks.append(absf(bot._lateral))
+			if armed:
+				var warning := get_tree().get_nodes_in_group(&"bot_avoid").filter(
+					func(n: Node) -> bool: return n is LaneWarning)
+				equal(warning.size(), 1, "one warning for the %s" % id)
+				equal(warning[0].get_meta(&"avoid_only"), 0, "meant for the car in front alone")
+				chaser.weapon = null
+				await _wait(0.05)
+				check(not is_instance_valid(warning[0]), "the warning goes with the weapon")
+			await drop_match(m)
+		check(picks[1] > picks[0] + 0.9, "%s: moves over, %.1f m against %.1f" % [id, picks[1], picks[0]])

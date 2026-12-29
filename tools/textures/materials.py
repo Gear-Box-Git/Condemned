@@ -50,6 +50,7 @@ if __name__ == "__main__":
     surface("painted_metal", 2, blotch=0.12, runs=0.18, shine=0.45)
     surface("wood_boards", 1.96, blotch=0.35, runs=0.2)
     surface("cloth", 2, blotch=0.15, runs=0.08, shine=0.2)
+    surface("canvas", 1.4, albedo="cloth", relief="cloth", blotch=0.06, runs=0.12, shine=0.15, depth=0.5)
     surface("glass_dark", 2, blotch=0.0, runs=0.0, shine=0.7)
     surface("rubble", 3, blotch=0.3, runs=0.0)
     surface("bark", 1, blotch=0.3, runs=0.0)
@@ -60,6 +61,7 @@ if __name__ == "__main__":
         "albedo_tex": "dirt_a", "normal_tex": "dirt_n", "orm_tex": "dirt_orm", "grime_tex": "grime"})
     material("foliage", "foliage", {"albedo_tex": "foliage_a", "grime_tex": "grime"})
     material("grass", "grass", {})
+    material("bulb", "bulb", {})
     surface("chimney_brick", 4, albedo="brick_red", relief="brick", crack="chimney_cracks", tint=(216, 204, 200), blotch=0.75, runs=0.35,
             anchored="false", sooty=1.0)
     material("tumble", "tumble", {"albedo_tex": "brick_red_a", "normal_tex": "brick_n", "orm_tex": "brick_orm"})

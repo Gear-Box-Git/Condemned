@@ -64,22 +64,30 @@ The weapon hovers over its plate, and a row of three always offers three kinds. 
 
 Dynamite dents (9 cm lip) and set cement (13 cm) are real bumps that last the match, but no more than 14 and 8 at a time, and tests drive every car over them at full speed. They can never close a route.
 
-## 15. Cup points are 5, 3, 2, 0
+## 15. A crossing is two passes of one line
+
+Last Ride's road meets itself on the level. It stays one centre line: a car's place is always looked up near its last place, so the two passes never swap, and cutting across a loop gains nothing. The open points of the loops have no barriers because the wheel and the carousel come through there.
+
+## 16. The fallen wheel is solid only where it stands
+
+Its hub and cabins stop cars. The lattice overhead has no collision, so resets, which look for the road from above, cannot put a car on top of it. It fades while anyone drives beneath.
+
+## 17. Cup points are 5, 3, 2, 0
 
 Level players share the better place. The table is split by matches won, then by round points; players level on all three share the cup. Winning matters most, but a steady second place can still take a cup from someone who won once and came last after that.
 
-## 16. Short matches keep the demolition
+## 18. Short matches keep the demolition
 
 Bots fill to four by default. If someone turns bots off, two or three cars race. The player whose knockout ends the round then still gets their charge or small drop, because otherwise a two-car match would never change the map. Four-car rules are untouched.
 
-## 17. Looks unlock by medal count
+## 19. Looks unlock by medal count
 
 Bronze counts one, silver two, gold three, 24 in all. Nothing is tied to one map, so nobody is stuck behind a job they dislike. The first unlock comes with the first medal and the last with the last.
 
-## 18. The tutorial waits, but never traps
+## 20. The tutorial waits, but never traps
 
 Each step waits for the player to do the thing. If they cannot, it lets them through after 14 to 40 seconds. All three big pieces start with two charges, so the player's own charge brings one down in front of them.
 
-## 19. Old Town's job forgives a wreck
+## 21. Old Town's job forgives a wreck
 
 Two rivals ram the player, who also rams houses, so a car takes a lot. The player feels half of each blow, a fallen house mends the car, and a wreck costs a few seconds instead of the job. The clock is the only judge. Medals are 95, 65 and 45 seconds, set from a test bot that takes 45 to 63; people should check them.
