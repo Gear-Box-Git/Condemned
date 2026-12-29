@@ -20,6 +20,7 @@ func _ready() -> void:
 	match weapon.id:
 		&"rivet_gun":
 			_bolt(&"rivet_gun", roof)
+			LaneWarning.attach(self, car, 20.0)
 		&"dynamite":
 			_bolt(&"dynamite_rack", roof)
 			for i in weapon.ammo:
@@ -36,6 +37,7 @@ func _ready() -> void:
 			_bolt(&"breaker_ram", Vector3(0, y - 0.18, -h.z - 0.02))
 			_bolt(&"breaker_rod", Vector3(0, y - 0.18, -h.z - 0.22))
 			extend_ram(0.0)
+			LaneWarning.attach(self, car, 14.0)
 
 
 func _bolt(id: StringName, at: Vector3, turn := 0.0, called := &"") -> void:
@@ -66,6 +68,8 @@ func _physics_process(dt: float) -> void:
 			parts[StringName("stick%d" % i)].visible = i < weapon.ammo
 	if weapon.car.weapon == weapon:
 		return
+	for w in find_children("*", "LaneWarning", false, false):
+		w.queue_free()
 	linger -= dt
 	if linger <= 0.0 or weapon.car.out:
 		queue_free()
