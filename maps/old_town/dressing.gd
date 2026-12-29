@@ -41,7 +41,7 @@ const FAR_HOUSES := ["house_d", "house_e", "house_h", "house_i", "house_a", "hou
 const FAR_WALLS := ["", "", "brick_red", "", "brick_cream", "plaster_flaking", "", "brick_dark", "plaster_ochre"]
 
 ## Heavy or plentiful parts, drawn a quarter of the town at a time.
-const SPLIT := ["tree_a", "tree_b", "shrub", "fence", "barrel"]
+const SPLIT := ["tree_a", "tree_b", "shrub", "fence", "barrel", "tyre", "pallet"]
 
 var map: OldTown
 var line: TrackLine
@@ -188,7 +188,7 @@ func _flush() -> void:
 		var node := MultiMeshInstance3D.new()
 		node.name = key.replace("|", "_")
 		node.multimesh = mm
-		if part.begins_with("grass") or part in ["manhole", "drain"]:
+		if part.begins_with("grass") or part in ["manhole", "drain", "tyre", "pallet", "brick", "half"]:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)
 	_many.clear()
@@ -358,11 +358,12 @@ func _edge(inner: bool) -> void:
 		var at := Transform3D(Basis.looking_at(out), mid)
 		var part := "barrier" if bend else "fence"
 		var hidden := _is_taken(mid, -1.2)
-		var size := Vector3(span + 0.5, 1.7, 0.5)
+		# Taller than it looks: a car thrown off the chimney ramp must not clear it.
+		var size := Vector3(span + 0.5, 3.2, 0.5)
 		if inner and map.ball.claim_gate(null if hidden else _node("street", part).mesh, at, size):
 			s = next
 			continue
-		TownKit.add_shape(body, TownKit.box(size), at.translated(Vector3.UP * 0.85))
+		TownKit.add_shape(body, TownKit.box(size), at.translated(Vector3.UP * 1.6))
 		if not hidden:
 			if bend:
 				at = at.rotated_local(Vector3.UP, _rng.randf_range(-0.03, 0.03))
@@ -460,6 +461,8 @@ func _clump(p: Vector3) -> float:
 
 
 func _wrecks() -> void:
+	var body := TownKit.body(self, Car.LAYER_SCENERY)
+	var yards := {}
 	for w: Array in [
 		[344.0, -16.6, "saloon", 1.2],
 		[14.0, -17.5, "pickup", 0.5],
@@ -475,9 +478,14 @@ func _wrecks() -> void:
 	]:
 		var at := _beside(w[0], w[1], w[3])
 		at.origin.y = -0.03
-		var m := _place("wrecks", w[2], at)
-		_solid(m, at, Vector3(1.8, 1.4, 4.4))
+		var corner := [at.origin.x > -20.0, at.origin.z > 4.0]
+		if not yards.has(corner):
+			yards[corner] = []
+		yards[corner].append([_node("wrecks", w[2]).mesh, at])
+		TownKit.add_shape(body, TownKit.box(Vector3(1.8, 1.4, 4.4)), at.translated(Vector3.UP * 0.7))
 		_taken.append([at.origin, 2.4])
+	for corner: Array in yards:
+		TownKit.place(self, TownKit.merge(yards[corner]), Transform3D.IDENTITY)
 
 
 func _litter() -> void:

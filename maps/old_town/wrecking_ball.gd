@@ -30,6 +30,9 @@ const HALF_LANE := 3.0
 ## Where the rubble banks begin, and the wall inside them that keeps cars on the lane.
 const BANK := 3.3
 const WALL := 4.05
+## Rubble spilt over the pavement east of the way in, as (distance, metres across). It
+## keeps cars that stay on the main road from nosing into the ruins' far side.
+const APRON: Array[Vector2] = [Vector2(98.0, -9.6), Vector2(102.5, -9.8), Vector2(107.0, -11.0), Vector2(112.0, -13.3)]
 const HIT := 0.6
 const HIT_AGAIN := 2.45
 const COLLAPSE := 2.55
@@ -83,6 +86,7 @@ var _gates: Shards
 var _gate_list: Array = []
 var _gate_rest: Array[Transform3D] = []
 var _rubble: MeshInstance3D
+var _apron: MeshInstance3D
 var _bits: Node3D
 var _spill: Node3D
 var _tumble: ShaderMaterial
@@ -166,6 +170,7 @@ func _build_house() -> void:
 	_house.transform = _block
 	_house.build(chunks, AABB(Vector3(-12, -1, -12), Vector3(24, 18, 24)))
 	_house.node.name = "house_block_b"
+	_house.node.lod_bias = 0.5
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 41
 	var inverse := _block.affine_inverse()
@@ -318,7 +323,9 @@ func _lane_mesh(drawn: bool) -> ArrayMesh:
 
 
 func _build_rubble() -> void:
-	_rubble = TownKit.place(self, _lane_mesh(true), Transform3D.IDENTITY, MatLib.get_material(&"rubble"))
+	var stuff := MatLib.get_material(&"rubble")
+	_rubble = TownKit.place(self, _lane_mesh(true), Transform3D.IDENTITY, stuff)
+	_apron = TownKit.place(self, TownKit.bank(_main, APRON, 1.7, 0.85), Transform3D.IDENTITY, stuff)
 
 
 func _build_bricks() -> void:
@@ -591,6 +598,7 @@ func _build_bodies() -> void:
 					_down_body, TownKit.box(Vector3(0.7, 1.6, 2.5)), Transform3D(Basis.looking_at(_lane.tangent(u)), p)
 				)
 		u += 2.0
+	TownKit.bank_wall(_main, APRON, _down_body)
 	for side: float in [-1.0, 1.0]:
 		var stub := _block.translated_local(Vector3(side * (HALF_HOUSE.x - 0.16), 2.0, 0.0))
 		TownKit.add_shape(_down_body, TownKit.box(Vector3(0.4, 4.0, HALF_HOUSE.y * 2.0)), stub)
@@ -618,11 +626,13 @@ func _pose(t: float) -> void:
 	_tumble.set_shader_parameter(&"clock", t)
 	_bits.visible = t > 0.0
 	_spill.visible = _stage > 0 or t != 0.0
-	var rise := smoothstep(COLLAPSE + 0.5, FALL - 0.5, t)
+	var rise := smoothstep(COLLAPSE + 1.0, FALL - 0.4, t)
 	_rubble.visible = rise > 0.0
 	_rubble.transform = Transform3D(
 		Basis.from_scale(Vector3(1, maxf(rise, 0.01), 1)), Vector3.DOWN * 0.3 * (1.0 - rise)
 	)
+	_apron.visible = _rubble.visible
+	_apron.transform = _rubble.transform
 	for i in _gate_rest.size():
 		var home := _gates.homes[i]
 		var k := clampf((t - 3.3 - 0.07 * i) / 0.6, 0.0, 1.0)

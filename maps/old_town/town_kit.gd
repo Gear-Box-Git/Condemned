@@ -64,6 +64,59 @@ static func stretched(a: Vector3, b: Vector3) -> Transform3D:
 	return Transform3D(Basis(x, d, x.cross(up)), a)
 
 
+## A low bank of rubble along a path of (distance along `line`, metres across).
+static func bank(line: TrackLine, path: PackedVector2Array, half: float, height: float) -> ArrayMesh:
+	var noise := FastNoiseLite.new()
+	noise.seed = 3
+	noise.frequency = 1.1
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cols := 14
+	var spots := _along(path, 0.45)
+	for r in spots.size():
+		var at := spots[r]
+		var way := spots[mini(r + 1, spots.size() - 1)] - spots[maxi(r - 1, 0)]
+		var side := Vector2(-way.y, way.x).normalized()
+		var taper := smoothstep(0.0, 3.0, r) * smoothstep(0.0, 3.0, spots.size() - 1 - r)
+		for k in cols + 1:
+			var x := k / float(cols) * 2.0 - 1.0
+			var q := at + side * x * half
+			var p := line.point(q.x, q.y)
+			var n := noise.get_noise_2d(p.x, p.z) + 0.6 * noise.get_noise_2d(p.x * 3.1, p.z * 3.1)
+			var high := (1.0 - x * x) * (0.85 + 0.6 * n) * height * lerpf(0.4, 1.0, taper) - 0.1 + 0.12 * n
+			p.y = (0.13 if absf(q.y) > 5.8 and absf(q.y) < 9.6 else 0.0) + high
+			st.set_uv(Vector2(x * half, r * 0.45))
+			st.add_vertex(p)
+	for r in spots.size() - 1:
+		for k in cols:
+			var a := r * (cols + 1) + k
+			for i: int in [a, a + cols + 1, a + 1, a + 1, a + cols + 1, a + cols + 2]:
+				st.add_index(i)
+	st.generate_normals()
+	st.generate_tangents()
+	return st.commit()
+
+
+## The wall inside such a bank.
+static func bank_wall(line: TrackLine, path: PackedVector2Array, to: CollisionObject3D) -> void:
+	var spots := _along(path, 1.5)
+	for r in spots.size() - 1:
+		var a := line.point(spots[r].x, spots[r].y)
+		var b := line.point(spots[r + 1].x, spots[r + 1].y)
+		var mid := (a + b) * 0.5 + Vector3.UP * 1.2
+		add_shape(to, box(Vector3(0.6, 2.4, a.distance_to(b) + 0.4)), Transform3D(Basis.looking_at(b - a), mid))
+
+
+static func _along(path: PackedVector2Array, step: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in path.size() - 1:
+		var n := maxi(int(ceil(path[i].distance_to(path[i + 1]) / step)), 1)
+		for k in n:
+			out.append(path[i].lerp(path[i + 1], k / float(n)))
+	out.append(path[-1])
+	return out
+
+
 static func body(parent: Node, layer: int) -> StaticBody3D:
 	var b := StaticBody3D.new()
 	b.collision_layer = layer

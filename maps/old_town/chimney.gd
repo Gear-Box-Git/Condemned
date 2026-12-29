@@ -14,6 +14,12 @@ const RAMP_AFTER := 9.0
 const RAMP_MIN := -4.6
 const RAMP_MAX := 2.6
 const RAMP_HEIGHT := 1.9
+## Banks of spilt brick that steer a stray car back onto the ramp instead of into the
+## pocket beside it: metres past the chimney, metres across.
+const FUNNEL := [
+	[Vector2(-19.0, -13.4), Vector2(-10.5, -7.6), Vector2(-4.0, -5.5), Vector2(-1.6, -5.1)],
+	[Vector2(-19.0, 14.6), Vector2(-10.5, 5.9), Vector2(-4.0, 3.5), Vector2(-1.6, 3.1)]
+]
 const FALL := 3.4
 const MODEL := "res://maps/old_town/models/chimney.glb"
 const BITS := "res://maps/old_town/models/chimney_bits.glb"
@@ -40,8 +46,11 @@ var _down_body: StaticBody3D
 var _angles := PackedFloat32Array()
 var _parts := {}
 var _panels: Array[Array] = []
+## The panels at rest, drawn as one.
+var _lying: MeshInstance3D
 var _plug: MeshInstance3D
 var _pile: MeshInstance3D
+var _banks: Array[MeshInstance3D] = []
 var _spill: Node3D
 var _bits: Node3D
 var _brick: ShaderMaterial
@@ -120,6 +129,8 @@ func _build(map: GameMap) -> void:
 	var ramp := ramp_mesh(map.routes.main)
 	var ramp_node := RoadBuilder.add(_down_body, ramp, MatLib.get_material(&"rubble"))
 	ramp_node.get_child(0).set_meta(&"rough", true)
+	for side: Array in FUNNEL:
+		TownKit.bank_wall(map.routes.main, _funnel(side), _down_body)
 	# The pile drawn over it has the same top and proper sloping sides.
 	ramp_node.mesh = null
 	Bus.piece_impact.connect(_on_impact)
@@ -258,11 +269,28 @@ func _build_art(line: TrackLine) -> void:
 	_pile.mesh = _pile_mesh(line)
 	_pile.material_override = MatLib.get_material(&"rubble")
 	add_child(_pile)
+	for side: Array in FUNNEL:
+		var bank := TownKit.bank(line, _funnel(side), 1.5, 0.8)
+		_banks.append(TownKit.place(self, bank, Transform3D.IDENTITY, MatLib.get_material(&"rubble")))
+	var lying := []
+	for p in _panels:
+		lying.append([(p[0] as MeshInstance3D).mesh, frame * (p[2] as Transform3D)])
+	_lying = TownKit.place(self, TownKit.merge(lying), Transform3D.IDENTITY)
+	for i in _lying.mesh.get_surface_count():
+		var id := StringName(_lying.mesh.surface_get_material(i).resource_name)
+		_lying.set_surface_override_material(i, _brick if id == &"chimney_brick" else MatLib.get_material(id))
 	_bits = Node3D.new()
 	add_child(_bits)
 	_spill = Node3D.new()
 	add_child(_spill)
 	_scatter_bits(line, rng)
+
+
+func _funnel(side: Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p: Vector2 in side:
+		out.append(Vector2(s + p.x, p.y))
+	return out
 
 
 ## Curved slabs end up against the broken ends, clear of the lane over the top.
@@ -322,7 +350,9 @@ func _pose_art(t: float) -> void:
 	for id: String in _parts:
 		(_parts[id] as Node3D).transform = frame * _section_pose(id, t)
 	var a := angle_at(t)
+	_lying.visible = t >= FALL
 	for p in _panels:
+		(p[0] as Node3D).visible = t < FALL
 		var middle: Vector3 = p[1]
 		var rest: Transform3D = p[2]
 		var u := clampf((t - p[4]) / (p[3] - p[4]), 0.0, 1.0)
@@ -337,6 +367,9 @@ func _pose_art(t: float) -> void:
 	var rise := smoothstep(FALL - 0.16, FALL, t)
 	_pile.visible = rise > 0.0
 	_pile.scale.y = maxf(rise, 0.01)
+	for bank in _banks:
+		bank.visible = _pile.visible
+		bank.scale.y = _pile.scale.y
 	_bits.visible = t > 0.0
 	_tumble.set_shader_parameter(&"clock", t)
 
