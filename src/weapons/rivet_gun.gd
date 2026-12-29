@@ -1,5 +1,6 @@
 extends Weapon
-## Quick weak shots straight ahead. Counter: swerve, or put another car in between.
+## Quick weak shots straight ahead. Stray ones chip the scenery. Counter: swerve, or put
+## another car in between.
 
 const RANGE := 45.0
 const DAMAGE := 0.045
@@ -28,9 +29,15 @@ func _use() -> bool:
 		end = hit.position
 		var target := hit.collider as Car
 		if target:
-			target.take_hit(hit.position, dir, DAMAGE, car.player)
-			target.apply_impulse(dir * target.mass * 0.25, hit.position - target.global_position)
-	Tracer.spawn(world, from, end, not hit.is_empty())
+			Blow.strike(target, hit.position, dir, DAMAGE, dir * 0.25, 0.0, car.player)
+		else:
+			Chips.spawn(world, hit.position, hit.normal, 0.35)
+			Bus.weapon_moment.emit(id, &"chip", hit.position, 0.35)
+	# The shot is aimed from bonnet height but is seen to leave the barrel.
+	var muzzle := car.global_transform * (car.visual.weapon_mount() + Vector3(0, 0.34, -1.0))
+	Tracer.spawn(world, muzzle, end, not hit.is_empty())
+	Fx.flash(world, muzzle, 0.5)
+	rig.recoil = 1.0
 	return true
 
 

@@ -1,61 +1,94 @@
 class_name WeaponPickup
 extends Area3D
-## A crate on the road that hands over a weapon, then comes back a few seconds later.
+## A plate in the road with a weapon hovering over it: what you see is what you get. The
+## next one comes a few seconds after it is taken.
 
 const RESPAWN_SECONDS := 4.0
 
+var offer: StringName
+
 var _wait := 0.0
-var _box: Node3D
-var _count := 0
+var _slot := 0
+var _taken := 0
+var _round := 0
+var _show: Node3D
+var _halo: MeshInstance3D
+
+static var _halo_mesh: Mesh
 
 
 func _ready() -> void:
 	collision_layer = 0
 	collision_mask = Car.LAYER_CAR
+	_slot = get_tree().get_nodes_in_group(&"pickups").size()
+	add_to_group(&"pickups")
 	var shape := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()
 	sphere.radius = 1.7
 	shape.shape = sphere
 	shape.position.y = 0.8
 	add_child(shape)
-	_box = _build_crate()
-	add_child(_box)
+	add_child(WeaponArt.part(&"pallet"))
+	_halo = MeshInstance3D.new()
+	_halo.mesh = _ring()
+	_halo.position.y = 0.09
+	_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_halo)
+	Bus.round_started.connect(_on_round)
+	_stock()
 
 
-func _build_crate() -> Node3D:
-	var root := Node3D.new()
-	var m := MeshInstance3D.new()
-	var b := BoxMesh.new()
-	b.size = Vector3(0.9, 0.7, 0.9)
-	m.mesh = b
-	m.position.y = 0.75
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("d9a21b")
-	mat.metallic = 0.3
-	mat.roughness = 0.55
-	mat.emission_enabled = true
-	mat.emission = Color("ffb000")
-	mat.emission_energy_multiplier = 0.35
-	m.material_override = mat
-	root.add_child(m)
-	return root
+## The order follows from the slot, the round and how often it was taken, so the same
+## driving always gives the same weapons and a row of three always offers three kinds.
+func _stock() -> void:
+	var ids := Weapon.ids()
+	offer = ids[(_slot + _slot / 6 * 3 + _taken * 5 + _round * 2) % ids.size()]
+	if _show:
+		_show.queue_free()
+	_show = WeaponArt.display(offer)
+	_show.position.y = 1.0
+	add_child(_show)
+
+
+func _on_round(number: int, _decider: bool) -> void:
+	_round = number - 1
+	_taken = 0
+	_wait = 0.0
+	_stock()
 
 
 func _physics_process(dt: float) -> void:
-	_wait -= dt
-	_box.visible = _wait <= 0.0
-	_box.rotate_y(dt * 1.5)
+	if _wait > 0.0:
+		_wait -= dt
+		if _wait <= 0.0:
+			_stock()
+	_show.visible = _wait <= 0.0
+	_halo.visible = _show.visible
+	_show.rotate_y(dt * 1.6)
 	if _wait > 0.0:
 		return
 	for body in get_overlapping_bodies():
 		var car := body as Car
 		if car == null or car.out or car.weapon != null:
 			continue
-		var ids := Weapon.ids()
-		# Alternates by crate use, so a replay with the same driving gives the same weapons.
-		_count += 1
-		var pick := ids[(_count + int(global_position.x)) % ids.size()]
-		car.weapon = Weapon.create(pick, car, get_parent().get(&"world"))
+		car.weapon = Weapon.create(offer, car, get_parent().get(&"world"))
+		_taken += 1
 		_wait = RESPAWN_SECONDS
-		Bus.weapon_picked.emit(car, pick)
+		Bus.weapon_picked.emit(car, offer)
 		return
+
+
+## A glowing edge, so a pick-up can be seen from the back of the pack.
+static func _ring() -> Mesh:
+	if _halo_mesh == null:
+		var t := TorusMesh.new()
+		t.inner_radius = 0.86
+		t.outer_radius = 0.96
+		t.rings = 24
+		t.ring_segments = 6
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = Color(1.25, 0.6, 0.04)
+		t.material = m
+		_halo_mesh = t
+	return _halo_mesh

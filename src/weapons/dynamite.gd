@@ -1,6 +1,6 @@
 extends Weapon
 ## Dropped behind, two second fuse, leaves a dent in the road. Counter: see it and steer
-## round it, or shove its owner back over it.
+## round it, shove its owner back over it, or pick it up with a magnet.
 
 
 func _init() -> void:
@@ -15,6 +15,7 @@ func _use() -> bool:
 	stick.global_position = car.global_position - car.forward() * 3.2 + Vector3.UP * 0.4
 	stick.linear_velocity = car.linear_velocity * 0.25
 	stick.reset_physics_interpolation()
+	Bus.weapon_moment.emit(id, &"land", stick.global_position, 0.5)
 	return true
 
 

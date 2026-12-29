@@ -47,3 +47,15 @@ This repository uses SHA-256 object names. Older `actions/checkout` versions fai
 ## 10. MIT for code and original assets
 
 One simple licence for the whole project. Third-party assets keep theirs.
+
+## 11. The wrecking ball is not a physics body
+
+A heavy body on a jointed chain tugs its car about, stretches at speed and tangles. The ball carries its own momentum in script, the chain only ever pulls the ball, and it glances off its own car's tail. So braking and turning swing it the same way every time and it cannot trip its owner.
+
+## 12. Pick-ups show what they give
+
+The weapon hovers over its plate, and a row of three always offers three kinds. Choosing a lane is then a choice of weapon. The order is fixed, not random, so tests repeat.
+
+## 13. Marks on the road are low and capped
+
+Dynamite dents (9 cm lip) and set cement (13 cm) are real bumps that last the match, but no more than 14 and 8 at a time, and tests drive every car over them at full speed. They can never close a route.
