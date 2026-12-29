@@ -8,11 +8,12 @@ const MODELS := "res://maps/old_town/models/%s.glb"
 static var _parts := {}
 
 
-## Every mesh in a model file by name, wearing the shared materials.
+## Every mesh in a model file by name, wearing the shared materials. `file` is one of Old
+## Town's or a full path.
 static func parts(file: String) -> Dictionary:
 	if not _parts.has(file):
 		var found := {}
-		var root := (load(MODELS % file) as PackedScene).instantiate()
+		var root := (load(file if file.begins_with("res://") else MODELS % file) as PackedScene).instantiate()
 		for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 			for i in m.mesh.get_surface_count():
 				var id := StringName(m.mesh.surface_get_material(i).resource_name)

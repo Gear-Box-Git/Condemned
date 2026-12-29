@@ -1,13 +1,15 @@
 extends TestSuite
 ## Plays bot matches and prints one JSON line of numbers for tuning. Not a pass/fail test.
-## godot --headless --fixed-fps 60 tests/balance.tscn -- SEED SKILL MINUTES
+## godot --headless --fixed-fps 60 tests/balance.tscn -- SEED SKILL MINUTES MAP
 
 
 func _ready() -> void:
 	runner = self
 	var a := OS.get_cmdline_user_args()
 	var seed_value := int(a[0]) if a.size() > 0 else 1
-	var m := await make_match(seed_value, 0, int(a[1]) if a.size() > 1 else 1)
+	var m := await make_match(
+		seed_value, 0, int(a[1]) if a.size() > 1 else 1, StringName(a[3]) if a.size() > 3 else &"old_town"
+	)
 	var limit := 3600.0 * (float(a[2]) if a.size() > 2 else 8.0)
 	var n := {
 		"racing": 0, "spread": 0.0, "passes": 0, "airborne": 0, "drift": 0, "off_view": 0,

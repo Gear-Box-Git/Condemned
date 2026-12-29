@@ -3,10 +3,11 @@ extends SmallDrop
 ## A board on a gallows post beside the road. Its chains give, it swings out, turns over
 ## and lies flat on the asphalt, thin enough to drive across.
 
-const MODEL := "res://maps/old_town/models/drops.glb"
 const HANG_HEIGHT := 5.3
 const HANG_OUT := 2.0
 
+## Another map may bring its own, with the same node names.
+var model := "res://maps/old_town/models/drops.glb"
 var _board: MeshInstance3D
 var _from := Transform3D.IDENTITY
 var _to := Transform3D.IDENTITY
@@ -24,7 +25,7 @@ func setup(map: GameMap, sign_name: String, label: String, s: float, side: float
 	at = line.point(s, lateral)
 	at.y = 0.1
 	var facing := Basis.looking_at(-out)
-	var root := (load(MODEL) as PackedScene).instantiate()
+	var root := (load(model) as PackedScene).instantiate()
 	MatLib.apply(root)
 	for part: String in ["sign_post", sign_name]:
 		var m := root.find_child(part) as MeshInstance3D
