@@ -98,7 +98,7 @@ func _corner_speed(line: TrackLine, s: float, speed: float) -> float:
 	while d < reach:
 		var k := absf(line.curvature(s + d, 9.0))
 		if k > 0.004:
-			var v := sqrt(car.spec.grip * 0.92 / k)
+			var v := sqrt(car.spec.grip * 0.84 / k)
 			# Room to brake before getting there.
 			best = minf(best, sqrt(v * v + 2.0 * car.spec.brake * 0.45 * maxf(d - 3.0, 0.0)))
 		d += 4.0
@@ -107,7 +107,10 @@ func _corner_speed(line: TrackLine, s: float, speed: float) -> float:
 
 func _choose_branch(mask: int) -> void:
 	if _branch >= 0:
-		if not map.routes.branches[_branch].is_open(mask):
+		var on := map.routes.branches[_branch]
+		var past := map.routes.main.delta(on.s_from, car.spot.s)
+		# Closed again, or shoved past the turning: stay on the road.
+		if not on.is_open(mask) or (car.spot.branch != _branch and past > 14.0):
 			_branch = -1
 		return
 	for i in map.routes.branches.size():
@@ -188,6 +191,8 @@ func _tempting(at: float, s: float, look: float, rivals: Array[Car]) -> float:
 func _hazard_cost(p: Vector3) -> float:
 	var cost := 0.0
 	for h: Node3D in map.get_tree().get_nodes_in_group(&"bot_avoid"):
+		if h.get_meta(&"avoid_owner", -1) == car.player:
+			continue
 		var d := h.global_position.distance_to(p)
 		var r: float = h.get_meta(&"avoid_radius", 2.5)
 		if d < r + 1.2:

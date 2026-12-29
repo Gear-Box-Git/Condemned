@@ -178,7 +178,7 @@ func _track_progress() -> void:
 		lead = maxf(lead, c.race_s)
 	# Pack aid: the further back, the stronger the tow. Same for humans and bots.
 	for c in live():
-		c.boost = 1.0 + 0.12 * clampf((lead - c.race_s - 2.0) / 24.0, 0.0, 1.0)
+		c.boost = 1.0 + 0.14 * clampf((lead - c.race_s - 1.0) / 18.0, 0.0, 1.0)
 
 
 func _advance_line(dt: float) -> void:
