@@ -24,7 +24,7 @@ var spot := RouteMap.Spot.new()
 ## Distance raced, never wrapped; negative on the grid.
 var race_s := 0.0
 var out := false
-## Pack aid and slipstream, 1.0 to about 1.1. Same rule for humans and bots.
+## Pack aid for pace and grip, 1.0 to 1.18. Same rule for humans and bots.
 var boost := 1.0
 var controls_locked := true
 var shield := 0.0
@@ -202,7 +202,7 @@ func _drive(dt: float) -> void:
 		push -= forward_speed * 1.6 * drag_factor
 
 	# Across it
-	var grip := spec.grip * damage.grip_factor()
+	var grip := spec.grip * damage.grip_factor() * boost
 	grip *= 1.0 - slick
 	if on_rough:
 		grip *= spec.rough_grip
