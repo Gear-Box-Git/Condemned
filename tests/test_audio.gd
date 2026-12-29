@@ -130,6 +130,8 @@ func test_no_clipping_and_no_silence() -> void:
 func test_polyphony_cap() -> void:
 	var was: bool = Sfx.silent
 	Sfx.silent = false
+	# Sounds play in real time. Hold the mixer, or a short one ends before a busy machine counts it.
+	AudioServer.lock()
 	for event: StringName in [&"metal_light", &"explosion", &"ui_move"]:
 		var cap: int = SoundBank.EVENTS[event][3]
 		for i in cap + 5:
@@ -144,6 +146,7 @@ func test_polyphony_cap() -> void:
 				Sfx.play(event, Vector3.ZERO)
 	Sfx.play(&"collapse", Vector3.ZERO)
 	equal(Sfx.count(&"collapse"), 1, "collapse gets a player")
+	AudioServer.unlock()
 	Sfx.play(&"no_such_sound")
 	for p: Node in Sfx._flat + Sfx._world:
 		p.stop()
