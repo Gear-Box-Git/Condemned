@@ -5,6 +5,10 @@ extends Node3D
 
 enum Phase { IDLE, COUNTDOWN, RACING, ROUND_OVER, MATCH_OVER }
 
+## Play is over. `result` has mode, map_id, winner (-1 for none) and points; solo jobs add
+## medal (0 to 3), score and best.
+signal finished(result: Dictionary)
+
 const ROUND_SECONDS := 40.0
 const CHOICE_SECONDS := 5.0
 const OVER_SECONDS := 3.6
@@ -70,6 +74,11 @@ func setup(for_config: GameConfig) -> void:
 			pick.global_position = map.road_transform(spot.x, spot.y, 0.0).origin
 			_pickups.append(pick)
 	Bus.panel_lost.connect(_on_panel_lost)
+
+
+## Whether the HUD draws the row of scores.
+func shows_scores() -> bool:
+	return true
 
 
 func start_match() -> void:
@@ -153,6 +162,10 @@ func _physics_process(dt: float) -> void:
 				if rules.match_winner >= 0:
 					phase = Phase.MATCH_OVER
 					Bus.match_ended.emit(rules.match_winner, rules.points)
+					finished.emit({
+						"mode": config.mode, "map_id": config.map_id,
+						"winner": rules.match_winner, "points": rules.points.duplicate()
+					})
 				else:
 					_begin_round()
 
