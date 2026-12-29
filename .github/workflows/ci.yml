@@ -25,7 +25,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+<<<<<<< HEAD
         suite: [rules, saves, input, falls, maps, match, audio, car_model, weapons, modes, old_town_job, top_deck, top_deck_job]
+=======
+        suite: [rules, saves, input, falls, maps, match, audio, car_model, weapons, top_deck, modes, old_town_job]
+>>>>>>> c22583333dbdd64573ef2e1861211a216f19c998ae8a3b93e448f3614ef88421
     steps:
       - uses: actions/checkout@v7
       - name: Get Godot
