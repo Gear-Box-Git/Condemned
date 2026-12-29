@@ -94,4 +94,4 @@ Each step waits for the player to do the thing. If they cannot, it lets them thr
 
 ## 22. Old Town's job forgives a wreck
 
-Two rivals ram the player, who also rams houses, so a car takes a lot. The player feels half of each blow, a fallen house mends the car, and a wreck costs a few seconds instead of the job. The clock is the only judge. Medals are 95, 65 and 45 seconds, set from a test bot that takes 45 to 63; people should check them.
+Two rivals ram the player, who also rams houses, so a car takes a lot. The player feels half of each blow, a fallen house mends the car, and a wreck costs a few seconds instead of the job. The clock is the only judge. Medals are 95, 65 and 45 seconds, set around a test bot that takes 34 to 54 over 12 seeds (gold in 9); people should check them.
