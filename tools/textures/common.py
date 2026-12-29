@@ -131,12 +131,14 @@ def write_set(name, albedo, height, rough, metres, mask=None, ao=None, strength=
     """albedo + normal + orm (R occlusion, G roughness, B tint mask)."""
     if ao is None:
         ao = cavity(height)
+    # A real mask must stay sharp: lossy files halve the resolution of colour differences.
+    sharp = mask is not None
     if mask is None:
         mask = np.ones_like(height)
     if albedo is not None:
         write(name + "_a", albedo, 88)
     write(name + "_n", normal(height, metres, strength), 90, True)
-    write(name + "_orm", np.stack([ao, rough, mask], -1), 82)
+    write(name + "_orm", np.stack([ao, rough, mask], -1), 82, lossless=sharp)
 
 
 def bond(shape, across, rows, seed, joint, jitter=0.1, wob=0.0, offset=0.5):

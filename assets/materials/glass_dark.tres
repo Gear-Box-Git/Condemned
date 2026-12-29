@@ -15,5 +15,5 @@ shader_parameter/orm_tex = ExtResource("3")
 shader_parameter/grime_tex = ExtResource("4")
 shader_parameter/metres = 2.0
 shader_parameter/blotch = 0.0
-shader_parameter/runs = 0.12
+shader_parameter/runs = 0.0
 shader_parameter/shine = 0.7

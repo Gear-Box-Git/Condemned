@@ -90,7 +90,20 @@ func _stand_in(i: int, piece_title: String) -> DemolitionPiece:
 
 
 func _add_drops() -> void:
-	pass
+	# [node, label, distance, side of the road, lane it ends in]
+	for d: Array in [
+		["sign_key", "Locksmith sign", 58.0, 1.0, 2.6], ["sign_boot", "Cobbler sign", 236.0, 1.0, 2.4],
+		["sign_cup", "Tea room sign", 304.0, -1.0, -2.6]
+	]:
+		var board := ShopSign.new()
+		add_child(board)
+		board.setup(self, d[0], d[1], d[2], d[3], d[4])
+		small_drops.append(board)
+	for d: Array in [["Drum, straight", 84.0, -1.0, -3.2], ["Drum, east bend", 170.0, 1.0, 3.1], ["Drum, west bend", 330.0, -1.0, -3.0]]:
+		var drum := OilDrum.new()
+		add_child(drum)
+		drum.setup(self, d[0], d[1], d[2], d[3])
+		small_drops.append(drum)
 
 
 ## Plain blocks, only used until the dressing exists.

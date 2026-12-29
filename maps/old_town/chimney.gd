@@ -375,6 +375,9 @@ func _scatter_bits(line: TrackLine, rng: RandomNumberGenerator) -> void:
 		p.y += maxf(_pile_height(along, lat), 0.0 if absf(lat) < 5.6 else 0.12) + (0.02 if in_lane else 0.06)
 		var t0 := FALL - rng.randf_range(0.0, 0.14)
 		var from := frame * Vector3(rng.randf_range(-1.6, 1.6), rng.randf_range(0.6, 3.0), BASE_OFFSET - clampf(lat, -4.6, 2.6))
+		if i % 2 == 0:  # half of it is already raining down as the back breaks
+			t0 = rng.randf_range(2.85, 3.2)
+			from = frame * (_rigid(rng.randf_range(17.0, 23.5), angle_at(t0)) + Vector3(rng.randf_range(-1.9, 1.9), rng.randf_range(-1.5, 1.0), 0))
 		_add_bit(lists[kind], rng, p, from, t0, 0.22 + from.distance_to(p) * 0.06 + rng.randf() * 0.35)
 	# Bricks shaken out of the joints while it is still in the air.
 	for i in 420:

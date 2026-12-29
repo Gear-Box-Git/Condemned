@@ -16,7 +16,7 @@ def material(name, shader, textures, **params):
         out.append('shader_parameter/%s = ExtResource("%d")' % (key, i))
     for k, v in params.items():
         if isinstance(v, tuple):
-            v = "Color(%s, 1)" % ", ".join("%g" % (c / 255.0) for c in v)
+            v = "Color(%s, 1)" % ", ".join("%.4g" % (c / 255.0) for c in v)
         out.append("shader_parameter/%s = %s" % (k, v))
     with open(os.path.join(HERE, name + ".tres"), "w") as f:
         f.write("\n".join(out) + "\n")
@@ -43,14 +43,14 @@ if __name__ == "__main__":
     surface("plaster_ochre", 4, albedo="brick_red", coat=(0.55, (206, 172, 122)), **wall)
     surface("stone_trim", 2, blotch=0.3, runs=0.45)
     surface("kerb", 2, blotch=0.25, runs=0.0)
-    surface("paving", 4, blotch=0.45, runs=0.0)
+    surface("paving", 4, tint=(255, 250, 240), blotch=0.4, runs=0.0)
     surface("concrete", 3, blotch=0.4, runs=0.4, splash=0.3)
     surface("roof_felt", 4, blotch=0.5, runs=0.0)
     surface("rust_metal", 2, blotch=0.3, runs=0.2, metal=0.15)
-    surface("painted_metal", 2, blotch=0.25, runs=0.35, shine=0.45)
+    surface("painted_metal", 2, blotch=0.12, runs=0.18, shine=0.45)
     surface("wood_boards", 1.96, blotch=0.35, runs=0.2)
-    surface("cloth", 2, blotch=0.3, runs=0.2, shine=0.2)
-    surface("glass_dark", 2, blotch=0.0, runs=0.12, shine=0.7)
+    surface("cloth", 2, blotch=0.15, runs=0.08, shine=0.2)
+    surface("glass_dark", 2, blotch=0.0, runs=0.0, shine=0.7)
     surface("rubble", 3, blotch=0.3, runs=0.0)
     surface("bark", 1, blotch=0.3, runs=0.0)
     material("asphalt", "asphalt", {
@@ -60,6 +60,6 @@ if __name__ == "__main__":
         "albedo_tex": "dirt_a", "normal_tex": "dirt_n", "orm_tex": "dirt_orm", "grime_tex": "grime"})
     material("foliage", "foliage", {"albedo_tex": "foliage_a", "grime_tex": "grime"})
     material("grass", "grass", {})
-    surface("chimney_brick", 4, albedo="brick_red", relief="brick", crack="chimney_cracks", blotch=0.45, runs=0.35,
+    surface("chimney_brick", 4, albedo="brick_red", relief="brick", crack="chimney_cracks", tint=(216, 204, 200), blotch=0.75, runs=0.35,
             anchored="false", sooty=1.0)
     material("tumble", "tumble", {"albedo_tex": "brick_red_a", "normal_tex": "brick_n", "orm_tex": "brick_orm"})

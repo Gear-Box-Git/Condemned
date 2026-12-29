@@ -225,13 +225,12 @@ def wreck(kind, colour, seed):
     return g
 
 
-def barrel(colour, name):
+def barrel(colour):
     g = Geo(5)
     prof = [(0.0, 0.0), (0.285, 0.0), (0.295, 0.02), (0.285, 0.04), (0.285, 0.28), (0.302, 0.3), (0.285, 0.32), (0.285, 0.57),
             (0.302, 0.59), (0.285, 0.61), (0.285, 0.85), (0.297, 0.87), (0.285, 0.885), (0.27, 0.885), (0.27, 0.86), (0.0, 0.86)]
     g.lathe(PAINT, prof, 18, (0, -0.44, 0), colour, False)
     g.lathe("rust_metal", [(0.04, 0.42), (0.04, 0.45), (0.0, 0.45)], 8, (0.14, 0, 0.05))
-    del name
     return g
 
 
@@ -259,16 +258,16 @@ def fence():
     g = Geo(7)
     r = g.r
     for x in (-1.95, 0, 1.95):
-        g.box("wood_boards", (x, 1.0, -0.07), (0.1, 2.1, 0.1), None, lin(150, 124, 98))
+        g.box("wood_boards", (x, 1.0, -0.07), (0.1, 2.1, 0.1), None, lin(180, 162, 140))
     for y in (0.4, 1.6):
-        g.box("wood_boards", (0, y, -0.03), (4.0, 0.1, 0.05), None, lin(150, 124, 98))
+        g.box("wood_boards", (0, y, -0.03), (4.0, 0.1, 0.05), None, lin(180, 162, 140))
     x = -1.95
     while x < 1.85:
         w = r.uniform(0.15, 0.2)
         if r.random() > 0.08:
             h = r.uniform(1.75, 2.05)
             g.box("wood_boards", (x + w / 2, h / 2 + 0.05, 0.015), (w - 0.012, h, 0.025), rot((0, 0, 1), r.normal(0, 0.012)),
-                  lin(*(np.array([176, 156, 132]) * r.uniform(0.75, 1.15))))
+                  lin(*(np.array([204, 192, 176]) * r.uniform(0.75, 1.15))))
         x += w
     return g
 
@@ -338,6 +337,7 @@ def hydrant():
 def make_all():
     return {
         "lamp": {"lamp": lamp()},
+        "drops": drops(),
         "plants": {
             "tree_a": tree(21, 7.0, 330, 1.15), "tree_b": tree(24, 5.6, 270, 1.05), "shrub": shrub(23, 0.95, 46),
             "grass_a": grass(31, 24, 0.42, 0.26, 0.6), "grass_b": grass(32, 15, 0.62, 0.18, 0.85),
@@ -347,7 +347,78 @@ def make_all():
             "pickup": wreck("pickup", lin(158, 146, 122), 42),
         },
         "street": {
-            "barrel": barrel(lin(86, 100, 104), "barrel"), "dumpster": dumpster(), "fence": fence(), "tyre": tyre(),
+            "barrel": barrel(lin(86, 100, 104)), "dumpster": dumpster(), "fence": fence(), "tyre": tyre(),
             "pallet": pallet(), "crate": crate(), "manhole": manhole(), "drain": drain(), "hydrant": hydrant(),
         },
     }
+
+
+def _plate(g, outline, z, colour):
+    """A flat cut-out from an (x, y) outline, facing away from the board."""
+    bm = bmesh.new()
+    front = [bm.verts.new((x, y, z)) for x, y in outline]
+    f = bm.faces.new(front)
+    bmesh.ops.triangulate(bm, faces=[f])
+    bm.normal_update()
+    if sum(q.normal.z for q in bm.faces) * z < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+    bm.normal_update()
+    g.add_bmesh(bm, PAINT, colour)
+    bm.free()
+
+
+def _round(cx, cy, r, n=18, a0=0.0, a1=2 * np.pi):
+    return [(cx + np.cos(a) * r, cy + np.sin(a) * r) for a in np.linspace(a0, a1, n, endpoint=a1 - a0 < 6.2)]
+
+
+ICONS = {
+    # Key, boot and cup: what the shop sold, no names needed.
+    "sign_key": (lin(46, 76, 128), [
+        _round(-0.52, 0.0, 0.3), [(-0.26, -0.06), (0.8, -0.06), (0.8, 0.06), (-0.26, 0.06)],
+        [(0.46, -0.32), (0.58, -0.32), (0.58, 0.0), (0.46, 0.0)], [(0.66, -0.26), (0.8, -0.26), (0.8, 0.0), (0.66, 0.0)]]),
+    "sign_boot": (lin(142, 50, 38), [
+        [(-0.36, 0.48), (-0.40, -0.14), (-0.42, -0.40), (0.60, -0.40), (0.62, -0.22), (0.44, -0.10), (0.12, -0.02), (0.06, 0.48)],
+        [(-0.44, -0.50), (0.64, -0.50), (0.64, -0.43), (-0.44, -0.43)]]),
+    "sign_cup": (lin(40, 92, 66), [
+        [(-0.55, 0.22), (-0.44, -0.2), (-0.26, -0.36), (0.18, -0.36), (0.36, -0.2), (0.47, 0.22)],
+        _round(0.44, 0.0, 0.26, 10, -1.4, 1.5) + _round(0.44, 0.0, 0.16, 10, -1.4, 1.5)[::-1],
+        [(-0.62, -0.5), (0.54, -0.5), (0.46, -0.41), (-0.54, -0.41)]]),
+}
+
+
+def sign(name):
+    """A framed board, 2.4 by 1.5 m, centred on the origin and facing +Z and -Z."""
+    colour, shapes = ICONS[name]
+    g = Geo(51)
+    cream = lin(226, 208, 168)
+    g.box(PAINT, (0, 0, 0), (2.3, 1.4, 0.07), None, colour)
+    for y in (-0.72, 0.72):
+        g.box(PAINT, (0, y, 0), (2.44, 0.09, 0.13), None, IRON)
+    for x in (-1.18, 1.18):
+        g.box(PAINT, (x, 0, 0), (0.09, 1.44, 0.13), None, IRON)
+    for z, flip in ((0.045, 1), (-0.045, -1)):
+        for sh in shapes:
+            _plate(g, [(x * 1.12 * flip, y * 1.12) for x, y in sh], z, cream)
+        for y in (-0.62, 0.62):
+            g.box(PAINT, (0, y, z), (2.1, 0.025, 0.006), None, cream)
+    for x in (-0.8, 0.8):
+        g.box(PAINT, (x, 0.82, 0), (0.05, 0.14, 0.05), None, IRON)
+    return g
+
+
+def sign_post():
+    """Gallows post: the arm reaches along -Z and the board hangs 5.3 m up, 2 m out."""
+    g = Geo(52)
+    g.lathe(PAINT, [(0.2, 0.0), (0.2, 0.15), (0.12, 0.25), (0.1, 6.4), (0.13, 6.42), (0.0, 6.6)], 10, (0, 0, 0), IRON)
+    g.box(PAINT, (0, 6.2, -1.6), (0.09, 0.09, 3.3), None, IRON)
+    g.tube(PAINT, [(0, 5.1, 0), (0, 5.75, -0.35), (0, 6.17, -1.1)], 0.035, 6, IRON, False)
+    for z in (-1.2, -2.8):
+        g.box(PAINT, (0, 6.1, z), (0.04, 0.16, 0.04), None, IRON)
+    return g
+
+
+def drops():
+    out = {name: sign(name) for name in ICONS}
+    out["sign_post"] = sign_post()
+    out["drum"] = barrel(lin(150, 62, 44))
+    return out

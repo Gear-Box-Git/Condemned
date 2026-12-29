@@ -80,7 +80,7 @@ def paving():
     sand = -0.008 + (grit - 0.5) * 0.005 + (lump - 0.5) * 0.007
     height = mix(sand, top, face)
     ao = cavity(height, (3, 10, 24), 90)
-    a, b, c, e = rgb(158, 151, 139), rgb(176, 167, 150), rgb(134, 131, 127), rgb(170, 148, 128)
+    a, b, c, e = rgb(178, 171, 158), rgb(196, 187, 170), rgb(152, 149, 145), rgb(190, 168, 146)
     tone = r.random(count)[i]
     col = mix(solid(sh, a), solid(sh, b), tone)
     col = mix(col, solid(sh, c), (r.random(count) < 0.22)[i] * 0.8)

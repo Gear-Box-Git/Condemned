@@ -152,22 +152,22 @@ def sash(s, h, frame, r):
 def boarded(s, h, r):
     x0, x1, y0, y1 = h
     if s.g.far:
-        s.rect(WOOD, x0 - 0.05, x1 + 0.05, y0 + 0.05, y1 - 0.05, 0.02, lin(176, 142, 106))
+        s.rect(WOOD, x0 - 0.05, x1 + 0.05, y0 + 0.05, y1 - 0.05, 0.02, lin(196, 172, 142))
         return
     s.rect(GLASS, x0, x1, y0, y1, -0.19, (0.25, 0.25, 0.26, 1))
     if r.random() < 0.3:  # one sheet of ply
-        c = lin(*(np.array([188, 146, 104]) * r.uniform(0.8, 1.1)))
+        c = lin(*(np.array([206, 176, 142]) * r.uniform(0.8, 1.1)))
         s.box(WOOD, x0 - 0.06, x1 + 0.06, y0 + 0.05, y1 - r.uniform(0, 0.3), 0.0, 0.035, c, "k", r.normal(0, 0.015))
         return
     y = y0 + r.uniform(0.06, 0.2)
     while y < y1 - 0.12:
         hgt = r.uniform(0.17, 0.25)
-        c = lin(*(np.array([186, 150, 112]) * r.uniform(0.75, 1.15)))
+        c = lin(*(np.array([204, 180, 150]) * r.uniform(0.75, 1.15)))
         over = r.uniform(0.02, 0.16)
         s.box(WOOD, x0 - over, x1 + r.uniform(0.02, 0.16), y, y + hgt, 0.0, 0.03 + r.random() * 0.03, c, "k", r.normal(0, 0.05))
         y += hgt + r.uniform(0.02, 0.24)
     if r.random() < 0.45:
-        c = lin(170, 134, 98)
+        c = lin(196, 172, 144)
         s.box(WOOD, (x0 + x1) / 2 - 0.1, (x0 + x1) / 2 + 0.1, y0 - 0.1, y1 + 0.1, 0.05, 0.085, c, "k", r.choice([-1, 1]) * 0.5)
 
 
@@ -428,7 +428,7 @@ def water_tank(g, at, r, size=1.0):
         d0, d1 = v3(np.sin(a0), 0, np.cos(a0)), v3(np.sin(a1), 0, np.cos(a1))
         c = v3(x, b, z)
         tone = r.uniform(0.7, 1.12)
-        col = lin(*(np.array([186, 124, 78]) * tone))
+        col = lin(*(np.array([200, 144, 100]) * tone))
         o = r.random() * 5
         uv = [(o, 0.01), (o, 0.13), (o + hgt, 0.13), (o + hgt, 0.01)]
         g.quad(WOOD, c + d0 * rad, c + d1 * rad, c + d1 * rad * 0.95 + UP * hgt, c + d0 * rad * 0.95 + UP * hgt, uv, col)

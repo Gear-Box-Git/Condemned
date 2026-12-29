@@ -74,8 +74,8 @@ func _light() -> void:
 	sun.name = "Sun"
 	# Low, from the south-west: over the drivers' shoulders on the main straight.
 	sun.look_at_from_position(Vector3.ZERO, Vector3(0.70, -0.60, -0.50))
-	sun.light_color = Color(1.0, 0.86, 0.68)
-	sun.light_energy = 2.9
+	sun.light_color = Color(1.0, 0.84, 0.64)
+	sun.light_energy = 3.3
 	sun.light_angular_distance = 0.6
 	sun.shadow_enabled = true
 	sun.shadow_blur = 1.2
@@ -90,8 +90,8 @@ func _light() -> void:
 
 	var env := Environment.new()
 	var sky := ProceduralSkyMaterial.new()
-	sky.sky_top_color = Color(0.36, 0.50, 0.68)
-	sky.sky_horizon_color = Color(0.86, 0.80, 0.70)
+	sky.sky_top_color = Color(0.34, 0.46, 0.64)
+	sky.sky_horizon_color = Color(0.80, 0.78, 0.74)
 	sky.sky_curve = 0.18
 	sky.ground_horizon_color = Color(0.72, 0.64, 0.53)
 	sky.ground_bottom_color = Color(0.34, 0.29, 0.24)
@@ -101,7 +101,7 @@ func _light() -> void:
 	env.sky.sky_material = sky
 	env.background_mode = Environment.BG_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.85
+	env.ambient_light_energy = 0.8
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.tonemap_exposure = 1.0
@@ -121,7 +121,7 @@ func _light() -> void:
 	env.fog_sun_scatter = 0.12
 	env.fog_sky_affect = 0.3
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.06
+	env.adjustment_contrast = 1.1
 	env.adjustment_saturation = 1.05
 	var world := WorldEnvironment.new()
 	world.environment = env
@@ -280,11 +280,11 @@ func _houses() -> void:
 ## Streets behind the ring, on a loose grid.
 func _rows_behind() -> void:
 	var k := 0
-	for row in range(-6, 7):
-		for col in range(-9, 8):
+	for row in range(-7, 8):
+		for col in range(-10, 9):
 			var at := Vector3(-20 + col * 21.0 + _rng.randf_range(-2.5, 2.5), 0, 4 + row * 21.5 + _rng.randf_range(-2, 2))
 			var where := line.project(at)
-			if where.y < 0.0 or absf(where.y) > 95.0:
+			if where.y < 0.0 or absf(where.y) > 125.0:
 				continue
 			var model: String = FAR_HOUSES[k % FAR_HOUSES.size()]
 			var reach := 9.6
@@ -349,7 +349,7 @@ func _tree(part: String, at: Vector3, size: float) -> void:
 func _plants() -> void:
 	for spot: Array in [
 		[16.0, -13.5], [46.0, -14.0], [79.5, -13.0], [112.5, -14.5], [257.0, -14.5], [287.0, -13.5], [318.0, -14.0],
-		[352.0, -15.0], [36.0, 13.2], [72.5, 13.0], [90.0, 13.4], [109.0, 13.6], [136.0, 14.0], [179.0, 14.5], [195.0, 14.0],
+		[352.0, -15.0], [150.0, -14.5], [186.0, -14.0], [200.0, -15.0], [225.0, -16.0], [165.0, -26.0], [36.0, 13.2], [72.5, 13.0], [90.0, 13.4], [109.0, 13.6], [136.0, 14.0], [179.0, 14.5], [195.0, 14.0],
 		[213.0, 13.4], [231.0, 13.0], [249.0, 13.6], [283.0, 13.4], [300.0, 13.2], [333.0, 14.5], [360.0, 14.0]
 	]:
 		var p := line.point(spot[0], spot[1])
@@ -366,7 +366,7 @@ func _plants() -> void:
 			continue
 		if _clump(p) < 0.5 and _rng.randf() < 0.85:
 			continue
-		var b := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.6, 1.35))
+		var b := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.8, 1.75))
 		_scatter("plants", "grass_a" if _rng.randf() < 0.65 else "grass_b", Transform3D(b, p))
 	for i in 150:
 		var p := line.point(_rng.randf() * line.length, _rng.randf_range(13.0, 40.0) * (-0.5 if _rng.randf() < 0.3 else 1.0))
@@ -384,8 +384,8 @@ func _wrecks() -> void:
 	for w: Array in [
 		[344.0, -13.6, "saloon", 1.2], [14.0, -17.5, "pickup", 0.5], [126.0, -13.2, "saloon_b", 1.75],
 		[213.5, 13.6, "pickup", 1.45], [72.0, 15.5, "saloon", 0.3], [247.0, -14.0, "saloon", 1.6],
-		[299.0, 14.6, "saloon_b", 0.2], [333.0, 16.5, "saloon", 2.4], [177.0, 17.0, "pickup", 1.1],
-		[108.0, 19.0, "saloon_b", 0.4]
+		[299.0, 14.6, "saloon_b", 0.2], [333.0, 16.5, "saloon", 2.4], [180.0, 17.5, "pickup", 1.1],
+		[108.0, 19.0, "saloon_b", 0.4], [158.0, -17.0, "pickup", 0.7], [166.0, -20.5, "saloon", 1.9], [172.0, -16.0, "saloon_b", 2.6]
 	]:
 		var at := _beside(w[0], w[1], w[3])
 		at.origin.y = -0.03
@@ -414,6 +414,17 @@ func _litter() -> void:
 		s += 31.0
 	for spot: Vector2 in [Vector2(40, -9.4), Vector2(118, -10.4), Vector2(205, 10.3), Vector2(290, -10.3)]:
 		_scatter("street", "hydrant", _beside(spot.x, spot.y + signf(spot.y) * 0.4))
+	# A breaker's yard fills the ground inside the east bend, clear of the chimney's fall.
+	for d: Array in [
+		["dumpster", 37.0, -5.0, 0.4], ["dumpster", 40.6, -4.2, 0.7], ["crate", 34.0, -2.0, 0.2], ["crate", 35.2, -2.4, 1.0],
+		["pallet", 39.0, 0.5, 0.3], ["pallet", 33.2, 2.6, 1.3]
+	]:
+		_scatter("street", d[0], Transform3D(Basis(Vector3.UP, d[3]), Vector3(d[1], 0, d[2])))
+	for k in 4:
+		_scatter("street", "fence", Transform3D(Basis(Vector3.UP, 0.32), Vector3(23.0, 0, -6.5) + Vector3(cos(0.32), 0, -sin(0.32)) * k * 4.0))
+	for k in 14:
+		var p := Vector3(36.5 + _rng.randfn(0.0, 1.3), 0, -0.5 + _rng.randfn(0.0, 1.1))
+		_scatter("street", "tyre", Transform3D(Basis(Vector3.UP, k * 1.0), p + Vector3.UP * 0.2 * (k % 3)))
 	# Hoardings close some of the alleys.
 	for f: Array in [
 		[17.8, 1, 15.5, 3], [54.0, 1, 17.0, 2], [72.0, 1, 18.5, 2], [90.2, 1, 17.5, 2], [231.0, 1, 17.0, 2],
@@ -448,6 +459,13 @@ func _litter() -> void:
 					_scatter("street", "crate", Transform3D(turn, p))
 				4:
 					_scatter("street", "barrel", Transform3D(turn * Basis(Vector3.RIGHT, PI * 0.5), p + Vector3.UP * 0.29))
+	# The drums that can be dropped wait on pallets with a few others.
+	for spot: Vector2 in [Vector2(82.5, -10.9), Vector2(168.5, 10.9), Vector2(328.5, -10.9)]:
+		var at := _beside(spot.x, spot.y)
+		for h in 3:
+			_scatter("street", "pallet", at.translated(Vector3.UP * (h * 0.15)))
+		for q: Vector2 in [Vector2(-1.2, -0.7), Vector2(1.3, -0.4), Vector2(-0.8, -1.3)]:
+			_scatter("street", "barrel", at.translated_local(Vector3(q.x, 0.44, q.y)))
 	# Loose bricks: thick at the foot of walls, thin everywhere.
 	for i in 1500:
 		var p := line.point(_rng.randf() * line.length, _rng.randf_range(10.2, 30.0) * (-0.6 if _rng.randf() < 0.4 else 1.0))

@@ -24,12 +24,12 @@ def painted_metal():
     sh = (1024, 1024)
     rust, rh = _rust(sh, 211)
     chips = fbm(sh, 214, 1.3, 6, 220) * 0.7 + fbm(sh, 215, 1.9, 2, 30) * 0.3
-    paint = step(0.32, 0.34, chips)
-    run = step(0.56, 0.8, fbm(sh, 216, 1.3, 5, 220, (7.0, 1.0)))
+    paint = step(0.265, 0.285, chips)
+    run = 0.6 * step(0.5, 0.9, fbm(sh, 216, 1.3, 5, 220, (7.0, 1.0)))
     fade = fbm(sh, 217, 1.8, 2, 90)
     grit = fbm(sh, 218, 0.8, 40)
     white = 0.9 + (fade - 0.5) * 0.24 + (grit - 0.5) * 0.09 - run * 0.14
-    edge = paint * (1 - step(0.34, 0.365, chips))
+    edge = paint * (1 - step(0.285, 0.31, chips))
     white = white - edge * 0.16
     col = mix(rust, np.repeat(white[..., None], 3, 2) * np.array([1, 0.985, 0.96]), paint)
     height = mix(rh, 0.0007 + (fade - 0.5) * 0.0012, paint)
@@ -66,8 +66,8 @@ def cloth():
     y, x = np.mgrid[0:1024, 0:1024] / 1024
     weave = 0.5 + 0.25 * (np.sin(x * 2 * np.pi * 220) + np.sin(y * 2 * np.pi * 220))
     fold = fbm(sh, 231, 2.0, 2, 30)
-    stain = fbm(sh, 232, 1.5, 4, 200, (4.0, 1.0))
-    v = 0.9 + (weave - 0.5) * 0.05 + (fold - 0.5) * 0.2 - step(0.55, 0.82, stain) * 0.24
+    stain = fbm(sh, 232, 1.8, 3, 120, (5.0, 1.0))
+    v = 0.9 + (weave - 0.5) * 0.05 + (fold - 0.5) * 0.2 - step(0.5, 0.95, stain) * 0.14
     col = np.repeat(v[..., None], 3, 2) * np.array([1.0, 0.98, 0.95])
     write_set("cloth", col, (fold - 0.5) * 0.03 + weave * 0.0002, 0.9 + (stain - 0.5) * 0.1, 2.0)
 
@@ -75,9 +75,9 @@ def cloth():
 def glass():
     """Dusty panes: G roughness is the dirt."""
     sh = (512, 512)
-    dust = fbm(sh, 241, 1.6, 3, 120)
+    dust = fbm(sh, 241, 2.2, 2, 90)
     run = fbm(sh, 242, 1.2, 6, 200, (8.0, 1.0))
-    grime = np.clip(step(0.4, 0.8, dust) * 0.6 + step(0.5, 0.85, run) * 0.5, 0, 1)
+    grime = np.clip(step(0.2, 0.95, dust) * 0.45 + step(0.4, 1.0, run) * 0.3, 0, 1)
     col = mix(solid(sh, rgb(38, 42, 46)), solid(sh, rgb(112, 106, 96)), grime * 0.55)
     write_set("glass_dark", col, (fbm(sh, 243, 2.4, 1, 10) - 0.5) * 0.02, 0.12 + grime * 0.6, 2.0,
               ao=np.ones(sh))

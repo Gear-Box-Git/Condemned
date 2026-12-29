@@ -14,5 +14,6 @@ shader_parameter/normal_tex = ExtResource("2")
 shader_parameter/orm_tex = ExtResource("3")
 shader_parameter/grime_tex = ExtResource("4")
 shader_parameter/metres = 4.0
-shader_parameter/blotch = 0.45
+shader_parameter/tint = Color(1, 0.9804, 0.9412, 1)
+shader_parameter/blotch = 0.4
 shader_parameter/runs = 0.0

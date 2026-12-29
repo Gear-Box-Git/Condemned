@@ -104,8 +104,8 @@ def shell(own, ident, seed, dark=0.42):
 
 def band(g, y):
     r = radius(y)
-    g.lathe("rust_metal", [(r - 0.01, y - 0.075), (r + 0.045, y - 0.07), (r + 0.04, y + 0.07), (r - 0.01, y + 0.075)],
-            COLS, (0, 0, 0), lin(178, 172, 168))
+    g.lathe("painted_metal", [(r - 0.01, y - 0.075), (r + 0.045, y - 0.07), (r + 0.04, y + 0.07), (r - 0.01, y + 0.075)],
+            COLS, (0, 0, 0), lin(150, 142, 134))
     for a in (0.7, 0.7 + np.pi):
         t = rot(UP, a)
         g.box("rust_metal", t @ v3(0, y, r + 0.08), (0.22, 0.2, 0.12), t)
@@ -195,10 +195,10 @@ def bits():
         g = Geo(10 + k)
         r = np.random.default_rng(20 + k)
         for c in range(3 + k % 2):
-            w = r.uniform(0.35, 0.8)
-            _chip(g, (w, 0.085, r.uniform(0.24, 0.42)), 30 + k * 7 + c, BRICK, False)
+            w = r.uniform(0.3, 0.55)
+            _chip(g, (w, 0.15, r.uniform(0.24, 0.4)), 30 + k * 7 + c, BRICK, False)
             for i in range(len(g) - 48, len(g)):
                 if i >= 0:
-                    g.p[i] = [q + v3(0, c * 0.084 - 0.12, 0) + v3((c % 2) * 0.09, 0, 0) for q in g.p[i]]
+                    g.p[i] = [q + v3(0, c * 0.12 - 0.14, 0) + v3((c % 2) * 0.11, 0, (c % 3) * 0.05) for q in g.p[i]]
         out["lump_%d" % k] = g
     return out
