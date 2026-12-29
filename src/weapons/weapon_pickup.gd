@@ -18,6 +18,7 @@ func _ready() -> void:
 	shape.shape = sphere
 	shape.position.y = 0.8
 	add_child(shape)
+	add_to_group(&"pickups")
 	_box = _build_crate()
 	add_child(_box)
 
@@ -39,6 +40,10 @@ func _build_crate() -> Node3D:
 	m.material_override = mat
 	root.add_child(m)
 	return root
+
+
+func is_ready() -> bool:
+	return _wait <= 0.0
 
 
 func _physics_process(dt: float) -> void:

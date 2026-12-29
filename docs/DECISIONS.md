@@ -24,7 +24,7 @@ The plans in the artifact are drawn at about one unit per metre, which would giv
 
 ## 6. Pack aid
 
-Cars behind the leader get up to 11% more pace, by distance, humans and bots alike. One shared screen only works if the pack stays together.
+Cars behind the leader get up to 12% more pace, by distance, humans and bots alike. One shared screen only works if the pack stays together.
 
 ## 7. Models are made by script
 

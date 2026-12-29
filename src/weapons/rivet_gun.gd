@@ -2,7 +2,7 @@ extends Weapon
 ## Quick weak shots straight ahead. Counter: swerve, or put another car in between.
 
 const RANGE := 45.0
-const DAMAGE := 0.045
+const DAMAGE := 0.05
 
 
 func _init() -> void:
@@ -29,7 +29,7 @@ func _use() -> bool:
 		var target := hit.collider as Car
 		if target:
 			target.take_hit(hit.position, dir, DAMAGE, car.player)
-			target.apply_impulse(dir * target.mass * 0.25, hit.position - target.global_position)
+			target.apply_impulse(-target.forward() * target.mass * 0.45, hit.position - target.global_position)
 	Tracer.spawn(world, from, end, not hit.is_empty())
 	return true
 

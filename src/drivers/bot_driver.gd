@@ -155,12 +155,34 @@ func _choose_lateral(mask: int, rivals: Array[Car], speed: float) -> void:
 				var side := absf(r.spot.lateral - at)
 				if side < 2.6 and r.forward_speed < speed + 1.5:
 					cost += (2.6 - side) * 2.2 * (1.0 - gap / (look * 1.3))
+		cost += _tempting(at, s, look, rivals)
 		cost += _hazard_cost(routes.main.point(s + look * 0.6, at))
 		cost += _hazard_cost(routes.main.point(s + look, at))
 		if cost < best:
 			best = cost
 			pick = at
 	_lateral = pick
+
+
+## Reasons to leave the racing line: a crate when unarmed, or a rival alongside to shove.
+func _tempting(at: float, s: float, look: float, rivals: Array[Car]) -> float:
+	var cost := 0.0
+	if car.weapon == null:
+		for p: WeaponPickup in map.get_tree().get_nodes_in_group(&"pickups"):
+			if not p.is_ready():
+				continue
+			var there := map.routes.main.project(p.global_position)
+			var gap := map.routes.main.delta(s, there.x)
+			if gap > 2.0 and gap < look * 1.6:
+				cost -= maxf(1.6 - absf(there.y - at), 0.0) * 0.9
+	if skill > 0 and car.damage.total < 0.7:
+		for r in rivals:
+			var gap := r.race_s - car.race_s
+			var side := r.spot.lateral - car.spot.lateral
+			if absf(gap) < 3.5 and absf(side) < 5.0:
+				# Aim past them, so the shove carries through.
+				cost += absf(r.spot.lateral + signf(side) * 1.0 - at) * 0.55
+	return cost
 
 
 func _hazard_cost(p: Vector3) -> float:
