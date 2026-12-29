@@ -12,6 +12,8 @@ const POINTS_LAST := 2
 const POINTS_SECOND := 1
 
 var points_target := 8
+## Players in this match. Fewer than four when seats are left empty.
+var seats: Array[int] = [0, 1, 2, 3]
 var points := PackedInt32Array([0, 0, 0, 0])
 var charges := PackedInt32Array([0, 0, 0])
 var round_number := 0
@@ -27,8 +29,10 @@ var is_decider := false
 var match_winner := -1
 
 
-func _init(target := 8) -> void:
+func _init(target := 8, taken: Array[int] = [0, 1, 2, 3]) -> void:
+	assert(taken.size() >= 2, "a match needs two cars")
 	points_target = target
+	seats = taken.duplicate()
 
 
 func start_round() -> void:
@@ -40,7 +44,7 @@ func start_round() -> void:
 	if is_decider:
 		entrants.append_array(tied)
 	else:
-		entrants.append_array(range(PLAYERS))
+		entrants.append_array(seats)
 	alive = entrants.duplicate()
 	out_order.clear()
 	pending.clear()
@@ -68,6 +72,10 @@ func knock_out(progress: Dictionary) -> void:
 			_owe_choice(player)
 	if alive.size() == 1:
 		_finish_round()
+		# With two or three cars the last knockout is also the first or second one out, and
+		# still earns its demolition. Otherwise a two-car match would never change the map.
+		if seats.size() < PLAYERS and not is_decider and match_winner < 0:
+			_owe_choice(out_order.back())
 
 
 func _owe_choice(player: int) -> void:
@@ -126,7 +134,7 @@ func leaders() -> Array[int]:
 	for p in points:
 		best = maxi(best, p)
 	var out: Array[int] = []
-	for i in PLAYERS:
+	for i in seats:
 		if points[i] == best:
 			out.append(i)
 	return out
