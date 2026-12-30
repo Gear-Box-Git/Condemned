@@ -96,6 +96,10 @@ Each step waits for the player to do the thing. If they cannot, it lets them thr
 
 Two rivals ram the player, who also rams houses, so a car takes a lot. The player feels half of each blow, a fallen house mends the car, and a wreck costs a few seconds instead of the job. The clock is the only judge. Medals are 95, 65 and 45 seconds, set around a test bot that takes 34 to 54 over 12 seeds (gold in 9); people should check them.
 
-## 23. Top Deck's job has eight cars, not twenty-seven
+## 23. The runaway wheel is seen in a mirror
+
+The chase camera looks ahead, and a wheel 36 metres tall right behind the car would sit across the lens. A driving mirror shows it without turning the view. The wheel speeds up when it drops back, so it stays 12 to 35 metres behind, but it is never faster than a clean lap. Any finish earns bronze; silver is 19.5 seconds and gold 17.7. Test bots take 17.2 to 18.3, so people should check them.
+
+## 24. Top Deck's job has eight cars, not twenty-seven
 
 Shoving out every car the map parks would take ten minutes, so for the job the bays in the middle are empty and eight are left, each near a gap in the wall. The roof's machinery goes too, and the camera stands further back. Pieces stay up. A car whose middle is within 1.5 m of a gap tips out by itself, because one balanced on the edge cannot be finished without going over. Going over costs the player a few seconds, not the job. Medals are 110, 75 and 55 seconds, set from a test bot that takes 60 to 110; people should check them.
