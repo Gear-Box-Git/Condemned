@@ -22,7 +22,10 @@ var _was_down := false
 
 
 static func ids() -> Array[StringName]:
-	return [&"rivet_gun", &"ball_and_chain", &"wet_cement", &"dynamite", &"magnet", &"breaker"]
+	return [
+		&"rivet_gun", &"ball_and_chain", &"tipper", &"crash_cage", &"road_saw", &"wet_cement",
+		&"tow_hook", &"dynamite", &"girder", &"magnet", &"thumper", &"breaker"
+	]
 
 
 ## Kept once read: a script nobody holds is dropped, and read again at the next pick-up.
@@ -77,4 +80,16 @@ func is_empty() -> bool:
 
 ## Bots ask this instead of knowing every weapon: should it fire now?
 func bot_wants_fire(_rivals: Array[Car]) -> bool:
+	return false
+
+
+## True if a car is within `reach` ahead and less than `off` metres out of the line of fire.
+func lined_up(r: Car, reach: float, off: float) -> bool:
+	var to := r.global_position - car.global_position
+	var d := to.length()
+	return d < reach and to.normalized().dot(car.forward()) > cos(atan2(off, d))
+
+
+## Asked when another weapon hits this car. True if this one takes the blow instead.
+func absorb(_damage: float) -> bool:
 	return false

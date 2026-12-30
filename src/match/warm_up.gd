@@ -57,6 +57,12 @@ func _effects() -> void:
 	Chips.spawn(self, at, Vector3.UP, 0.3)
 	RoadDent.blast(self, at)
 	CementPatch.pour(self, at, Vector3.FORWARD)
+	for look in CameraRocket.looks():
+		add_child(look)
+	for shape: Mesh in [TowLine.cable_shape(), ThumperSlam.ring_shape()]:
+		var m := MeshInstance3D.new()
+		m.mesh = shape
+		add_child(m)
 	var marker := LandingMarker.new()
 	var here := Vector2(at.x, at.z)
 	marker.outline = PackedVector2Array([here, here + Vector2(2, 0), here + Vector2(0, 2)])

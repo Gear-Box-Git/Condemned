@@ -3,7 +3,7 @@ extends RigidBody3D
 ## A loose scrap or lump a magnet has pulled up. Stays about for the round, to be grabbed
 ## again; light enough to drive through.
 
-const MOST := 24
+const MOST := 32
 
 var look: StringName
 

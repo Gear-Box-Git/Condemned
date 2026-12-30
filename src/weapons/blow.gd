@@ -4,6 +4,8 @@ extends RefCounted
 ## to hurt and shove it.
 
 const USUAL_MASS := 1200.0
+## Share of the shove that still gets through a crash cage.
+const CAGED := 0.35
 
 
 ## The point of the car's hull nearest to `point`, in world space.
@@ -25,6 +27,9 @@ static func strike(
 	car: Car, at: Vector3, dir: Vector3, damage: float, shove: Vector3, spin: float, attacker: int
 ) -> void:
 	if car.out or car.shield > 0.0 or car.replica:
+		return
+	if car.weapon and car.weapon.absorb(damage):
+		car.apply_central_impulse(shove * USUAL_MASS * CAGED)
 		return
 	car.take_hit(at, dir, damage, attacker)
 	car.apply_central_impulse(shove * USUAL_MASS)

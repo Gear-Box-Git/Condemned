@@ -204,6 +204,7 @@ func _tick_racing(dt: float) -> void:
 	_advance_line(dt)
 	_find_knockouts()
 	_tick_choices(dt)
+	_man_launcher()
 
 
 func _tick_over(dt: float) -> void:
@@ -368,6 +369,8 @@ func _take_out(c: Car, cause: StringName) -> void:
 func _end_round() -> void:
 	phase = Phase.ROUND_OVER
 	stats.round_times.append(clock)
+	for g in get_tree().get_nodes_in_group(Gunner.GROUP):
+		g.queue_free()
 	clock = 0.0
 	line.active = false
 	Bus.round_ended.emit(rules.alive[0], rules.points)
@@ -393,6 +396,16 @@ func _open_choice(player: int) -> void:
 		"bot_wait": rng.randf_range(0.8, 2.2)
 	}
 	Bus.choice_opened.emit(player, kind, options, CHOICE_SECONDS)
+
+
+## Whoever is out, and has made any choice they had, joins the launcher beside the camera.
+func _man_launcher() -> void:
+	if not config.weapons_enabled or phase != Phase.RACING:
+		return
+	var there := get_tree().get_nodes_in_group(Gunner.GROUP).map(func(g: Gunner) -> int: return g.player)
+	for p: int in rules.out_order:
+		if drivers[p] != null and not choices.has(p) and not there.has(p):
+			Gunner.enter(self, p)
 
 
 func _small_options() -> Array:

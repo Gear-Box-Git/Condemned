@@ -7,7 +7,9 @@ const FILE := "res://assets/weapons/weapons.glb"
 ## What stands on a pick-up, and how large.
 const DISPLAY := {
 	&"rivet_gun": [["rivet_gun"], 1.25], &"ball_and_chain": [["ball"], 0.8], &"wet_cement": [["mixer"], 1.0],
-	&"dynamite": [["stick"], 1.35], &"magnet": [["magnet"], 0.9], &"breaker": [["breaker_frame", "breaker_ram"], 0.85]
+	&"dynamite": [["stick"], 1.35], &"magnet": [["magnet"], 0.9], &"breaker": [["breaker_frame", "breaker_ram"], 0.85],
+	&"road_saw": [["saw_disc"], 1.25], &"tow_hook": [["hook"], 1.7], &"thumper": [["thumper"], 1.1],
+	&"tipper": [["block"], 1.7], &"crash_cage": [["cage_hoop"], 0.62], &"girder": [["girder"], 0.72]
 }
 
 static var _meshes := {}

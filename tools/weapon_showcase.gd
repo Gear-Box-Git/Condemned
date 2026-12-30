@@ -1,8 +1,12 @@
 extends "res://tools/car_showcase.gd"
-## Renders the weapons for looking at. Usage: tools/weapon_showcase.sh DIR [held front pickups road action]
+## Renders the weapons for looking at. Usage:
+## tools/weapon_showcase.sh DIR [held held2 front front2 pickups road action action2]
 
 const SHOTS := {
 	"held": [Vector3(0.5, 5.2, 10.5), Vector3(0, 0.6, 0.4), 40.0],
+	"held2": [Vector3(0.5, 5.2, 10.5), Vector3(0, 0.6, 0.4), 40.0],
+	"front2": [Vector3(-3.0, 3.2, -10.5), Vector3(0, 0.7, 0), 42.0],
+	"action2": [Vector3(0, 10.5, 17.0), Vector3(0, 0.5, -0.5), 42.0],
 	"front": [Vector3(-3.0, 3.2, -10.5), Vector3(0, 0.7, 0), 42.0],
 	"pickups": [Vector3(0, 4.6, 9.0), Vector3(0, 0.8, 0), 36.0],
 	"road": [Vector3(0, 7.5, 11.0), Vector3(0, 0, 0), 38.0],
@@ -69,10 +73,18 @@ func _ticks(count: int) -> void:
 		await get_tree().physics_frame
 
 
-func _held() -> void:
+func _held(first := 0) -> void:
 	for i in 6:
-		_add_car(i, CarSpec.ids()[i % 3], (i - 2.5) * 2.6, 0, Weapon.ids()[i])
+		_add_car(i, CarSpec.ids()[i % 3], (i - 2.5) * 2.6, 0, Weapon.ids()[first + i])
 	await _ticks(20)
+
+
+func _held2() -> void:
+	await _held(6)
+
+
+func _front2() -> void:
+	await _held(6)
 
 
 func _front() -> void:
@@ -80,10 +92,10 @@ func _front() -> void:
 
 
 func _pickups() -> void:
-	for i in 6:
+	for i in 12:
 		var p := WeaponPickup.new()
 		_world.add_child(p)
-		p.position = Vector3((i % 3 - 1) * 2.8, 0, -1.5 + (i / 3) * 3.0)
+		p.position = Vector3((i % 6 - 2.5) * 1.9, 0, -1.5 + (i / 6) * 3.0)
 	await _ticks(3)
 
 
@@ -112,3 +124,19 @@ func _action() -> void:
 	await _ticks(34)
 	ram.input.fire = true
 	await _ticks(19)
+
+
+func _action2() -> void:
+	var cage := _add_car(0, &"muscle", -7.5, 0.0, &"crash_cage")
+	var beam := _add_car(1, &"pickup", -2.2, 1.0, &"girder")
+	var tow := _add_car(2, &"buggy", 2.6, 5.0, &"tow_hook")
+	_add_car(3, &"muscle", 2.6, -5.0)
+	var slam := _add_car(0, &"pickup", 7.6, -2.0, &"thumper")
+	var saw := _add_car(1, &"muscle", -5.0, 7.5, &"road_saw")
+	var tip := _add_car(2, &"pickup", 7.5, 4.5, &"tipper")
+	await _ticks(5)
+	for c: Car in [cage, beam, tow, saw, tip]:
+		c.input.fire = true
+	await _ticks(14)
+	slam.input.fire = true
+	await _ticks(20)
