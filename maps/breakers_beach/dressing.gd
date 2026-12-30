@@ -124,6 +124,7 @@ func _sea() -> void:
 	var m := TownKit.place(
 		self, plane, Transform3D(Basis(), Vector3(0, SEA_LEVEL, -365)), MatLib.get_material(&"sea")
 	)
+	m.name = "Sea"
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 

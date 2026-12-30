@@ -20,6 +20,7 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 - Bots move out of line when a car with a breaker or rivet gun is close behind them
 - Last Ride: a dusk funfair on a figure of eight. The big wheel rolls through the crossing, the coaster folds over the back straight, the carousel waltzes into the left loop.
 - Breaker's Beach: a long loop through a scrapped ship. The bridge slides off and pinches the lower road, the hull's side folds down into a way out, and a gantry crane drops a propeller on the right bend
+- Breaker's Beach solo job, Before the Tide: steal ten loads of brass and copper while the sea floods the ship
 - Blast Pit: a stepped quarry with a steep climb. A landslide buries the high road in boulders and opens a way down the scree, a conveyor snaps over the right bend, and a runaway dump truck rolls onto the low road.
 - Top Deck: a pinched loop on a car park roof. Half the roof tilts down a floor and its parked cars pile up on the bend, a water tank bursts and leaves slippery pools, and a spiral ramp comes down on the far bend
 - Final Call: an abandoned airport at sunset, a wide fast triangle. The control tower falls across the runway, the airliner blows apart into a tunnel and a ramp, and the fuel tanks set the last bend on fire.

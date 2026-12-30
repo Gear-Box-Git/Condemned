@@ -41,7 +41,7 @@ Every asset in the repository is listed here with its source and licence. Origin
 | `maps/last_ride/models/wheel.glb`, `coaster.glb`, `carousel.glb` | Original, built by `tools/blender/build_last_ride.py`, standing and wrecked versions | MIT |
 | `maps/last_ride/models/tents.glb`, `stalls.glb`, `yard.glb`, `drops.glb` | Original, built by `tools/blender/build_last_ride.py props`. Signs show shapes, no words or brands | MIT |
 | `maps/breakers_beach/models/ship.glb`, `bridge.glb`, `crane.glb` | Original, built by `tools/blender/build_breakers_beach.py`, whole and wrecked versions. An invented ship, no name or flag | MIT |
-| `maps/breakers_beach/models/palms.glb`, `scrap.glb`, `yard.glb`, `drops.glb`, `ground.glb` | Original, built by `tools/blender/build_breakers_beach.py props ground` | MIT |
+| `maps/breakers_beach/models/palms.glb`, `scrap.glb`, `yard.glb`, `drops.glb`, `loot.glb`, `ground.glb` | Original, built by `tools/blender/build_breakers_beach.py props loot ground` | MIT |
 | `maps/blast_pit/models/terrain.glb`, `rocks.glb`, `conveyor.glb`, `truck.glb` | Original, built by `tools/blender/build_blast_pit.py`. The dump truck is an invented one, not a real model | MIT |
 | `maps/blast_pit/models/yard.glb`, `drops.glb` | Original, built by `tools/blender/build_blast_pit.py props` | MIT |
 | `maps/blast_pit/layout.json`, `scatter.json` | Original, where each rock lies, written by `tools/blender/pit_rocks.py` and `pit_scatter.py` | MIT |
