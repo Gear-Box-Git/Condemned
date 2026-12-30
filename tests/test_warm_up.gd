@@ -40,7 +40,7 @@ func test_leaves_everything_as_it_was() -> void:
 func test_pickup_knows_its_place_on_the_road() -> void:
 	var m := await make_match(1)
 	var line := m.map.routes.main
-	var pick := m._pickups[0]
+	var pick := m.pickups[0]
 	equal(pick.road_spot(line), line.project(pick.global_position), "found")
 	pick.global_position += line.tangent(pick.road_spot(line).x) * 5.0
 	equal(pick.road_spot(line), line.project(pick.global_position), "found again after it moved")

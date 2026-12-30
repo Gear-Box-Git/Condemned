@@ -55,6 +55,7 @@ jobs:
           - whiteout_job
           - spillway_job
           - warm_up
+          - net
     steps:
       - uses: actions/checkout@v7
       - name: Get Godot
@@ -79,6 +80,9 @@ jobs:
           set -o pipefail
           godot --headless --fixed-fps 60 tests/smoke.tscn 2>&1 | tee smoke.log
           ! grep -q 'SCRIPT ERROR' smoke.log
+      - name: Play between several copies
+        if: matrix.suite == 'net'
+        run: tests/net_all.sh
       - name: Test ${{ matrix.suite }}
         run: |
           set -o pipefail

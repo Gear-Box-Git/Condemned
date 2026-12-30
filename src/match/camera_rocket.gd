@@ -175,6 +175,13 @@ func net_still() -> bool:
 	return true
 
 
+## Skip ahead: a networked match heard of it this many seconds late.
+func catch_up(late: float) -> void:
+	_t += late
+	_fly()
+	reset_physics_interpolation()
+
+
 static func net_make(runner: MatchRunner, args: Array) -> Node3D:
 	var r := CameraRocket.new()
 	r.replica = true

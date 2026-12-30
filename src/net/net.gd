@@ -31,6 +31,7 @@ const PORT_TRIES := 10
 const GUESTS := 3
 const HOST_ID := 1
 const JOIN_SECONDS := 10.0
+const TRY_SECONDS := 2.5
 const LOAD_SECONDS := 60.0
 ## Milliseconds without an answer before a computer counts as gone. Loading a map can keep
 ## a slow one busy for a while.
@@ -83,7 +84,10 @@ var loss := 0.0
 
 var _link: ENetConnection
 var _to_host: ENetPacketPeer
-var _tries: Array[ENetPacketPeer] = []
+## Addresses still to try, the port to do it from, and when to give up on the present one.
+var _tries: Array = []
+var _from_port := 0
+var _next_try := 0.0
 var _clock := 0.0
 var _join_by := 0.0
 var _game_id := 0
@@ -239,25 +243,12 @@ func send_raw(ip: String, to_port: int, data: PackedByteArray) -> void:
 		_link.socket_send(ip, to_port, data)
 
 
-## Try every address at once and keep the first that answers.
+## Try these addresses, [ip, port] each, one after the other until one answers.
 func join(addresses: Array, secret := "", from_port := 0) -> bool:
 	leave()
-	_link = ENetConnection.new()
-	var most := addresses.size() + 1
-	if (_link.create_host_bound("*", from_port, most, CHANNELS) if from_port else _link.create_host(most, CHANNELS)) != OK:
-		_link = null
-		return false
-	return _reach(addresses, secret)
-
-
-func _reach(addresses: Array, secret: String) -> bool:
-	for a: Array in addresses:
-		var p := _link.connect_to_host(a[0], a[1], CHANNELS)
-		if p:
-			_tries.append(p)
-	if _tries.is_empty():
-		_link.destroy()
-		_link = null
+	_tries = addresses.duplicate()
+	_from_port = from_port
+	if not _try_next():
 		return false
 	role = Role.GUEST
 	me = 0
@@ -265,8 +256,25 @@ func _reach(addresses: Array, secret: String) -> bool:
 	seats = Seats.new()
 	status = "lobby"
 	_secret = secret
-	_join_by = _clock + JOIN_SECONDS
+	_join_by = _clock + maxf(JOIN_SECONDS, TRY_SECONDS * addresses.size())
 	return true
+
+
+## A link can only ever reach out once, so every try gets a new one.
+func _try_next() -> bool:
+	while not _tries.is_empty():
+		var a: Array = _tries.pop_front()
+		if _link:
+			_link.destroy()
+		_link = ENetConnection.new()
+		var made := (
+			_link.create_host_bound("*", _from_port, 1, CHANNELS) if _from_port
+			else _link.create_host(1, CHANNELS)
+		)
+		if made == OK and _link.connect_to_host(a[0], a[1], CHANNELS):
+			_next_try = _clock + TRY_SECONDS
+			return true
+	return false
 
 
 ## Leave quietly. The others are told.
@@ -339,6 +347,8 @@ func send_events(tick: int, events: Array) -> void:
 
 
 func send_quick(id: int, data: PackedByteArray) -> void:
+	if not active():
+		return
 	var peer: ENetPacketPeer = _to_host if is_guest() else people[id].peer
 	if peer and peer.get_state() == ENetPacketPeer.STATE_CONNECTED:
 		peer.send(QUICK, data, 0)
@@ -363,9 +373,11 @@ func round_trip() -> float:
 func _process(dt: float) -> void:
 	_clock += dt
 	_poll()
+	if is_guest() and _to_host == null and not _tries.is_empty() and _clock > _next_try:
+		_try_next()
 	if is_guest() and me == 0 and _clock > _join_by:
 		_close(
-			"Found the game, but its network or yours does not allow direct connections. Try hosting from the other side."
+			"Found the game, but its network or yours does not allow direct connections. Try another connection."
 			if _secret != "" else "No answer from that game. Its host may have closed it, or a firewall is in the way."
 		)
 
@@ -412,19 +424,15 @@ func _on_connect(peer: ENetPacketPeer) -> void:
 		peer.peer_disconnect_now()
 		return
 	_to_host = peer
-	for other in _tries:
-		if other != peer:
-			other.reset()
 	_tries.clear()
 	_send(peer, ["hello", VERSION, build_mark(), my_name(), _secret])
 
 
 func _on_gone(peer: ENetPacketPeer) -> void:
 	if is_guest():
-		_tries.erase(peer)
 		if peer == _to_host:
 			_close("Lost the connection to the host." if me > 0 else "The host closed the game.")
-		elif _to_host == null and _tries.is_empty():
+		elif _to_host == null and not _try_next():
 			_close(
 				"Could not reach that game. Its network or yours does not allow direct connections."
 				if _secret != "" else "Could not reach that game."

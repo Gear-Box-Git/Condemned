@@ -155,7 +155,7 @@ func _process(dt: float) -> void:
 func _draw_prompts() -> void:
 	var people: Array = runner.choices.keys().filter(func(p: int) -> bool: return not runner.config.is_bot(p))
 	var new_gunners := get_tree().get_nodes_in_group(Gunner.GROUP).filter(
-		func(g: Gunner) -> bool: return g.age < AIM_HELP_SECONDS and not runner.config.is_bot(g.player)
+		func(g: Gunner) -> bool: return g.age < AIM_HELP_SECONDS and runner.config.is_local(g.player)
 	)
 	var span := (people.size() + new_gunners.size()) * (PROMPT.x + 24.0) - 24.0
 	var at := Vector2((_root.size.x - span) * 0.5, _root.size.y - PROMPT.y - 40.0)

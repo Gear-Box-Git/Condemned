@@ -40,6 +40,7 @@ static func net_make(runner: MatchRunner, args: Array) -> Node3D:
 	if panel == null:
 		return null
 	var body := LoosePanel.new()
+	body.add_to_group(NetProps.GROUP)
 	runner.world.add_child(body)
 	NetProps.still(body)
 	panel.transform = Transform3D.IDENTITY

@@ -21,6 +21,7 @@ const STUN_SECONDS := 3.0
 const ANSWER_SECONDS := 15.0
 const KNOCKS := 60
 const KNOCK_EVERY := 0.2
+const FEEL_SECONDS := 4.0
 ## Routers forget an idle opening after half a minute or more.
 const KEEP_OPEN := 12.0
 const STUN_COOKIE := 0x2112A442
@@ -114,6 +115,11 @@ func _open_door(on: int) -> Array:
 	return [gate.query_external_address(), on, u]
 
 
+## People can use the code: the meeting point heard of us.
+func is_open() -> bool:
+	return _box != null and _box.open
+
+
 # Guest
 
 
@@ -174,7 +180,41 @@ func _on_note(m: Array) -> void:
 	elif Wire.fits(m, [TYPE_STRING, TYPE_INT, TYPE_ARRAY, TYPE_STRING]) and m[0] == "answer" and m[1] == _nonce:
 		if not _answered:
 			_answered = true
-			answered.emit(usable(m[2]), m[3])
+			secret = m[3]
+			_feel(usable(m[2]))
+
+
+## What a knock carries, so that it cannot be mistaken for a stranger's.
+func _mark() -> PackedByteArray:
+	return ("knock " + secret).sha256_buffer().slice(0, 12)
+
+
+## The host is knocking on all our addresses. Knock on all of its own, and the first knock
+## to come through shows the way that works, which may be one that nobody told us about.
+func _feel(told: Array) -> void:
+	var udp := PacketPeerUDP.new()
+	var until := Time.get_ticks_msec() + FEEL_SECONDS * 1000.0
+	var next := 0
+	var way := []
+	if udp.bind(port) != OK:
+		until = 0.0
+	while way.is_empty() and Time.get_ticks_msec() < until:
+		if Time.get_ticks_msec() >= next:
+			next = Time.get_ticks_msec() + int(KNOCK_EVERY * 1000.0)
+			for a: Array in told:
+				if udp.set_dest_address(a[0], a[1]) == OK:
+					udp.put_packet(_mark())
+		while way.is_empty() and udp.get_available_packet_count() > 0:
+			if udp.get_packet() == _mark():
+				way = [udp.get_packet_ip().trim_prefix("::ffff:"), udp.get_packet_port()]
+		await get_tree().process_frame
+		if not is_inside_tree() or is_queued_for_deletion():
+			return
+	udp.close()
+	if not way.is_empty():
+		told.erase(way)
+		told.push_front(way)
+	answered.emit(told, secret)
 
 
 static func usable(told: Array) -> Array:
@@ -203,7 +243,7 @@ func _process(dt: float) -> void:
 	for k: Array in _knocks:
 		k[0] -= 1
 		for a: Array in k[1]:
-			Net.send_raw(a[0], a[1], PackedByteArray([0]))
+			Net.send_raw(a[0], a[1], _mark())
 	_knocks = _knocks.filter(func(k: Array) -> bool: return k[0] > 0)
 
 

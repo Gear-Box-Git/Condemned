@@ -17,7 +17,7 @@ var _opt := {
 	"pause": "",
 	"hurry": "25",
 }
-var _seen := {"downs": [], "rounds": [], "events": []}
+var _seen := {"downs": [], "rounds": [], "events": [], "kinds": {}}
 var _runner: MatchRunner
 var _clock := 0.0
 
@@ -33,7 +33,8 @@ class Hand:
 		if car.out:
 			# Pick whatever is offered after a moment.
 			into.clear()
-			into.fire = runner.choices.has(car.player) and Engine.get_physics_frames() % 60 > 50
+			into.fire = Engine.get_physics_frames() % 60 > 50
+			into.steer = sin(Engine.get_physics_frames() * 0.03) * 0.5
 			return
 		bot.poll(into, runner.live().filter(func(c: Car) -> bool: return c != car), 1.0 / 60.0)
 
@@ -61,17 +62,35 @@ func _process(dt: float) -> void:
 func _physics_process(_dt: float) -> void:
 	if _runner and is_instance_valid(_runner) and not get_tree().paused:
 		_seen["last_tick"] = _tick()
+		# Everything that lay on the road or flew about, by kind.
+		for node in get_tree().get_nodes_in_group(NetProps.GROUP):
+			if not node.has_meta(&"counted") and _runner.is_ancestor_of(node):
+				node.set_meta(&"counted", true)
+				var kind := String(node.call(&"net_kind"))
+				_seen.kinds[kind] = _seen.kinds.get(kind, 0) + 1
 
 
 func _play() -> void:
 	reparent(get_tree().root)
 	get_tree().current_scene = null
+	if _opt.has("lobby"):
+		Net.closed.connect(func(why: String) -> void:
+			if why != "":
+				print("%5.1f %s: closed: %s" % [_clock, _role, why])
+				get_tree().quit(0))
 	Flow.show_menus(&"online")
 	await _until(func() -> bool: return _top() is OnlineScreen, "the online page")
 	if _role == "host":
 		await _host()
 	else:
 		await _join()
+	if _opt.has("lobby"):
+		# Only seeing whether people find each other.
+		_seen["names"] = Net.names.values()
+		_save()
+		await get_tree().create_timer(1.0).timeout
+		get_tree().quit(0)
+		return
 	await _until(func() -> bool: return _pause() != null, "the match scene")
 	_runner = _pause().runner
 	for p in 4:
@@ -104,6 +123,12 @@ func _play() -> void:
 		get_tree().quit(0)
 		return
 	await _until(func() -> bool: return _seen.has("result") or _top() is OnlineScreen, "the end")
+	if not is_instance_valid(_runner):
+		# The host went away under us.
+		_seen["words"] = Flow.net_words
+		_save()
+		get_tree().quit(0)
+		return
 	if _runner is GuestRunner:
 		var e: PackedFloat32Array = _runner.errors
 		e.sort()
@@ -129,6 +154,8 @@ func _host() -> void:
 		f.store_string(Room.pretty(Net.room.code))
 		f.close()
 	await _until(func() -> bool: return Net.names.size() == int(_opt.guests) + 1, "guests")
+	if _opt.has("lobby"):
+		return
 	await _until(func() -> bool: return Net.seats.people() == int(_opt.guests) + 1, "their seats")
 	_press("right")
 	_press("accept")
@@ -151,7 +178,7 @@ func _join() -> void:
 		await _pick_from_list()
 	await _until(func() -> bool: return _top() is LobbyScreen, "the lobby")
 	await _until(func() -> bool: return Net.names.size() > 1, "names")
-	if _opt.has("watch"):
+	if _opt.has("watch") or _opt.has("lobby"):
 		return
 	_press("accept")
 	await _until(func() -> bool: return Net.seats.any_here(), "a seat")

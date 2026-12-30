@@ -199,3 +199,15 @@ The camera belongs to everyone, so whoever is out may shoot from it but not turn
 ## 42. Twelve weapons that belong on a demolition site
 
 Each new weapon had to be something a wrecking crew owns, do something none of the others do, and have a counter that can be seen. Oil slicks, homing missiles, mines, mortars, flamethrowers and shotguns were left out: every other combat racer has them.
+
+## 43. One computer runs a networked match, the others drive ahead of it
+
+The physics are not the same twice, so sending only button presses would drift apart. The host's computer therefore plays the whole match, and `GuestRunner` on the others shows it. So that steering answers at once, each joining computer runs the same car physics as far ahead of the host as its messages need to travel, and thirty times a second nudges its cars towards what the host says. Falls depend on time alone, so only their start is sent. The host has the last word on hits and knock-outs. Cars of others are predicted with their last known steering, which looks wrong for a moment when they swerve on a slow connection.
+
+Copies of a different build refuse each other: `Net.build_mark()` is a fingerprint of all scripts. Party matches only for now.
+
+## 44. Internet play without a server of our own
+
+A computer behind a home router cannot be called from outside. The host gets a room code. Both sides ask a public STUN server how the internet sees them, leave that for each other on ntfy.sh, a free public notice board, and then send to each other at the same moment, which opens most routers. A router that speaks UPnP is asked to open a door as well. The notes are sealed with a key made from the code, so the board learns neither the code nor the addresses. Nothing costs money and nobody needs an account.
+
+What it cannot do: two networks where one hands out a new door for every address (some mobile, office and shared connections) do not get through, and ntfy.sh promises nothing about staying up. A relay would solve the first, and needs an account and possibly money. The choice sits in `Room` and `Mailbox` only. Games on the same network never contact anything outside it.

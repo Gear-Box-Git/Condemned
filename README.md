@@ -2,7 +2,7 @@
 
 Four armed cars race through places marked for demolition. Get knocked out and you bring part of the map down on everyone else. It stays down, so the track you finish on isn't the one you started on.
 
-A local party game for 1 to 4 players on one shared screen, with bots filling the empty seats.
+A local party game for 1 to 4 players on one shared screen, on several computers in the same house or over the internet, with bots filling the empty seats.
 
 - **Eight maps**, from brick streets to a scrapped ship, a funfair, a dam and an abandoned airport. Each has three big pieces to bring down and a way through every combination of them
 - **Three cars and twelve weapons**, each weapon with a counter

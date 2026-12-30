@@ -208,6 +208,8 @@ func _add_prop(e: Array) -> void:
 	if not e[7]:
 		_place(kept)
 		node.reset_physics_interpolation()
+	if node.has_method(&"catch_up"):
+		node.call(&"catch_up", _behind())
 	if not e[6].is_empty() and node.has_method(&"apply_net_state"):
 		node.call(&"apply_net_state", e[6])
 

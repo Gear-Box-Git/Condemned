@@ -4,6 +4,7 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 
 ## Unreleased
 
+- Play online: host a party match for the network and others see it in a list and join, or host over the internet and pass on a room code. Up to four computers, several people at each, bots in the empty seats. If somebody leaves, a bot drives on
 - Knocked-out players take the launcher on the helicopter that carries the camera: they aim a marker in their own colour and fire rockets at the cars still racing. The first two out bring something down first. Every rocket's landing spot is ringed in time to dodge it, and bots use the launcher too
 - Six more weapons, twelve in all, each with a counter: road saw, tow hook, thumper, tipper, crash cage and girder
 - No more stutter: bots no longer hold the game up five times a second, and every effect, wreck and sound is made ready behind the loading card instead of the first time it is needed. `tools/stutter.sh` finds hitches on any map

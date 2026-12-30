@@ -13,6 +13,9 @@ const RETRY := 2.0
 ## Slow on purpose: makes guessing codes from the outside expensive.
 const STRETCH := 5000
 
+## The board answers.
+var open := false
+
 var _service := USUAL
 var _topic := ""
 var _key := PackedByteArray()
@@ -105,6 +108,7 @@ func _process(dt: float) -> void:
 				_again()
 				_wait = RETRY * 5.0
 				return
+			open = true
 			_text.append_array(_http.read_response_body_chunk())
 			_read_lines()
 		_:
@@ -120,6 +124,7 @@ func _open() -> void:
 
 
 func _again() -> void:
+	open = false
 	_http.close()
 	_wait = RETRY
 
