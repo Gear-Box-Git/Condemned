@@ -24,18 +24,22 @@ func _ready() -> void:
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_dim)
 	add_child(host)
-	host.emptied.connect(resume)
+	host.emptied.connect(resume.bind(true))
 	host.input.set_process_input(false)
 	hide()
 	Input.joy_connection_changed.connect(_on_pad)
 	runner.finished.connect(_on_finished)
+	Net.paused.connect(_on_net_pause)
+	Net.person_gone.connect(_on_person_gone)
 
 
 func is_open() -> bool:
 	return visible
 
 
-func open(screen: MenuScreen) -> void:
+func open(screen: MenuScreen, tell := true) -> void:
+	if Net.active() and tell and not get_tree().paused:
+		Net.set_paused(true)
 	host.clear()
 	_was_down = true
 	show()
@@ -46,10 +50,12 @@ func open(screen: MenuScreen) -> void:
 	host.push(screen)
 
 
-func resume() -> void:
-	if not lost.is_empty():
+func resume(tell := true) -> void:
+	if not lost.is_empty() and tell:
 		open(PadLostScreen.new())
 		return
+	if Net.active() and tell:
+		Net.set_paused(false)
 	host.clear()
 	host.input.release_all()
 	host.input.set_process_input(false)
@@ -73,12 +79,34 @@ func _process(_dt: float) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and runner and not visible and not over:
-		if _anyone_playing() and OS.get_cmdline_user_args().is_empty():
+		# Online, looking at something else must not stop the others.
+		if not Net.active() and _anyone_playing() and OS.get_cmdline_user_args().is_empty():
 			open(PauseScreen.new())
 
 
 func _anyone_playing() -> bool:
 	return runner.config.devices.any(func(d: int) -> bool: return d >= HumanDriver.DEVICE_KEYBOARD_2)
+
+
+# Networked matches: one pause for everyone
+
+
+func _on_net_pause(on: bool, who: String) -> void:
+	if over:
+		return
+	if on:
+		var page := PauseScreen.new()
+		page.who = who
+		open(page, false)
+	elif visible:
+		resume(false)
+
+
+func _on_person_gone(_id: int) -> void:
+	# The match has their bot already; this is for the next one.
+	Net.replace_missing(again)
+	if Flow.cup:
+		Net.replace_missing(Flow.cup.base)
 
 
 # Controllers

@@ -3,6 +3,10 @@ extends MenuScreen
 ## The menu during a match.
 
 
+## Who paused a networked match, when it was someone else.
+var who := ""
+
+
 func _init() -> void:
 	super()
 	back_hint = "Resume"
@@ -10,15 +14,16 @@ func _init() -> void:
 
 func build() -> void:
 	var menu := host.get_parent() as PauseMenu
-	var box := slab("Paused", 560.0)
+	var box := slab("Paused by %s" % who if who != "" else "Paused", 560.0)
 	list = MenuList.new(560.0, 38)
 	box.add_child(list)
-	list.button("Resume", menu.resume)
+	list.button("Resume", menu.resume.bind(true))
 	if menu.runner is PracticeRunner:
 		_practice(menu)
-	list.button("Restart", func() -> void: Flow.play(menu.again))
+	if not Net.is_guest():
+		list.button("Restart", func() -> void: Flow.play(menu.again))
 	list.button("Settings", func() -> void: host.push(SettingsScreen.new()))
-	list.button("Leave match", func() -> void: Flow.to_menus(&"modes"))
+	list.button("Back to the lobby" if Net.hosting() else "Leave match", func() -> void: Flow.to_menus(&"modes"))
 
 
 func _practice(menu: PauseMenu) -> void:

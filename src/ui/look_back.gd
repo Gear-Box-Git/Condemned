@@ -24,7 +24,7 @@ func is_shown(p: int) -> bool:
 func _wants(car: Car) -> bool:
 	# Some solo jobs keep a larger mirror up all the time.
 	return (
-		car.input.look_back and not car.out and runner.config.is_human(car.player)
+		car.input.look_back and not car.out and runner.config.is_local(car.player)
 		and get_tree().get_first_node_in_group(&"job_mirror") == null
 	)
 

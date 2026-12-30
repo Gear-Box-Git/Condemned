@@ -170,6 +170,8 @@ func _draw_prompt(p: int, c: Dictionary, at: Vector2) -> void:
 	var mid := at.x + 92 + (PROMPT.x - 92) * 0.5
 	var device: int = runner.config.devices[p]
 	var how := "%s to %s" % [KeyNames.text(device, &"fire"), "plant a charge" if big else "drop it"]
+	if runner.config.is_remote(p):
+		how = "%s is choosing" % runner.config.names[p]
 	_words(how, Vector2(mid, at.y + 30), 19, UiStyle.SOFT)
 	var what: String = (
 		"%s  %s" % ["ABC"[o], runner.map.pieces[o].title] if big else String(runner.map.small_drops[o].title)
@@ -225,6 +227,8 @@ func _draw_tag(car: Car) -> void:
 		return
 	var colour := Palette.player(car.player)
 	var text := GameConfig.PLAYER_TAGS[car.player]
+	if runner.phase == MatchRunner.Phase.COUNTDOWN and runner.config.names[car.player] != "":
+		text += "  " + runner.config.names[car.player]
 	var size := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 28)
 	var shape := 30.0 if Saves.setting("player_shapes") else 0.0
 	var wide := size.x + shape + 24.0

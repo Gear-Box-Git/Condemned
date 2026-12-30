@@ -17,6 +17,8 @@ const TUTORIAL_MAP := &"old_town"
 
 ## The runner for this mode, not yet in the tree. Add it, then call setup(config).
 static func create_runner(config: GameConfig) -> MatchRunner:
+	if Net.is_guest():
+		return GuestRunner.new()
 	match config.mode:
 		JOB:
 			return JobRunner.new()

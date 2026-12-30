@@ -57,6 +57,21 @@ func on_round_start() -> void:
 	pass
 
 
+## Networked matches. Moving parts that depend on where cars are, and not on time alone,
+## are decided by the host: it sends net_state() whenever it changes, plain values only.
+func net_state() -> Array:
+	return []
+
+
+func apply_net_state(_state: Array) -> void:
+	pass
+
+
+## Called once on a computer that joined: leave those parts to apply_net_state().
+func become_replica() -> void:
+	pass
+
+
 func mask() -> int:
 	var m := 0
 	for i in pieces.size():

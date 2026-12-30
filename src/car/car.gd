@@ -47,6 +47,8 @@ var on_rough := false
 var slick := 0.0
 var last_velocity := Vector3.ZERO
 var last_attacker := -1
+## Counts every time it was set down somewhere, so other computers do not slide it there.
+var jumps := 0
 ## On a computer that joined a networked match: this car only predicts the host's. It takes
 ## no damage and its weapon never fires here.
 var replica := false
@@ -335,6 +337,7 @@ func take_hit(at: Vector3, dir: Vector3, amount: float, attacker: int) -> void:
 
 
 func place(xform: Transform3D, speed := 0.0) -> void:
+	jumps += 1
 	global_transform = xform
 	linear_velocity = -xform.basis.z * speed
 	angular_velocity = Vector3.ZERO

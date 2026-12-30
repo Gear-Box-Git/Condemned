@@ -6,6 +6,8 @@ extends Area3D
 const RESPAWN_SECONDS := 4.0
 
 var offer: StringName
+## On a computer that joined a networked match the host says who takes it.
+var replica := false
 
 var _wait := 0.0
 var _slot := 0
@@ -69,17 +71,21 @@ func _physics_process(dt: float) -> void:
 	_show.visible = _wait <= 0.0
 	_halo.visible = _show.visible
 	_show.rotate_y(dt * 1.6)
-	if _wait > 0.0:
+	if _wait > 0.0 or replica:
 		return
 	for body in get_overlapping_bodies():
 		var car := body as Car
 		if car == null or car.out or car.weapon != null:
 			continue
 		car.weapon = Weapon.create(offer, car, get_parent().get(&"world"))
-		_taken += 1
-		_wait = RESPAWN_SECONDS
+		take()
 		Bus.weapon_picked.emit(car, offer)
 		return
+
+
+func take() -> void:
+	_taken += 1
+	_wait = RESPAWN_SECONDS
 
 
 ## A glowing edge, so a pick-up can be seen from the back of the pack.

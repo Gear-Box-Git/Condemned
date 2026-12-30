@@ -66,6 +66,18 @@ func on_round_start() -> void:
 	pond.refloat()
 
 
+func net_state() -> Array:
+	return pond.stages()
+
+
+func apply_net_state(state: Array) -> void:
+	pond.set_stages(state)
+
+
+func become_replica() -> void:
+	pond.replica = true
+
+
 func lane_for(car: Car, s: float, state: int, margin: float) -> Vector2:
 	var lane := routes.lane(s, state, margin)
 	if not state & 4 or absf(routes.main.delta(pond.centre_s, s)) > IcePond.HALF + 2.0:

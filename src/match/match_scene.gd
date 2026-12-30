@@ -33,6 +33,8 @@ func _ready() -> void:
 	pause.hud = hud
 	pause.again = again
 	add_child(pause)
+	if Net.active():
+		add_child(NetNotice.make(runner))
 	Sfx.set_music_intensity(0.0)
 	if config.start_mask and not runner is FreeRunner:
 		for i in 3:
@@ -46,6 +48,10 @@ func _ready() -> void:
 		cap.runner = runner
 		add_child(cap)
 	await get_tree().physics_frame
+	if Net.active():
+		await Net.everyone_ready()
+		if not is_inside_tree() or is_queued_for_deletion():
+			return
 	runner.start_match()
 
 

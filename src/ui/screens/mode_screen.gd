@@ -24,6 +24,10 @@ func build() -> void:
 	)
 	list.button("Practice", _pick.bind(&"practice"), "Any map with any pieces already down. No red line, no score.")
 	list.button("Tutorial", _pick.bind(&"tutorial"), "Learn to drive, fight and demolish in two minutes.")
+	list.button(
+		"Play online", func() -> void: host.push(OnlineScreen.new()),
+		"Race people on your network or over the internet."
+	)
 	list.button("Settings", func() -> void: host.push(SettingsScreen.new()), "Picture, sound, controls and accessibility.")
 	list.button("Credits", func() -> void: host.push(CreditsScreen.new()), "Who and what made this.")
 	list.button("Quit", func() -> void: get_tree().quit(), "Back to the desktop.")
