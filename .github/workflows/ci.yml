@@ -42,6 +42,8 @@ jobs:
           - last_ride
           - top_deck
           - blast_pit
+          - last_ride_job
+          - final_call
     steps:
       - uses: actions/checkout@v7
       - name: Get Godot
