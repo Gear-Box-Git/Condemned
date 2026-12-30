@@ -107,3 +107,15 @@ On Final Call a car that enters the fire is alight until 1.6 seconds after it le
 ## 25. Resets in the tunnel look for the road from below the roof
 
 The game finds the road by looking down from above, which in the fallen fuselage finds its roof. Final Call answers for that stretch itself, from the track line.
+
+## 26. Menu keys are fixed, driving keys are not
+
+Every driving button can be remapped, and a clash swaps the two actions, so nothing is left without a button. Menu buttons never change, so no binding can lock anyone out of the settings.
+
+## 27. Colour-blind sets are measured
+
+Each player palette is checked in a test by simulating full protan, deutan or tritan vision and requiring every pair to stay at least 0.2 apart in Oklab. Tags and optional shapes carry the same information without colour. Warnings turn from red to orange in both sets, because dark red disappears on asphalt without red cones.
+
+## 28. The menus sit in a real place
+
+The stage behind the menus is a real map with the chosen cars parked on it. It shows what the game looks like at once, and there is no second set of art to keep up.

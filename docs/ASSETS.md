@@ -5,6 +5,7 @@ Every asset in the repository is listed here with its source and licence. Origin
 | Path | Source | Licence |
 |---|---|---|
 | `assets/fonts/archivo.woff2` | [Archivo](https://github.com/Omnibus-Type/Archivo) by The Archivo Project Authors, via `@fontsource-variable/archivo` 6.0.1 | SIL OFL 1.1, text in `assets/fonts/OFL.txt` |
+| `assets/previews/*.webp` | Original, pictures of the maps taken in the game by `tools/make_preview.sh` | MIT |
 | `data/track_plans.json` | Original, track plans from the owner's game plan | MIT |
 | `assets/audio/engines/*` | Original, firing by firing engine loops, `engines.py` in `tools/audio/` | MIT |
 | `assets/audio/loops/*` | Original, tyres, rubble, scraping, wind, `loops.py` in `tools/audio/` | MIT |
