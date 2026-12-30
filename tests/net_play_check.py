@@ -21,7 +21,8 @@ for log in sorted(folder.glob("*.log")):
     if told.exists():
         seen[log.stem] = json.loads(told.read_text())
     else:
-        wrong.append(f"{log.stem}: did not get to the end")
+        wrong.append(f"{log.stem}: did not get to the end. Its last words:")
+        wrong.extend("    " + line for line in text.splitlines()[-5:])
 
 host = seen.get("host", {})
 for name, guest in seen.items():

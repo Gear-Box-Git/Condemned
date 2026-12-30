@@ -19,7 +19,7 @@ online=()
 play() {
 	local role=$1 name=$2
 	shift 2
-	timeout $((most + 5)) "${GODOT:-godot}" --headless --path "$root" tests/net_play.tscn -- \
+	timeout $((most + 5)) godot --headless --path "$root" tests/net_play.tscn -- \
 		"$role" "$dir/$name.json" game="$label" limit="$most" "${online[@]}" "$@" >"$dir/$name.log" 2>&1
 }
 
