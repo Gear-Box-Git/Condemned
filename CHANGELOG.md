@@ -22,6 +22,7 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 - Last Ride: a dusk funfair on a figure of eight. The big wheel rolls through the crossing, the coaster folds over the back straight, the carousel waltzes into the left loop.
 - Breaker's Beach: a long loop through a scrapped ship. The bridge slides off and pinches the lower road, the hull's side folds down into a way out, and a gantry crane drops a propeller on the right bend
 - Blast Pit: a stepped quarry with a steep climb. A landslide buries the high road in boulders and opens a way down the scree, a conveyor snaps over the right bend, and a runaway dump truck rolls onto the low road.
+- Blast Pit's solo job, Handle with Care: take two loads of explosives down to the pit floor without a hard knock
 - Top Deck: a pinched loop on a car park roof. Half the roof tilts down a floor and its parked cars pile up on the bend, a water tank bursts and leaves slippery pools, and a spiral ramp comes down on the far bend
 - Final Call: an abandoned airport at sunset, a wide fast triangle. The control tower falls across the runway, the airliner blows apart into a tunnel and a ramp, and the fuel tanks set the last bend on fire.
 - Spillway: over the crest of a dam, down the valley and back up. The gate bursts and leaves a jump above and rafts on a flooded road below, a pylon pinches the uphill bend, and the turbine hall blows up over the downhill

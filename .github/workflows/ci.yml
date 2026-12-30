@@ -48,6 +48,7 @@ jobs:
           - breakers_beach
           - spillway
           - whiteout
+          - blast_pit_job
     steps:
       - uses: actions/checkout@v7
       - name: Get Godot
