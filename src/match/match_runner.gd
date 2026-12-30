@@ -16,6 +16,9 @@ const STUCK_SECONDS := 2.2
 const WRONG_WAY_SECONDS := 1.8
 ## Moving but getting nowhere for this long also earns a reset.
 const NO_PROGRESS_SECONDS := 4.0
+## How fast the pack's tow builds and fades, per second.
+const TOW_RISE := 0.15
+const TOW_FADE := 0.035
 
 var config: GameConfig
 var rules: MatchRules
@@ -173,13 +176,13 @@ func _physics_process(dt: float) -> void:
 		Phase.RACING:
 			clock += dt
 			_poll(dt)
-			_track_progress()
+			_track_progress(dt)
 			_help_out(dt)
 			_tick_racing(dt)
 		Phase.ROUND_OVER:
 			clock += dt
 			_poll(dt)
-			_track_progress()
+			_track_progress(dt)
 			_tick_over(dt)
 
 
@@ -218,7 +221,7 @@ func _poll(dt: float) -> void:
 			d.poll(car.input)
 
 
-func _track_progress() -> void:
+func _track_progress(dt: float) -> void:
 	var mask := map.mask()
 	var lead := -INF
 	for c in live():
@@ -226,9 +229,11 @@ func _track_progress() -> void:
 		c.race_s += map.routes.main.delta(c.spot.s, spot.s)
 		c.spot = spot
 		lead = maxf(lead, c.race_s)
-	# Pack aid: the further back, the stronger the tow. Same for humans and bots.
+	# Pack aid: the further back, the stronger the tow. It fades slowly, so a car that has
+	# caught up still has the speed to get past. Same for humans and bots.
 	for c in live():
-		c.boost = 1.0 + 0.14 * clampf((lead - c.race_s - 1.0) / 18.0, 0.0, 1.0)
+		var tow := 1.0 + 0.18 * clampf((lead - c.race_s - 1.0) / 12.0, 0.0, 1.0)
+		c.boost = move_toward(c.boost, tow, dt * (TOW_RISE if tow > c.boost else TOW_FADE))
 
 
 func _advance_line(dt: float) -> void:

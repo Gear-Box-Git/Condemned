@@ -24,7 +24,7 @@ The plans in the artifact are drawn at about one unit per metre, which would giv
 
 ## 6. Pack aid
 
-Cars behind the leader get up to 14% more pace, by distance, humans and bots alike. One shared screen only works if the pack stays together.
+Cars behind the leader get up to 18% more pace and grip, by distance, humans and bots alike. The aid builds fast and fades slowly, so a car that catches up can also get past. The front car starts on the outside of the first bend. One shared screen only works if the pack stays together.
 
 ## 7. Models are made by script
 
@@ -94,8 +94,8 @@ Each step waits for the player to do the thing. If they cannot, it lets them thr
 
 ## 22. Old Town's job forgives a wreck
 
-Two rivals ram the player, who also rams houses, so a car takes a lot. The player feels half of each blow, a fallen house mends the car, and a wreck costs a few seconds instead of the job. The clock is the only judge. Medals are 95, 65 and 45 seconds, set from a test bot that takes 45 to 63; people should check them.
+Two rivals ram the player, who also rams houses, so a car takes a lot. The player feels half of each blow, a fallen house mends the car, and a wreck costs a few seconds instead of the job. The clock is the only judge. Medals are 95, 65 and 45 seconds, set around a test bot that takes 34 to 54 over 12 seeds (gold in 9); people should check them.
 
 ## 23. Top Deck's job has eight cars, not twenty-seven
 
-Shoving out every car the map parks would take ten minutes, so for the job the bays in the middle are empty and eight are left, each near a gap in the wall. The roof's machinery goes too, and the camera stands further back. Pieces stay up. A car whose middle is within 1.5 m of a gap tips out by itself, because one balanced on the edge cannot be finished without going over. Going over costs the player a few seconds, not the job. Medals are 110, 75 and 55 seconds, set from a test bot that takes 60 to 100; people should check them.
+Shoving out every car the map parks would take ten minutes, so for the job the bays in the middle are empty and eight are left, each near a gap in the wall. The roof's machinery goes too, and the camera stands further back. Pieces stay up. A car whose middle is within 1.5 m of a gap tips out by itself, because one balanced on the edge cannot be finished without going over. Going over costs the player a few seconds, not the job. Medals are 110, 75 and 55 seconds, set from a test bot that takes 60 to 110; people should check them.
