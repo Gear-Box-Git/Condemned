@@ -48,6 +48,14 @@ func _tell() -> void:
 			words = "They are racing now. You join when this match is over"
 		elif not menus().seats.any_here():
 			words = "Press Space, Enter or A to take a seat"
+	elif Net.room and Net.room.code != "":
+		words = "Room code   %s" % Room.pretty(Net.room.code)
+		if others > 0:
+			words += "      %d here" % (others + 1)
+		elif Net.room.strict_router:
+			words += "      Your router is strict. If friends cannot get in, let one of them host"
+		else:
+			words += "      Send it to your friends. It is on your clipboard"
 	elif others == 0:
 		words = "Players on your network will find this game under Play online"
 	else:

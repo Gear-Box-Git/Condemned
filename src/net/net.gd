@@ -71,6 +71,8 @@ var status := "lobby"
 var map_id: StringName = &"old_town"
 var port := 0
 var finder := LanFinder.new()
+## Set while hosting for the internet, or while looking for a host there.
+var room: Room
 var match_id := 0
 ## People we are waiting for before a match can start, for the notice on screen.
 var waiting_for := ""
@@ -166,15 +168,32 @@ func seat_name(device: int) -> String:
 # Hosting and joining
 
 
-func host_game() -> bool:
+## Host for this network, and with `online` for anyone who has the room code.
+func host_game(online := false) -> bool:
 	leave()
+	var asked: Room = null
+	if online:
+		asked = Room.new()
+		add_child(asked)
+		room = asked
+		var ok: bool = await asked.prepare(FIRST_PORT + randi() % 1000 + PORT_TRIES)
+		if room != asked:
+			return false
+		if not ok:
+			_end_room()
+			return false
 	_link = ENetConnection.new()
+	if online and _link.create_host_bound("*", room.port, GUESTS + 2, CHANNELS) == OK:
+		port = room.port
 	for i in PORT_TRIES:
+		if port > 0:
+			break
 		if _link.create_host_bound("*", FIRST_PORT + i, GUESTS + 2, CHANNELS) == OK:
 			port = FIRST_PORT + i
 			break
 	if port == 0:
 		_link = null
+		_end_room()
 		return false
 	role = Role.HOST
 	me = HOST_ID
@@ -183,14 +202,49 @@ func host_game() -> bool:
 	status = "lobby"
 	_game_id = randi() << 20 ^ randi()
 	finder.listen()
+	if online:
+		room.open_room()
 	return true
 
 
+## Join a game anywhere by its room code.
+func join_code(code: String) -> void:
+	leave()
+	room = Room.new()
+	room.failed.connect(func(why: String) -> void:
+		_end_room()
+		closed.emit(why))
+	room.answered.connect(_on_answered)
+	add_child(room)
+	room.enter(code)
+
+
+func _on_answered(addresses: Array, secret: String) -> void:
+	var from := room.port
+	_end_room()
+	# From the same port that the host now expects us on.
+	if addresses.is_empty() or not join(addresses, secret, from):
+		closed.emit("Could not reach that game.")
+
+
+func _end_room() -> void:
+	if room:
+		room.queue_free()
+	room = null
+
+
+## A packet that is no message, only there to open routers.
+func send_raw(ip: String, to_port: int, data: PackedByteArray) -> void:
+	if _link:
+		_link.socket_send(ip, to_port, data)
+
+
 ## Try every address at once and keep the first that answers.
-func join(addresses: Array, secret := "") -> bool:
+func join(addresses: Array, secret := "", from_port := 0) -> bool:
 	leave()
 	_link = ENetConnection.new()
-	if _link.create_host(addresses.size() + 1, CHANNELS) != OK:
+	var most := addresses.size() + 1
+	if (_link.create_host_bound("*", from_port, most, CHANNELS) if from_port else _link.create_host(most, CHANNELS)) != OK:
 		_link = null
 		return false
 	return _reach(addresses, secret)
@@ -228,6 +282,7 @@ func _close(why: String) -> void:
 
 
 func _hang_up() -> void:
+	_end_room()
 	if _link:
 		for p: ENetPacketPeer in _link.get_peers():
 			if p.is_active():
@@ -309,7 +364,10 @@ func _process(dt: float) -> void:
 	_clock += dt
 	_poll()
 	if is_guest() and me == 0 and _clock > _join_by:
-		_close("No answer from that game. Its host may have closed it, or a firewall is in the way.")
+		_close(
+			"Found the game, but its network or yours does not allow direct connections. Try hosting from the other side."
+			if _secret != "" else "No answer from that game. Its host may have closed it, or a firewall is in the way."
+		)
 
 
 func _physics_process(_dt: float) -> void:
@@ -365,9 +423,12 @@ func _on_gone(peer: ENetPacketPeer) -> void:
 	if is_guest():
 		_tries.erase(peer)
 		if peer == _to_host:
-			_close("Lost the connection to the host." if me > 0 else "The host turned us away.")
+			_close("Lost the connection to the host." if me > 0 else "The host closed the game.")
 		elif _to_host == null and _tries.is_empty():
-			_close("Could not reach that game.")
+			_close(
+				"Could not reach that game. Its network or yours does not allow direct connections."
+				if _secret != "" else "Could not reach that game."
+			)
 		return
 	var id: int = peer.get_meta(&"id", 0)
 	if people.has(id):
@@ -493,9 +554,9 @@ func _greet(p: Person, m: Array) -> void:
 	share_lobby()
 
 
-## Overridden by a room code, once there is one.
-func _may_enter(_word: String) -> bool:
-	return false
+## From outside this network only with the word that the room code leads to.
+func _may_enter(word: String) -> bool:
+	return room != null and room.secret != "" and word == room.secret
 
 
 func _free_name(wanted: String) -> String:

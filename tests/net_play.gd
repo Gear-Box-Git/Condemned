@@ -111,8 +111,14 @@ func _play() -> void:
 
 
 func _host() -> void:
+	if _opt.has("online"):
+		_top().list.select(1)
 	_press("accept")
 	await _until(func() -> bool: return _top() is LobbyScreen, "the lobby")
+	if _opt.has("online"):
+		var f := FileAccess.open(_opt.online, FileAccess.WRITE)
+		f.store_string(Room.pretty(Net.room.code))
+		f.close()
 	await _until(func() -> bool: return Net.names.size() == int(_opt.guests) + 1, "guests")
 	await _until(func() -> bool: return Net.seats.people() == int(_opt.guests) + 1, "their seats")
 	_press("right")
@@ -127,9 +133,13 @@ func _host() -> void:
 
 
 func _join() -> void:
-	await _until(func() -> bool: return _row() >= 0, "the game on the network")
-	_top().list.select(_row())
-	_press("accept")
+	if _opt.has("online"):
+		var file: String = _opt.online
+		await _until(func() -> bool: return FileAccess.file_exists(file), "a code")
+		await get_tree().create_timer(0.3).timeout
+		_top()._enter(FileAccess.get_file_as_string(file).to_lower())
+	else:
+		await _pick_from_list()
 	await _until(func() -> bool: return _top() is LobbyScreen, "the lobby")
 	await _until(func() -> bool: return Net.names.size() > 1, "names")
 	if _opt.has("watch"):
@@ -137,6 +147,12 @@ func _join() -> void:
 	_press("accept")
 	await _until(func() -> bool: return Net.seats.any_here(), "a seat")
 	_press("right")
+	_press("accept")
+
+
+func _pick_from_list() -> void:
+	await _until(func() -> bool: return _row() >= 0, "the game on the network")
+	_top().list.select(_row())
 	_press("accept")
 
 
