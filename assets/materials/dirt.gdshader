@@ -31,7 +31,8 @@ void fragment() {
 	// Thin dry grass.
 	float green = smoothstep(0.55, 0.7, broad.r + (mid.b - 0.5) * 0.3) * (1.0 - hard);
 	col = mix(col, vec3(0.205, 0.19, 0.095) * (0.5 + 0.9 * mid.b), green * 0.5);
-	ALBEDO = col;
+	// Meshes may darken it: burnt or freshly dug ground.
+	ALBEDO = col * COLOR.rgb;
 	NORMAL_MAP = texture(normal_tex, p / metres).xyz;
 	NORMAL_MAP_DEPTH = 1.0 - pick * 0.4;
 	ROUGHNESS = 0.96;

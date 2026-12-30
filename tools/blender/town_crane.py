@@ -6,7 +6,7 @@ from geo import Geo, UP, WHITE, lin, rot, unit, v3
 PAINT = "painted_metal"
 YELLOW = lin(232, 164, 36)
 DARK = lin(58, 56, 54)
-BOOM = 25.0
+BOOM = 36.0
 
 
 def strut(g, a, b, t, col=YELLOW, seg=5):
@@ -72,7 +72,7 @@ def house():
 
 def boom():
     g = Geo(3)
-    n = 20
+    n = 28
     zs = np.linspace(0, -BOOM, n + 1)
 
     def half(z):

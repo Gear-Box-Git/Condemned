@@ -41,11 +41,12 @@ Systems emit and listen here, and never call each other. Add a signal when you n
 
 Car model file: origin on the ground between the wheels, nodes `body`, `bonnet`, `boot`, `side_l`, `side_r`, `wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr`, `engine` (seen once the bonnet is off) and optionally `arm_*` and `shock_*`, which follow the wheels. Hubs must match `CarSpec.wheel_position()`.
 
-Collision layers: 1 ground (wheels ride it), 2 scenery (walls; wheels ride it too, and the camera fades it), 4 cars, 8 debris. A body with meta `rough` costs grip and pace. A body with meta `fade` naming a node lets the camera make that node glassy when it hides a car.
+Collision layers: 1 ground (wheels ride it), 2 scenery (walls; wheels ride it too, and the camera fades it), 4 cars, 8 debris. A body with meta `rough` costs grip and pace. Meta `slick` (0 to 1) is the share of grip that water or ice takes away. A body with meta `fade` naming a node lets the camera make that node glassy when it hides a car.
 
 ## Track: `src/track/`
 
 - `TrackLine`: a smooth line with `point(s, lateral)`, `tangent`, `right`, `curvature`, `project(pos, hint)`.
+- `TrackLine.follow(height)`: when the ground itself sinks, lower the line with it. Distances do not change.
 - `RouteMap.main`: the closed centre line, the ruler for progress.
 - `RouteMap.add_branch(id, points, half_width, needs_down, needs_up)`: another road, open for some masks. Its length is mapped onto the main line between where it leaves and rejoins. It must skip less than half a lap.
 - `RouteMap.add_stretch(s_from, s_to, needs_down, needs_up)`: changes part of the main line: `lat_min`, `lat_max` (what is still drivable), `speed_min` (jumps), `speed_max`, `closed` (only a branch leads on).
@@ -56,7 +57,7 @@ Bots, resets and tests use only this. If a map describes its routes truthfully, 
 
 ## Maps: `src/map/game_map.gd`
 
-A map is `maps/ID/ID.gd` extending `GameMap`. In `build()` it must set `title`, `routes`, `start_s`, three `pieces` in order A, B, C, `small_drops` (at least 6), and `pickups`. It may tune `line_pace`, `camera_pitch`, `camera_near`, `camera_far`, `kill_y`, and restore moving parts in `on_round_start()`. IDs are in `GameMap.IDS`; `GameMap.plan(ID)` gives the centre line from the game plan.
+A map is `maps/ID/ID.gd` extending `GameMap`. In `build()` it must set `title`, `routes`, `start_s`, three `pieces` in order A, B, C, `small_drops` (at least 6), and `pickups`. It may tune `line_pace`, `camera_pitch`, `camera_near`, `camera_far`, `kill_y`, `lost_beyond`, and restore moving parts in `on_round_start()`. IDs are in `GameMap.IDS`; `GameMap.plan(ID)` gives the centre line from the game plan.
 
 ## Falling pieces: `src/map/demolition_piece.gd`
 
@@ -72,11 +73,30 @@ States: STANDING, WARNING (3 s, marker shown), FALLING, DOWN. The base runs them
 
 The piece also adds the branches and stretches its fall creates. `maps/old_town/chimney.gd` is the worked example.
 
-`SmallDrop` is the same idea for signs and barrels: `_pose(t)` from 0 to 1, then `_land()`.
+`SmallDrop` is the same idea for signs and barrels: `_pose(t)` from 0 to 1, then `_land()`. It may stand on a part of the map that moves: give it the transform of that part (`TopDeck` does).
 
 ## Weapons: `src/weapons/`
 
-`src/weapons/ID.gd` extends `Weapon`: set `ammo` and `cooldown`, override `_use()`, `_automatic()` if held, and `bot_wants_fire(rivals)`. Add the ID to `Weapon.ids()`. Spawn things under `world`; it is cleared each round except for nodes in the group `keep`. Put anything bots should drive round in the group `bot_avoid` with meta `avoid_radius`. Things a magnet can grab go in `magnetic`.
+`src/weapons/ID.gd` extends `Weapon`: set `ammo` and `cooldown`, override `_use()`, `_automatic()` if held, and `bot_wants_fire(rivals)`. For something that goes on after the button (a ball on its chain, a pulling magnet) set `active`, do the work in `_running(dt, pressed)`, and set `ammo` to 0 when it ends. Add the ID to `Weapon.ids()`, its models to `tools/blender/build_weapons.py`, how it sits on a car to `WeaponRig` and how it looks on a pick-up to `WeaponArt.DISPLAY`.
+
+- Spawn things under `world`; it is cleared each round except for nodes in the group `keep`.
+- Hit cars with `Blow.strike(car, at, dir, damage, shove, spin, attacker)`. It respects the short shield after a reset, and heavy cars move less. `Blow.gap(car, point)` is the distance from the bodywork.
+- Marks on the road extend `GroundPatch`: the mesh follows the ground, and it goes when the ground under it falls. Keep them under about 15 cm so every route stays open.
+- Chip scenery with `Chips.spawn(world, at, normal, strength)`.
+- Put anything bots should drive round in the group `bot_avoid` with meta `avoid_radius`. With meta `avoid_owner` that player's bot ignores it; with `avoid_only` no other bot heeds it. `LaneWarning` uses the second to move bots out of line with a breaker or rivet gun behind them.
+- Any `RigidBody3D` in the group `magnetic` can be grabbed by a magnet. Meta `bite` is the damage it does when thrown.
+- `Bus.weapon_moment(weapon, what, at, strength)` says what happens after the trigger, for sound and rumble:
+
+| Weapon | Moments |
+|---|---|
+| `rivet_gun` | `chip` |
+| `dynamite` | `land` |
+| `ball_and_chain` | `drop`, `hit`, `clang` (scenery), `release` |
+| `magnet` | `hum`, `grab`, `throw`, `hit` |
+| `wet_cement` | `pour`, `splash`, `set` |
+| `breaker` | `charge`, `hit`, `miss` |
+
+`WeaponPickup.offer` is the weapon a pick-up will give. It follows from the slot, the round and how often it was taken, so tests repeat.
 
 ## Camera: `ChaseCamera`
 
@@ -121,6 +141,8 @@ Menus fill a `GameConfig` and call `Flow.play(config)`. `MatchScene` makes the r
 | `score()` | time or steps by default |
 | `marks()` | world points the HUD rings, with arrows when off screen |
 | `_on_hit(strength)`, `_on_player_out(cause)`, `_on_time_up()`, `_on_caught()` | events |
+
+`rival_driver(car)` can give rivals their own driver; `HunterDriver` rams the player when near. `softness` is the share of each blow the player feels. `maps/old_town/job.gd` is the worked example.
 
 `start_chase(behind, pace)` runs something after the player: a flood, a wheel, an avalanche. Draw it from `chase_s`. The result adds `medal`, `score`, `best`, `done`, `improved`, `lines` and `unlocked` (look ids). Tests check every job's facts through `problems()`.
 

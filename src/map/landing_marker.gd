@@ -7,6 +7,9 @@ var lift := 0.12
 
 
 func _ready() -> void:
+	# Drawn in world terms, whatever its parent has been through.
+	top_level = true
+	global_transform = Transform3D.IDENTITY
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var mid := Vector2.ZERO

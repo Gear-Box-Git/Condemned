@@ -7,6 +7,8 @@ const GRAVITY_SCALE := 1.7
 const SPRING := 190.0
 const DAMPER := 17.0
 const DRIFT_GRIP := 0.52
+## A blow against scenery this fast, in m/s, counts as strength 1 in Bus.car_hit.
+const SCRAPE_SPEED := 22.0
 const LAYER_GROUND := 1
 const LAYER_SCENERY := 2
 const LAYER_CAR := 4
@@ -24,10 +26,12 @@ var spot := RouteMap.Spot.new()
 ## Distance raced, never wrapped; negative on the grid.
 var race_s := 0.0
 var out := false
-## Pack aid and slipstream, 1.0 to about 1.1. Same rule for humans and bots.
+## Pack aid for pace and grip, 1.0 to 1.18. Same rule for humans and bots.
 var boost := 1.0
 var controls_locked := true
 var shield := 0.0
+## Share of every blow that counts. Solo jobs lower it; matches leave it at 1 for everyone.
+var softness := 1.0
 ## Set by sticky patches each tick, eased back here.
 var drag_factor := 0.0
 
@@ -36,6 +40,8 @@ var side_speed := 0.0
 var drifting := false
 var grounded := 0
 var on_rough := false
+## Share of its grip the ground takes away: meta `slick` on a pool or a sheet of ice.
+var slick := 0.0
 var last_velocity := Vector3.ZERO
 var last_attacker := -1
 
@@ -125,6 +131,7 @@ func _suspend() -> void:
 	var up := global_basis.y
 	grounded = 0
 	on_rough = false
+	slick = 0.0
 	var normal := Vector3.ZERO
 	var reach := spec.travel + spec.wheel_radius
 	for i in 4:
@@ -147,6 +154,7 @@ func _suspend() -> void:
 			normal += hit.normal
 			if hit.collider.has_meta(&"rough"):
 				on_rough = true
+			slick += float(hit.collider.get_meta(&"slick", 0.0)) * 0.25
 			var arm: Vector3 = hit.position - global_position
 			var vel := (linear_velocity + angular_velocity.cross(arm)).dot(up)
 			var push := maxf((squash + sag) * SPRING - vel * DAMPER, 0.0)
@@ -198,7 +206,8 @@ func _drive(dt: float) -> void:
 		push -= forward_speed * 1.6 * drag_factor
 
 	# Across it
-	var grip := spec.grip * damage.grip_factor()
+	var grip := spec.grip * damage.grip_factor() * boost
+	grip *= 1.0 - slick
 	if on_rough:
 		grip *= spec.rough_grip
 		if spec.rough_grip < 0.9:
@@ -209,7 +218,8 @@ func _drive(dt: float) -> void:
 	elif drifting and (absf(_slip) < 0.1 or speed < 6.0):
 		drifting = false
 	if drifting:
-		grip *= DRIFT_GRIP
+		# A held slide near 25 degrees; past that the tyres bite again instead of spinning out.
+		grip *= lerpf(DRIFT_GRIP, 1.05, smoothstep(0.4, 0.85, absf(_slip)))
 		# Sliding would bleed all the speed away; hand most of it back while on the gas.
 		push += throttle * minf(absf(side_speed) * 1.1, 9.0)
 		if input.handbrake:
@@ -226,6 +236,8 @@ func _drive(dt: float) -> void:
 	if drifting:
 		# Turn the nose toward travel, so letting go of the stick straightens the car.
 		want += -_slip * 1.6
+		if absf(_slip) > 0.55 and signf(want) == signf(_slip):
+			want *= 0.4
 		if absf(_slip) > 0.9:
 			want += -signf(_slip) * 1.2
 	var yaw := angular_velocity.dot(_normal)
@@ -257,6 +269,9 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			continue
 		var id := other.get_instance_id()
 		var n := state.get_contact_local_normal(i)
+		if other is Car and not out:
+			# Leaning on each other must not lock two cars together: ease them apart.
+			state.linear_velocity += Vector3(n.x, 0.0, n.z) * 9.0 * state.step
 		if _hit_cool.has(id) or n.y > 0.75:
 			continue
 		var at := state.get_contact_local_position(i)
@@ -286,17 +301,18 @@ func _shoved(other: Car, at: Vector3, n: Vector3, closing: float) -> void:
 	var mine := maxf(-last_velocity.dot(n), 0.0)
 	# The one doing the ramming takes far less.
 	var blame := theirs / maxf(theirs + mine, 0.1)
-	take_hit(at, -n, maxf(closing - 2.5, 0.0) * 0.024 * lerpf(0.35, 1.2, blame), other.player)
+	take_hit(at, -n, maxf(closing - 2.5, 0.0) * 0.032 * lerpf(0.35, 1.2, blame), other.player)
 	Bus.car_hit.emit(self, at, clampf(closing / 18.0, 0.0, 1.0))
 
 
 func _scraped(at: Vector3, n: Vector3, closing: float) -> void:
 	take_hit(at, -n, maxf(closing - 6.0, 0.0) * 0.01, -1)
-	Bus.car_hit.emit(self, at, clampf(closing / 22.0, 0.0, 1.0))
+	Bus.car_hit.emit(self, at, clampf(closing / SCRAPE_SPEED, 0.0, 1.0))
 
 
 ## All damage comes through here. `dir` is the way the blow travels, in world space.
 func take_hit(at: Vector3, dir: Vector3, amount: float, attacker: int) -> void:
+	amount *= softness
 	if out or shield > 0.0 or amount <= 0.0:
 		return
 	if attacker >= 0:
@@ -319,14 +335,19 @@ func place(xform: Transform3D, speed := 0.0) -> void:
 	reset_physics_interpolation()
 
 
+## Good as new, on the spot.
+func mend() -> void:
+	damage.reset()
+	visual.repair()
+	visual.set_damage(damage.zones, damage.total)
+
+
 func start_fresh(xform: Transform3D) -> void:
 	out = false
 	freeze = false
 	collision_layer = LAYER_CAR
-	damage.reset()
-	visual.repair()
+	mend()
 	visual.set_wreck(false)
-	visual.set_damage(damage.zones, damage.total)
 	weapon = null
 	shield = 0.0
 	drag_factor = 0.0

@@ -22,7 +22,7 @@ func _ready() -> void:
 		m.drivers[c.player].on_round_start()
 	for tick in 60 * 45:
 		await get_tree().physics_frame
-		m._track_progress()
+		m._track_progress(1.0 / 60.0)
 		m._poll(1.0 / 60.0)
 		for c in m.cars:
 			peak[c.player] = maxf(peak[c.player], c.forward_speed)

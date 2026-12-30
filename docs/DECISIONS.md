@@ -24,7 +24,7 @@ The plans in the artifact are drawn at about one unit per metre, which would giv
 
 ## 6. Pack aid
 
-Cars behind the leader get up to 11% more pace, by distance, humans and bots alike. One shared screen only works if the pack stays together.
+Cars behind the leader get up to 18% more pace and grip, by distance, humans and bots alike. The aid builds fast and fades slowly, so a car that catches up can also get past. The front car starts on the outside of the first bend. One shared screen only works if the pack stays together.
 
 ## 7. Models are made by script
 
@@ -52,30 +52,58 @@ One simple licence for the whole project. Third-party assets keep theirs.
 
 Every sound and every note comes from Python in `tools/audio/`, with no samples and no outside recordings, so there is nothing to license and any sound can be changed and rebuilt. Falls are made by material, not by map: eight materials cover 24 pieces, and a table picks one for each. Music is four race tracks in four stems that join as pieces fall, two maps to a track, and one menu track. What would change it: a listener finding a sound unconvincing that synthesis cannot fix. Then a CC0 recording may replace it, logged in `ASSETS.md`.
 
-## 12. Cup points are 5, 3, 2, 0
+## 12. The wrecking ball is not a physics body
+
+A heavy body on a jointed chain tugs its car about, stretches at speed and tangles. The ball carries its own momentum in script, the chain only ever pulls the ball, and it glances off its own car's tail. So braking and turning swing it the same way every time and it cannot trip its owner.
+
+## 13. Pick-ups show what they give
+
+The weapon hovers over its plate, and a row of three always offers three kinds. Choosing a lane is then a choice of weapon. The order is fixed, not random, so tests repeat.
+
+## 14. Marks on the road are low and capped
+
+Dynamite dents (9 cm lip) and set cement (13 cm) are real bumps that last the match, but no more than 14 and 8 at a time, and tests drive every car over them at full speed. They can never close a route.
+
+## 15. A crossing is two passes of one line
+
+Last Ride's road meets itself on the level. It stays one centre line: a car's place is always looked up near its last place, so the two passes never swap, and cutting across a loop gains nothing. The open points of the loops have no barriers because the wheel and the carousel come through there.
+
+## 16. The fallen wheel is solid only where it stands
+
+Its hub and cabins stop cars. The lattice overhead has no collision, so resets, which look for the road from above, cannot put a car on top of it. It fades while anyone drives beneath.
+
+## 17. The roof is a chain of rigid slabs, and the line follows it
+
+When Top Deck's roof drops, everything on it moves with its slab, and the centre line, camera, bots and pick-ups are lowered to match. Distances along the lap are not measured again, so nobody's place changes. Cars standing on the slab ride it down: wrecking half the map at once would punish drivers who had nowhere to go.
+
+## 18. Cup points are 5, 3, 2, 0
 
 Level players share the better place. The table is split by matches won, then by round points; players level on all three share the cup. Winning matters most, but a steady second place can still take a cup from someone who won once and came last after that.
 
-## 13. Short matches keep the demolition
+## 19. Short matches keep the demolition
 
 Bots fill to four by default. If someone turns bots off, two or three cars race. The player whose knockout ends the round then still gets their charge or small drop, because otherwise a two-car match would never change the map. Four-car rules are untouched.
 
-## 14. Looks unlock by medal count
+## 20. Looks unlock by medal count
 
 Bronze counts one, silver two, gold three, 24 in all. Nothing is tied to one map, so nobody is stuck behind a job they dislike. The first unlock comes with the first medal and the last with the last.
 
-## 15. The tutorial waits, but never traps
+## 21. The tutorial waits, but never traps
 
 Each step waits for the player to do the thing. If they cannot, it lets them through after 14 to 40 seconds. All three big pieces start with two charges, so the player's own charge brings one down in front of them.
 
-## 16. Menu keys are fixed, driving keys are not
+## 22. Old Town's job forgives a wreck
+
+Two rivals ram the player, who also rams houses, so a car takes a lot. The player feels half of each blow, a fallen house mends the car, and a wreck costs a few seconds instead of the job. The clock is the only judge. Medals are 95, 65 and 45 seconds, set around a test bot that takes 34 to 54 over 12 seeds (gold in 9); people should check them.
+
+## 23. Menu keys are fixed, driving keys are not
 
 Every driving button can be remapped, and a clash swaps the two actions, so nothing is left without a button. Menu buttons never change, so no binding can lock anyone out of the settings.
 
-## 17. Colour-blind sets are measured
+## 24. Colour-blind sets are measured
 
 Each player palette is checked in a test by simulating full protan, deutan or tritan vision and requiring every pair to stay at least 0.2 apart in Oklab. Tags and optional shapes carry the same information without colour. Warnings turn from red to orange in both sets, because dark red disappears on asphalt without red cones.
 
-## 18. The menus sit in a real place
+## 25. The menus sit in a real place
 
 The stage behind the menus is a real map with the chosen cars parked on it. It shows what the game looks like at once, and there is no second set of art to keep up.
