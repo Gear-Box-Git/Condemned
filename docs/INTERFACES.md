@@ -99,6 +99,8 @@ The piece also adds the branches and stretches its fall creates. `maps/old_town/
 | `wet_cement` | `pour`, `splash`, `set` |
 | `breaker` | `charge`, `hit`, `miss` |
 
+**Networked matches.** The host simulates; a joining computer only shows weapons. A node under `world` that lasts (a stick, a ball, a dent, not an effect) joins the group `net_prop` and has `net_kind()`, `net_args()` (plain values, no objects) and a static `net_make(runner, args)` that builds a copy which hits nothing and emits nothing. Add the kind to `NetProps.KINDS`. Optional: `net_anchor()` is the player whose car it hangs on, `net_state()` and `apply_net_state(state)` carry extras, and `net_still()` returning true means the copy finds its own place. Transforms, `Fx`, `Chips`, `Tracer` and the weapon signals are sent for you. `Car.replica` is true where a car is only a prediction.
+
 `WeaponPickup.offer` is the weapon a pick-up will give. It follows from the slot, the round and how often it was taken, so tests repeat.
 
 ## Look back: `LookBack`

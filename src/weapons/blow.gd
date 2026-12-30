@@ -26,7 +26,7 @@ static func gap(car: Car, point: Vector3) -> float:
 static func strike(
 	car: Car, at: Vector3, dir: Vector3, damage: float, shove: Vector3, spin: float, attacker: int
 ) -> void:
-	if car.out or car.shield > 0.0:
+	if car.out or car.shield > 0.0 or car.replica:
 		return
 	if car.weapon and car.weapon.absorb(damage):
 		car.apply_central_impulse(shove * USUAL_MASS * CAGED)

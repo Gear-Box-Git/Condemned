@@ -14,6 +14,9 @@ const LAYER_SCENERY := 2
 const LAYER_CAR := 4
 const LAYER_DEBRIS := 8
 
+## The bodywork was hit: place and direction in car space, strength 0 to 1.
+signal dented(at: Vector3, dir: Vector3, strength: float)
+
 var player := 0
 var spec: CarSpec
 var damage := CarDamage.new()
@@ -44,6 +47,9 @@ var on_rough := false
 var slick := 0.0
 var last_velocity := Vector3.ZERO
 var last_attacker := -1
+## On a computer that joined a networked match: this car only predicts the host's. It takes
+## no damage and its weapon never fires here.
+var replica := false
 
 var _hub_y := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 var _spin := 0.0
@@ -120,7 +126,7 @@ func _physics_process(dt: float) -> void:
 	_drive(dt)
 	drag_factor = maxf(drag_factor - dt * 2.0, 0.0)
 	_pose_visual(dt)
-	if weapon and not out and not controls_locked:
+	if weapon and not out and not controls_locked and not replica:
 		weapon.tick(dt, input.fire)
 		if weapon.is_empty():
 			weapon = null
@@ -313,13 +319,16 @@ func _scraped(at: Vector3, n: Vector3, closing: float) -> void:
 ## All damage comes through here. `dir` is the way the blow travels, in world space.
 func take_hit(at: Vector3, dir: Vector3, amount: float, attacker: int) -> void:
 	amount *= softness
-	if out or shield > 0.0 or amount <= 0.0:
+	if replica or out or shield > 0.0 or amount <= 0.0:
 		return
 	if attacker >= 0:
 		last_attacker = attacker
 	var local := global_transform.affine_inverse() * at
 	var zone := CarDamage.zone_of(local, spec.half)
-	visual.dent(local, global_basis.inverse() * dir, clampf(amount * 7.0, 0.1, 1.0))
+	var way := global_basis.inverse() * dir
+	var strength := clampf(amount * 7.0, 0.1, 1.0)
+	visual.dent(local, way, strength)
+	dented.emit(local, way, strength)
 	if damage.hit(zone, amount):
 		Bus.panel_lost.emit(self, zone)
 	visual.set_damage(damage.zones, damage.total)

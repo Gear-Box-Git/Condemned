@@ -12,6 +12,8 @@ const GREY_N := preload("res://assets/textures/concrete_n.webp")
 const DROP := Color(0.4, 0.4, 0.39)
 
 var is_set := false
+## A copy on a joining computer: it still drags, but the host makes the noise.
+var replica := false
 
 var _look: ShaderMaterial
 var _heading := Vector3.FORWARD
@@ -21,11 +23,13 @@ var _spread := 0.0
 
 static func pour(world: Node3D, at: Vector3, heading: Vector3) -> CementPatch:
 	var hit := ground_hit(world.get_world_3d(), at)
-	if hit.is_empty():
-		return null
+	return null if hit.is_empty() else _spill(world, hit.position, heading)
+
+
+static func _spill(world: Node3D, at: Vector3, heading: Vector3) -> CementPatch:
 	var p := CementPatch.new()
 	world.add_child(p)
-	p.global_position = hit.position
+	p.global_position = at
 	p._heading = heading
 	p.radius = 2.1
 	p.stretch = 1.3
@@ -38,6 +42,7 @@ static func pour(world: Node3D, at: Vector3, heading: Vector3) -> CementPatch:
 	p._look.set_shader_parameter(&"wet", 1.0)
 	p._lay(heading, p._look)
 	p.add_to_group(&"cement")
+	p.add_to_group(NetProps.GROUP)
 	p.add_to_group(&"bot_avoid")
 	p.set_meta(&"avoid_radius", 2.6)
 	keep_newest(world.get_tree(), &"cement", MOST)
@@ -69,7 +74,7 @@ func _physics_process(dt: float) -> void:
 		var on := not car.out and car.grounded > 0 and covers(under)
 		if on:
 			car.drag_factor = maxf(car.drag_factor, DRAG)
-			if not _inside.has(car):
+			if not _inside.has(car) and not replica:
 				Fx.splash(get_parent(), under, DROP, 16)
 				Bus.weapon_moment.emit(&"wet_cement", &"splash", under, clampf(car.forward_speed / 25.0, 0.2, 1.0))
 			_inside[car] = true
@@ -86,4 +91,19 @@ func _harden() -> void:
 	_look.set_shader_parameter(&"wet", 0.0)
 	_lay(_heading, _look)
 	_make_solid()
-	Bus.weapon_moment.emit(&"wet_cement", &"set", global_position, 0.4)
+	if not replica:
+		Bus.weapon_moment.emit(&"wet_cement", &"set", global_position, 0.4)
+
+
+func net_kind() -> StringName:
+	return &"cement"
+
+
+func net_args() -> Array:
+	return [global_position, _heading]
+
+
+static func net_make(runner: MatchRunner, args: Array) -> Node3D:
+	var p := _spill(runner.world, args[0], args[1])
+	p.replica = true
+	return p
