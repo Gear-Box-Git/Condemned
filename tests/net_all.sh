@@ -8,9 +8,9 @@ failed=0
 finish() {
 	for job in "$@"; do wait "$job" || failed=1; done
 }
-tests/net_play.sh lan points=2 hurry=28 --net-lag=30 --net-jitter=8 &
+HOST_ARGS=car=van GUEST_ARGS=car=hatch tests/net_play.sh lan points=2 hurry=28 --net-lag=30 --net-jitter=8 &
 a=$!
-ONLINE=1 tests/net_play.sh internet place=whiteout points=2 hurry=28 --net-lag=60 --net-jitter=25 --net-loss=4 \
+ONLINE=1 HOST_ARGS=car=rod GUEST_ARGS=car=van tests/net_play.sh internet place=whiteout points=2 hurry=28 --net-lag=60 --net-jitter=25 --net-loss=4 \
 	--net-meet=http://127.0.0.1:18080 --net-stun=127.0.0.1:18478 &
 b=$!
 finish $a $b

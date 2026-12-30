@@ -16,6 +16,7 @@ var _opt := {
 	"game": "Host",
 	"pause": "",
 	"hurry": "25",
+	"car": "",
 }
 var _seen := {"downs": [], "rounds": [], "events": [], "kinds": {}}
 var _runner: MatchRunner
@@ -93,6 +94,7 @@ func _play() -> void:
 		return
 	await _until(func() -> bool: return _pause() != null, "the match scene")
 	_runner = _pause().runner
+	_seen["cars"] = _runner.cars.map(func(c: Car) -> String: return "%s %s" % [c.spec.id, c.visual.get_child_count() > 0])
 	for p in 4:
 		if _runner.config.is_local(p):
 			var hand := Hand.new()
@@ -157,7 +159,7 @@ func _host() -> void:
 	if _opt.has("lobby"):
 		return
 	await _until(func() -> bool: return Net.seats.people() == int(_opt.guests) + 1, "their seats")
-	_press("right")
+	_pick_car()
 	_press("accept")
 	await _until(Net.seats.all_ready, "everyone ready")
 	_press("accept")
@@ -182,8 +184,18 @@ func _join() -> void:
 		return
 	_press("accept")
 	await _until(func() -> bool: return Net.seats.any_here(), "a seat")
-	_press("right")
+	_pick_car()
 	_press("accept")
+
+
+## Presses right until the wanted car shows, or once when any will do.
+func _pick_car() -> void:
+	var seat := Net.seats.device.find_custom(func(d: int) -> bool: return d > GameConfig.DEVICE_EMPTY)
+	_press("right")
+	for i in CarSpec.ids().size():
+		if _opt.car != "" and Net.seats.car[seat] != StringName(_opt.car):
+			_press("right")
+	_seen["picked"] = [seat, String(Net.seats.car[seat])]
 
 
 func _pick_from_list() -> void:
