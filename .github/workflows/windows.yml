@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    paths: [export_presets.cfg, project.godot, .github/workflows/windows.yml]
+    paths: [export_presets.cfg, project.godot, .github/workflows/windows.yml, 'tools/windows/**']
 permissions:
   contents: read
 concurrency:
