@@ -83,13 +83,13 @@ func _slam() -> void:
 func _show_ring(at: Vector3) -> void:
 	global_position = GroundPatch.ground_at(get_world_3d(), at) + Vector3.UP * 0.08
 	_ring = MeshInstance3D.new()
-	_ring.mesh = _shape()
+	_ring.mesh = ring_shape()
 	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_ring)
 	reset_physics_interpolation()
 
 
-static func _shape() -> Mesh:
+static func ring_shape() -> Mesh:
 	if _ring_mesh == null:
 		var t := TorusMesh.new()
 		t.inner_radius = 0.9

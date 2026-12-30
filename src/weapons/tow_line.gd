@@ -45,13 +45,13 @@ func _ready() -> void:
 	_hook = WeaponArt.part(&"hook")
 	add_child(_hook)
 	_cable = MeshInstance3D.new()
-	_cable.mesh = _cable_shape()
+	_cable.mesh = cable_shape()
 	_cable.top_level = true
 	_cable.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_cable)
 
 
-static func _cable_shape() -> Mesh:
+static func cable_shape() -> Mesh:
 	if _cable_mesh == null:
 		var c := CylinderMesh.new()
 		c.top_radius = 0.035

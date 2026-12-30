@@ -16,7 +16,17 @@ static var _meshes := {}
 static var _materials := {}
 
 
+static func ids() -> Array:
+	_load()
+	return _meshes.keys()
+
+
 static func mesh(id: StringName) -> Mesh:
+	_load()
+	return _meshes[id]
+
+
+static func _load() -> void:
 	if _meshes.is_empty():
 		var root := (load(FILE) as PackedScene).instantiate()
 		for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
@@ -25,7 +35,6 @@ static func mesh(id: StringName) -> Mesh:
 				m.mesh.surface_set_material(i, moving(name))
 			_meshes[StringName(m.name)] = m.mesh
 		root.free()
-	return _meshes[id]
 
 
 ## The shared material, with its weathering fixed to the thing and not to the place it is at.

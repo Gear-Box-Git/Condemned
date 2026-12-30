@@ -49,6 +49,19 @@ func _ready() -> void:
 	add_to_group(NetProps.GROUP)
 	_body = WeaponArt.part(&"rocket")
 	add_child(_body)
+	_body.add_child(_trail())
+	if on_road:
+		_mark()
+	_fly()
+	reset_physics_interpolation()
+
+
+## What it looks like, for drawing once before the race.
+static func looks() -> Array[Node3D]:
+	return [_trail(), _hoop(0.9, 0)]
+
+
+static func _trail() -> GPUParticles3D:
 	var trail := GPUParticles3D.new()
 	trail.amount = 14
 	trail.lifetime = 0.35
@@ -62,11 +75,7 @@ func _ready() -> void:
 	trail.process_material = m
 	trail.draw_pass_1 = Fx.puff_mesh(0.55, Color(1.0, 0.6, 0.25, 0.7), 1.6)
 	trail.position.z = 0.8
-	_body.add_child(trail)
-	if on_road:
-		_mark()
-	_fly()
-	reset_physics_interpolation()
+	return trail
 
 
 ## The outer ring is the reach of the blast. The inner one closes as the rocket comes.
@@ -77,9 +86,9 @@ func _mark() -> void:
 	var hit := GroundPatch.ground_hit(get_world_3d(), to)
 	var up: Vector3 = hit.normal if not hit.is_empty() else Vector3.UP
 	_ring.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, up)), to + up * 0.2)
-	var outer := _hoop(0.91)
+	var outer := _hoop(0.91, player)
 	outer.scale = Vector3(RADIUS, 0.6, RADIUS)
-	_closing = _hoop(0.82)
+	_closing = _hoop(0.82, player)
 	_ring.add_child(outer)
 	_ring.add_child(_closing)
 	_ring.reset_physics_interpolation()
@@ -88,8 +97,8 @@ func _mark() -> void:
 		_ring.set_meta(&"avoid_radius", RADIUS - 1.0)
 
 
-func _hoop(inner: float) -> MeshInstance3D:
-	var key := [player, inner]
+static func _hoop(inner: float, who: int) -> MeshInstance3D:
+	var key := [Palette.player(who), inner]
 	if not _looks.has(key):
 		var t := TorusMesh.new()
 		t.inner_radius = inner
@@ -98,7 +107,7 @@ func _hoop(inner: float) -> MeshInstance3D:
 		t.ring_segments = 5
 		var m := StandardMaterial3D.new()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.albedo_color = Palette.player(player)
+		m.albedo_color = Palette.player(who)
 		t.material = m
 		_looks[key] = t
 	var h := MeshInstance3D.new()

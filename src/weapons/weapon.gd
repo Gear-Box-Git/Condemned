@@ -4,6 +4,8 @@ extends RefCounted
 ## Spawned things (rivets, dynamite, patches) are added under `world`, which the match
 ## clears between rounds; anything in the group "keep" stays until the match ends.
 
+static var _scripts := {}
+
 var car: Car
 var world: Node3D
 var id: StringName
@@ -26,9 +28,15 @@ static func ids() -> Array[StringName]:
 	]
 
 
+## Kept once read: a script nobody holds is dropped, and read again at the next pick-up.
+static func script_of(weapon_id: StringName) -> GDScript:
+	if not _scripts.has(weapon_id):
+		_scripts[weapon_id] = load("res://src/weapons/%s.gd" % weapon_id)
+	return _scripts[weapon_id]
+
+
 static func create(weapon_id: StringName, owner_car: Car, in_world: Node3D) -> Weapon:
-	var script: GDScript = load("res://src/weapons/%s.gd" % weapon_id)
-	var w: Weapon = script.new()
+	var w: Weapon = script_of(weapon_id).new()
 	w.id = weapon_id
 	w.car = owner_car
 	w.world = in_world
