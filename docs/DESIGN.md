@@ -108,6 +108,7 @@ Ochre stepped quarry. High road along a ledge, low road with a kink.
 - **C Dump truck:** yellow giant on its side across half the low road.
 - Job: carry explosives down without a big hit.
 - As built: 393 m lap. The high road is 10 m above the low one, and the climb back up is one in four. The landslide leaves three heaps to weave between and pours a ramp of scree down the drop, which any car can take. The broken conveyor leaves 6.9 m of the road under its raised half; it thins out while a car is beneath. The dump truck leaves 5.9 m on the inside.
+- Job as built, "Handle with Care": two loads go from the high road to the pit floor, picked up and set down by slowing between the cones. Everything comes down between the two runs. A knock over 8 m/s, or a drop off the ledge, sets the load off and ends the job. The scree is safe with a load. Gold is 29 s; bots take 28 to 30 s.
 
 ### Top Deck
 Overcast city. Two-storey car park roof, loop pinched in the middle, parked cars on the infield, guard hut.
