@@ -83,7 +83,7 @@ func setup(map: GameMap) -> void:
 
 
 func _add_routes(map: GameMap) -> void:
-	var lane := map.routes.add_stretch(TUNNEL_S - 15.0, TUNNEL_S + 11.0, 2)
+	var lane := map.routes.add_stretch(TUNNEL_S - 24.0, TUNNEL_S + 18.0, 2)
 	lane.lat_min = LANE.x
 	lane.lat_max = LANE.y
 	map.routes.add_stretch(RAMP_S - 2.0, RAMP_S + 16.0, 2).lat_min = -4.4

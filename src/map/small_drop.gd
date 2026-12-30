@@ -3,7 +3,7 @@ extends Node3D
 ## Something small the second player out can drop: a sign, a barrel. Set `at`, `title` and
 ## override the hooks. It stays where it lands until the match ends.
 
-const WARNING_SECONDS := 1.6
+const WARNING_SECONDS := 3.0
 
 var title := "Barrel"
 ## Landing point in the world and the radius that hurts.

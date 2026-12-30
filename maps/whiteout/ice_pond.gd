@@ -63,7 +63,10 @@ func setup(map: GameMap, s: float) -> void:
 			r += 0.25
 		var p := _at * (way * r)
 		landing_zone.append(Vector2(p.x, p.z))
-	map.routes.add_stretch(s - HALF - 2.0, s + HALF + 1.0, 4).lat_min = LANES[2]
+	var over := map.routes.add_stretch(s - HALF - 2.0, s + HALF + 1.0, 4)
+	over.lat_min = LANES[2]
+	# Dawdling on thin ice is how to end up under it.
+	over.speed_min = 17.0
 	_build_art()
 	_build_bodies()
 	Bus.piece_impact.connect(_on_impact)

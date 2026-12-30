@@ -34,6 +34,7 @@ jobs:
           - falls
           - maps
           - match
+          - balance
           - audio
           - car_model
           - weapons

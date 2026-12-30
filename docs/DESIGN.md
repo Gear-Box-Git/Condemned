@@ -32,7 +32,7 @@ Four drivers race through places marked for demolition. Lose, and you choose wha
 
 ## Camera
 
-Behind and above the pack, looking forward along the track, 30 to 40 degrees down. All four cars sit in the middle of the picture with the next hazard visible beyond them. Never side-on.
+Behind and above the pack, looking forward along the track, 24 degrees down when the cars are close and up to 37 when they are spread out. All four cars sit in the middle of the picture with the next hazard visible beyond them. Never side-on.
 
 ## HUD
 

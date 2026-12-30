@@ -40,3 +40,21 @@ func test_every_action_is_bound() -> void:
 func test_dead_zone() -> void:
 	equal(HumanDriver._axis(0.1), 0.0, "stick noise ignored")
 	equal(HumanDriver._axis(1.0), 1.0, "full stick is full")
+
+
+func test_look_back_opens_a_mirror() -> void:
+	var m := await make_match(3)
+	var mirrors := LookBack.new()
+	mirrors.runner = m
+	add_child(mirrors)
+	m.cars[0].input.look_back = true
+	mirrors._process(0.0)
+	check(not mirrors.is_shown(0), "bots get no mirror")
+	m.config.devices[0] = HumanDriver.DEVICE_KEYBOARD
+	mirrors._process(0.0)
+	check(mirrors.is_shown(0), "holding look back opens a mirror")
+	m.cars[0].input.look_back = false
+	mirrors._process(0.0)
+	check(not mirrors.is_shown(0), "letting go closes it")
+	mirrors.queue_free()
+	await drop_match(m)

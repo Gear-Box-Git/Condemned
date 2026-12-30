@@ -6,6 +6,14 @@ extends RefCounted
 const SKILL_SPEED := [0.86, 0.94, 1.0]
 const SKILL_NOISE := [1.5, 0.8, 0.35]
 const SKILL_REACTION := [0.35, 0.2, 0.1]
+## Seconds of road ahead in which each skill notices that the way narrows.
+const SKILL_SIGHT := [1.5, 2.0, 2.4]
+## Metres sideways per metre forward that a car can drift across the road without a fuss.
+const SHIFT := 0.17
+## The same when it has to swerve. What it cannot reach even so, it must brake for.
+const SWERVE := 0.36
+## Seconds that a slide sideways carries on before the tyres can turn it.
+const DRIFT := 0.3
 
 var car: Car
 var map: GameMap
@@ -21,6 +29,10 @@ var _noise_goal := 0.0
 var _stuck := 0.0
 var _reverse := 0.0
 var _fire_hold := 0.0
+## Lateral range that still leads through everything in sight, and when it was worked out.
+var _way := Vector2(-99.0, 99.0)
+var _way_age := 1.0
+var _must := Vector2(-99.0, 99.0)
 
 
 func _init(for_car: Car, on_map: GameMap, level: int, rng_seed: int) -> void:
@@ -36,6 +48,7 @@ func on_round_start() -> void:
 	_stuck = 0.0
 	_reverse = 0.0
 	_lateral = car.spot.lateral
+	_way_age = 1.0
 
 
 func poll(into: CarInput, rivals: Array[Car], dt: float) -> void:
@@ -68,9 +81,28 @@ func poll(into: CarInput, rivals: Array[Car], dt: float) -> void:
 			_branch = -1
 	else:
 		var s := car.spot.s
-		var lane := map.lane_for(car, s + ahead, mask, 1.5)
-		target = routes.main.point(s + ahead, clampf(_lateral + _noise, lane.x, lane.y))
+		_way_age += dt
+		if _way_age > 0.05:
+			_way_age = 0.0
+			_way = _way_through(s, mask, speed, SHIFT, 1.4, 0.7)
+			_must = _way_through(s, mask, speed, SWERVE, 1.2, 0.2)
+		if _way.y - _way.x < 5.0:
+			# Aiming far ahead cuts the bend; in a narrow place that means the wreckage.
+			ahead *= 0.7
+		target = routes.main.point(s + ahead, clampf(_lateral + _noise, _way.x, _way.y))
 		want_speed = _corner_speed(routes.main, s, speed)
+		# Too far over to make the gap at this pace: slow down until it can be made.
+		# Running wide over the kerb is no reason to, only something in the way is.
+		var kerb := routes.half_width - 1.5
+		var across := routes.main.point(s, 1.0) - routes.main.point(s, 0.0)
+		var soon := car.spot.lateral + car.linear_velocity.dot(across) * DRIFT
+		var short := -1.0
+		if _must.x > -kerb:
+			short = _must.x - soon - 0.2
+		if _must.y < kerb:
+			short = maxf(short, soon - _must.y - 0.2)
+		if short > 0.0 and speed > 11.0:
+			want_speed = minf(want_speed, maxf(speed - 1.0 - short * 3.0, 11.0))
 		var r := routes.speed_range(s + 4.0, mask)
 		var r2 := routes.speed_range(s + speed * 0.7, mask)
 		want_speed = minf(want_speed, minf(r.y, r2.y))
@@ -89,6 +121,27 @@ func poll(into: CarInput, rivals: Array[Car], dt: float) -> void:
 		into.throttle = 0.3
 	_unstick(into, angle, dt)
 	_fight(into, rivals, dt)
+
+
+## Where across the road a car may be now and still get past everything it can see coming.
+## A gap far off leaves time to move over; a near one does not. The nearest one decides.
+func _way_through(s: float, mask: int, speed: float, shift: float, margin: float, extra: float) -> Vector2:
+	var out := Vector2(-99.0, 99.0)
+	var sight := 12.0 + speed * float(SKILL_SIGHT[skill])
+	var d := 1.0
+	while d < sight:
+		var lane := map.lane_for(car, s + d, mask, margin)
+		# Wreckage gets more room than the kerb does, where there is room to give.
+		var spare := clampf((lane.y - lane.x - 2.0) * 0.25, 0.0, extra)
+		if lane.x > 1.5 - map.routes.half_width:
+			lane.x += spare
+		if lane.y < map.routes.half_width - 1.5:
+			lane.y -= spare
+		var slack := maxf(d - 4.0, 0.0) * shift
+		out.x = clampf(lane.x - slack, out.x, out.y)
+		out.y = clampf(lane.y + slack, out.x, out.y)
+		d += 3.0
+	return out
 
 
 func _corner_speed(line: TrackLine, s: float, speed: float) -> float:
@@ -149,6 +202,12 @@ func _choose_lateral(mask: int, rivals: Array[Car], speed: float) -> void:
 			if out_by > 0.0:
 				cost += out_by * (9.0 if d <= look else 4.0)
 				fits = fits and out_by < 0.4
+		cost += maxf(maxf(_way.x - at, at - _way.y), 0.0) * 9.0
+		# Hugging the wreckage leaves nothing for running a little wide.
+		if _way.x > 1.5 - routes.half_width:
+			cost += maxf(_way.x + 1.0 - at, 0.0) * 1.5
+		if _way.y < routes.half_width - 1.5:
+			cost += maxf(at - _way.y + 1.0, 0.0) * 1.5
 		cost += absf(at - _lateral) * 0.35
 		# Inside of the bend is shorter.
 		cost -= at * signf(bend) * minf(absf(bend) * 28.0, 0.7)
@@ -235,16 +294,39 @@ func on_reset() -> void:
 	_lateral = car.spot.lateral
 
 
-## Which big piece to charge. Weak bots pick anything; better ones push the most cracked
-## piece when it helps their car, and finish one that will land on the leader.
+## Which big piece to charge. Easy bots pick anything. Better ones push on with a piece that
+## is already cracked, the buggy most of all, since it gains from rubble. Hard ones also drop
+## a piece when a rival is on course to be under it. All of it is plain to see on screen.
 func pick_piece(options: Array, charges: PackedInt32Array) -> int:
 	if skill == 0:
 		return options[rng.randi() % options.size()]
+	var keen := 0.9 if car.spec.rough_grip > 0.9 else 0.6
 	var best := -INF
 	var pick: int = options[0]
 	for o: int in options:
-		var score := charges[o] * 0.7 + rng.randf()
+		var score := charges[o] * keen + rng.randf()
+		if skill > 1 and charges[o] == MatchRules.CHARGES_TO_FALL - 1 and _would_catch(map.pieces[o]):
+			score += 1.5
 		if score > best:
 			best = score
 			pick = o
 	return pick
+
+
+## True if some car still racing should be passing the landing zone as the piece comes down.
+func _would_catch(piece: DemolitionPiece) -> bool:
+	if piece.landing_zone.is_empty():
+		return false
+	var mid := Vector2.ZERO
+	for p in piece.landing_zone:
+		mid += p / piece.landing_zone.size()
+	var main := map.routes.main
+	var at := main.project(Vector3(mid.x, car.global_position.y, mid.y)).x
+	var lands := DemolitionPiece.WARNING_SECONDS + piece.fall_seconds * 0.7
+	for c: Car in map.get_tree().get_nodes_in_group(&"cars"):
+		if c.out or c == car:
+			continue
+		var there := fposmod(at - c.spot.s, main.length) / maxf(c.forward_speed, 5.0)
+		if absf(there - lands) < 1.0:
+			return true
+	return false

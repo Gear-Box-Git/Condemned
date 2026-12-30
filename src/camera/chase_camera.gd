@@ -6,7 +6,9 @@ extends Camera3D
 
 const FRAME_X := 0.84
 const FRAME_TOP := 0.72
-const FRAME_BOTTOM := 0.8
+const FRAME_BOTTOM := 0.88
+## Degrees the view tips down as the pack spreads from closest to furthest.
+const PITCH_RISE := 13.0
 
 var map: GameMap
 var cars: Array[Car] = []
@@ -22,6 +24,7 @@ var _heading := Vector3.FORWARD
 var _side := Vector3.ZERO
 var _ready_to_follow := false
 var _faded := {}
+var _drop_boxes := {}
 var _time := 0.0
 
 
@@ -79,14 +82,18 @@ func _process(dt: float) -> void:
 	_s += _s_speed * dt
 	_heading = _heading.slerp(_want_heading(line, map.start_s + _s), 1.0 - exp(-dt * 3.2)).normalized()
 
-	# Cars on a branch pull the view sideways off the main line.
-	var centre := Vector3.ZERO
+	# Cars on a branch pull the view off the main line, one on its own as much as three.
+	var focus := line.point(map.start_s + _s)
+	var right := _heading.cross(Vector3.UP).normalized()
+	var lo := Vector3(INF, INF, INF)
+	var hi := -lo
 	for c in pack:
-		centre += c.get_global_transform_interpolated().origin / pack.size()
-	var at := map.start_s + _s
-	var focus := line.point(at)
-	var off := centre - focus
-	off -= _heading * off.dot(_heading)
+		var from := c.get_global_transform_interpolated().origin - focus
+		var seen := Vector3(from.dot(right), from.y, from.dot(_heading))
+		lo = lo.min(seen)
+		hi = hi.max(seen)
+	var mid := (lo + hi) * 0.5
+	var off := right * mid.x + Vector3.UP * mid.y + _heading * mid.z
 	_side = _side.lerp(off * 0.8, 1.0 - exp(-dt * 3.0))
 	focus += _side
 
@@ -110,7 +117,7 @@ func _want_heading(line: TrackLine, s: float) -> Vector3:
 
 func _pose_for(focus: Vector3, dist: float) -> Transform3D:
 	var spread := clampf(inverse_lerp(map.camera_near, map.camera_far, dist), 0.0, 1.0)
-	var pitch := deg_to_rad(lerpf(map.camera_pitch, map.camera_pitch + 11.0, spread))
+	var pitch := deg_to_rad(lerpf(map.camera_pitch, map.camera_pitch + PITCH_RISE, spread))
 	var flat := Vector3(_heading.x, 0.0, _heading.z).normalized()
 	var look := (flat * cos(pitch) + Vector3.DOWN * sin(pitch)).normalized()
 	# Aim ahead of the pack: more road in front than behind.
@@ -138,13 +145,16 @@ func _fits(pack: Array[Car], focus: Vector3, dist: float) -> bool:
 	var size := get_viewport().get_visible_rect().size
 	var tx := ty * size.x / maxf(size.y, 1.0)
 	for c in pack:
-		var p := inv * (c.get_global_transform_interpolated().origin + Vector3.UP * 0.8)
-		if p.z > -2.0:
-			return false
-		var x := p.x / (-p.z * tx)
-		var y := p.y / (-p.z * ty)
-		if absf(x) > FRAME_X or y > FRAME_TOP or y < -FRAME_BOTTOM:
-			return false
+		var middle := c.get_global_transform_interpolated().origin
+		# Nose and tail, whichever way the car faces.
+		for reach: float in [-c.spec.half.z, c.spec.half.z]:
+			var p := inv * (middle + _heading * reach + Vector3.UP * 0.5)
+			if p.z > -2.0:
+				return false
+			var x := p.x / (-p.z * tx)
+			var y := p.y / (-p.z * ty)
+			if absf(x) > FRAME_X or y > FRAME_TOP or y < -FRAME_BOTTOM:
+				return false
 	return true
 
 
@@ -171,6 +181,7 @@ func _fade_blockers(pack: Array[Car], dt: float) -> void:
 			var node: Node = hit.collider
 			if node.has_meta(&"fade"):
 				blocking[node.get_meta(&"fade")] = true
+	_find_signs(pack, blocking)
 	for path: Variant in blocking:
 		if not _faded.has(path):
 			_faded[path] = 0.0
@@ -183,6 +194,34 @@ func _fade_blockers(pack: Array[Car], dt: float) -> void:
 		_set_fade(target, _faded[target])
 		if _faded[target] == 0.0 and goal == 0.0:
 			_faded.erase(target)
+
+
+## Signs and barrels waiting to be dropped have no body for a ray to find, only a picture.
+func _find_signs(pack: Array[Car], blocking: Dictionary) -> void:
+	for drop in map.small_drops:
+		if not _drop_boxes.has(drop):
+			_drop_boxes[drop] = _box_of(drop, Transform3D.IDENTITY)
+		var box: AABB = _drop_boxes[drop]
+		if drop.used or not box.has_volume():
+			continue
+		var inside := drop.global_transform.affine_inverse()
+		for c in pack:
+			var to := c.get_global_transform_interpolated().origin + Vector3.UP * 0.6
+			if box.intersects_segment(inside * global_position, inside * to):
+				blocking[drop] = true
+				break
+
+
+static func _box_of(node: Node3D, at: Transform3D) -> AABB:
+	var box := AABB()
+	if node is GeometryInstance3D:
+		box = at * (node as GeometryInstance3D).get_aabb()
+	for child in node.get_children():
+		if child is Node3D:
+			var more := _box_of(child, at * (child as Node3D).transform)
+			if more.has_volume():
+				box = box.merge(more) if box.has_volume() else more
+	return box
 
 
 func _set_fade(node: Node, amount: float) -> void:

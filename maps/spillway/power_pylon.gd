@@ -58,7 +58,7 @@ func setup(map: GameMap) -> void:
 	var foot := Vector2(FOOT.x, FOOT.z)
 	landing_zone.append(foot + side * (1.0 if side.dot(landing_zone[5] - landing_zone[0]) > 0.0 else -1.0))
 	landing_zone.append(foot - side * (1.0 if side.dot(landing_zone[5] - landing_zone[0]) > 0.0 else -1.0))
-	var pinch := map.routes.add_stretch(FROM_S, TO_S, 2)
+	var pinch := map.routes.add_stretch(FROM_S - 3.0, TO_S + 4.0, 2)
 	pinch.lat_max = KEEP
 	pinch.speed_max = 21.0
 	_build_art(way)

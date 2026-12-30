@@ -4,6 +4,12 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 
 ## Unreleased
 
+- Bots see narrow places coming, move over in time and brake if they cannot, so they run into fallen pieces less than half as often
+- The camera sits lower, so the skyline and the wreckage ahead are in view, and no car is cut off by the edge of the picture. Signs that hide a car turn glassy
+- Look back opens a driving mirror in the player's colour
+- Small drops warn for three seconds, like the big pieces
+- Hard bots drop a piece when a rival is on course to be under it
+- Player tags are always drawn over weapon labels
 - The game is now called Slabfall. Settings, medals and progress from test builds under the working title, Condemned, carry over on the first start
 - Shared interfaces for cars, maps, falling pieces, weapons, drivers, camera, sound and saves
 - Match rules, arcade driving, bots, one shared camera, red line and HUD
