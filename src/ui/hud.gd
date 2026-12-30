@@ -7,6 +7,7 @@ const OFF_SCREEN := Vector2(-999, -999)
 const INK := UiStyle.INK
 const DARK := UiStyle.SLAB
 const PROMPT := Vector2(560, 104)
+const AIM_HELP_SECONDS := 5.0
 
 var runner: MatchRunner
 
@@ -153,10 +154,16 @@ func _process(dt: float) -> void:
 ## One panel for each person who is choosing, side by side along the bottom.
 func _draw_prompts() -> void:
 	var people: Array = runner.choices.keys().filter(func(p: int) -> bool: return not runner.config.is_bot(p))
-	var span := people.size() * (PROMPT.x + 24.0) - 24.0
+	var new_gunners := get_tree().get_nodes_in_group(Gunner.GROUP).filter(
+		func(g: Gunner) -> bool: return g.age < AIM_HELP_SECONDS and not runner.config.is_bot(g.player)
+	)
+	var span := (people.size() + new_gunners.size()) * (PROMPT.x + 24.0) - 24.0
 	var at := Vector2((_root.size.x - span) * 0.5, _root.size.y - PROMPT.y - 40.0)
 	for p: int in people:
 		_draw_prompt(p, runner.choices[p], at)
+		at.x += PROMPT.x + 24.0
+	for g: Gunner in new_gunners:
+		_draw_aim_help(g, at)
 		at.x += PROMPT.x + 24.0
 
 
@@ -187,6 +194,49 @@ func _draw_prompt(p: int, c: Dictionary, at: Vector2) -> void:
 	_overlay.draw_rect(Rect2(at + Vector2(110, 86), Vector2((PROMPT.x - 128) * left, 7)), colour)
 
 
+## The marker of a knocked-out player at the camera's launcher: four brackets round the spot,
+## and a bar that fills as the next rocket is loaded.
+func _draw_aim(g: Gunner) -> void:
+	var at := _screen(g.get_global_transform_interpolated().origin + Vector3.UP * 0.4)
+	if at == OFF_SCREEN or not at.is_finite():
+		return
+	var colour := Palette.player(g.player)
+	var ready := g.loaded >= 1.0
+	var r := 30.0 if ready else 36.0
+	for pass_no in 2:
+		for x: float in [-1.0, 1.0]:
+			for y: float in [-1.0, 1.0]:
+				var corner := at + Vector2(x * r * 1.25, y * r * 0.8)
+				_overlay.draw_polyline(
+					PackedVector2Array([corner - Vector2(x * 15, 0), corner, corner - Vector2(0, y * 11)]),
+					INK if pass_no == 0 else colour, 9.0 if pass_no == 0 else 5.0, true
+				)
+	_overlay.draw_circle(at, 6.0, INK, true, -1, true)
+	_overlay.draw_circle(at, 4.0, colour, true, -1, true)
+	var bar := Rect2(at + Vector2(-34, r * 0.8 + 9), Vector2(68, 8))
+	_overlay.draw_rect(bar.grow(2), INK)
+	_overlay.draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(g.loaded, 0.0, 1.0), 8)), colour)
+	var tag := GameConfig.PLAYER_TAGS[g.player]
+	var chip := Rect2(at + Vector2(r * 1.25 + 8, -14), Vector2(44, 28))
+	_overlay.draw_style_box(UiStyle.chip(colour, 6), chip)
+	_words(tag, chip.position + Vector2(22, 21), 21, UiStyle.text_on(colour))
+	if Saves.setting("player_shapes"):
+		UiStyle.draw_player_shape(_overlay, g.player, chip.position + Vector2(22, -14), 11, colour)
+
+
+## For a person's first seconds at the launcher.
+func _draw_aim_help(g: Gunner, at: Vector2) -> void:
+	var colour := Palette.player(g.player)
+	_overlay.draw_style_box(UiStyle.chip(DARK, 10), Rect2(at, PROMPT))
+	_overlay.draw_style_box(UiStyle.chip(colour, 10), Rect2(at, Vector2(92, PROMPT.y)))
+	_words(GameConfig.PLAYER_TAGS[g.player], at + Vector2(46, 66), 40, UiStyle.text_on(colour))
+	var mid := at.x + 92 + (PROMPT.x - 92) * 0.5
+	_words("Camera rockets", Vector2(mid, at.y + 44), 32, Color.WHITE)
+	var device: int = runner.config.devices[g.player]
+	var how := "Drive to aim, %s to fire" % KeyNames.text(device, &"fire")
+	_words(how, Vector2(mid, at.y + 78), 22, UiStyle.SOFT)
+
+
 ## Text centred on x with its baseline at y.
 func _words(text: String, at: Vector2, size: int, colour: Color) -> void:
 	var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
@@ -212,6 +262,8 @@ func _draw_overlay() -> void:
 	# Tags last: knowing who is who matters more than what they hold.
 	for car in live:
 		_draw_tag(car)
+	for g: Gunner in get_tree().get_nodes_in_group(Gunner.GROUP):
+		_draw_aim(g)
 	_draw_prompts()
 	for p: int in runner.choices:
 		var c: Dictionary = runner.choices[p]

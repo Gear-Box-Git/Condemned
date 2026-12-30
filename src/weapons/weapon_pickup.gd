@@ -46,7 +46,7 @@ func _ready() -> void:
 ## driving always gives the same weapons and a row of three always offers three kinds.
 func _stock() -> void:
 	var ids := Weapon.ids()
-	offer = ids[(_slot + _slot / 6 * 3 + _taken * 5 + _round * 2) % ids.size()]
+	offer = ids[(_slot + _slot / ids.size() * 3 + _taken * 5 + _round * 2) % ids.size()]
 	if _show:
 		_show.queue_free()
 	_show = WeaponArt.display(offer)

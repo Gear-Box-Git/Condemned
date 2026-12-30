@@ -11,7 +11,7 @@ const CAR_LOOPS: Array[StringName] = [
 ]
 ## Long noises for Sfx.loop_on().
 const OBJECT_LOOPS: Array[StringName] = [
-	&"fire", &"gas_flame", &"water", &"slide", &"steel_roll", &"jet"
+	&"fire", &"gas_flame", &"water", &"slide", &"steel_roll", &"jet", &"rotor"
 ]
 const LAYERS: Array[StringName] = [&"idle", &"on_low", &"on_mid", &"on_high", &"off_low", &"off_high"]
 const STEMS: Array[StringName] = [&"drums", &"bass", &"guitar", &"high"]
@@ -75,6 +75,19 @@ const EVENTS := {
 	&"cement_pour": ["weapons/cement_pour", 0, -2.0, 3, 5, 0.04, 28.0, 0.05],
 	&"cement_splash": ["weapons/cement_splash", 2, -2.0, 3, 4, 0.08, 28.0, 0.15],
 	&"cement_set": ["weapons/cement_set", 0, -3.0, 2, 2, 0.06, 28.0, 0.10],
+	&"saw_launch": ["weapons/saw_launch", 0, -1.0, 3, 5, 0.04, 32.0, 0.05],
+	&"saw_bounce": ["weapons/saw_bounce", 2, -2.0, 3, 4, 0.06, 30.0, 0.05],
+	&"saw_bite": ["weapons/saw_bite", 2, 0.0, 3, 6, 0.05, 36.0, 0.05],
+	&"hook_fire": ["weapons/hook_fire", 0, -1.0, 3, 5, 0.04, 30.0, 0.05],
+	&"hook_snap": ["weapons/hook_snap", 0, -1.0, 3, 5, 0.05, 32.0, 0.05],
+	&"thumper_slam": ["weapons/thumper_slam", 2, 0.0, 3, 8, 0.04, 42.0, 0.05],
+	&"blocks_dump": ["weapons/blocks_dump", 0, -2.0, 2, 4, 0.05, 30.0, 0.05],
+	&"block_knock": ["weapons/block_knock", 2, -2.0, 4, 3, 0.08, 28.0, 0.05],
+	&"cage_deploy": ["weapons/cage_deploy", 0, -2.0, 3, 4, 0.05, 28.0, 0.05],
+	&"cage_block": ["weapons/cage_block", 2, -1.0, 3, 5, 0.06, 32.0, 0.06],
+	&"girder_hit": ["weapons/girder_hit", 2, 0.0, 3, 7, 0.05, 38.0, 0.05],
+	&"rocket_ready": ["weapons/rocket_ready", 0, -4.0, 2, 5, 0.0, 0.0, 0.10],
+	&"rocket_launch": ["weapons/rocket_launch", 0, -1.0, 3, 7, 0.03, 0.0, 0.05],
 	&"breaker_charge": ["weapons/breaker_charge", 0, -1.0, 3, 6, 0.0, 30.0, 0.05],
 	&"breaker_hit": ["weapons/breaker_hit", 2, 0.0, 3, 8, 0.04, 40.0, 0.05],
 	&"breaker_miss": ["weapons/breaker_miss", 0, -2.0, 3, 4, 0.04, 28.0, 0.05],

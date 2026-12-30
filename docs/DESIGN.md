@@ -12,6 +12,7 @@ Four drivers race through places marked for demolition. Lose, and you choose wha
 - A round is about 40 seconds. A red line trails the pack; caught, wrecked or fallen cars are out. After 40 seconds the line closes in until one car is left.
 - Last car 2 points, second 1. First to 8 wins. A tie for the lead at 8 or more plays a decider between the tied players.
 - First out charges a big piece, A, B or C. Charges 1 and 2 crack it, the 3rd drops it. Second out drops something small. 5 seconds, then it picks for you.
+- Then whoever is out takes the launcher on the helicopter that carries the camera. A marker in their colour moves over the road with the driving controls; fire sends a rocket from the camera to that spot, ringed for 1.35 seconds before it lands. Bots do it too. A new round ends it.
 - 3 second warning and a red landing marker before a fall. Falls wreck cars.
 - Cars are repaired each round. The map is not. Each piece always falls the same way. All 8 combinations leave a route.
 - Simultaneous knockouts rank by progress. No charges on fallen pieces. Stuck and wrong-way cars are reset. Losing a controller pauses.
@@ -54,6 +55,13 @@ Heavy, wide sans-serif (Archivo, expanded). Top left: four chips, coloured tag t
 | Magnet | grabs loose panels and rubble, throws them forward | leave no litter near it, break its line |
 | Wet cement | sticky patch, a small bump next round | go round; it helps nobody next round |
 | Breaker | one big hit from the front bumper at close range | keep to the side |
+| Road saw | a cutting disc rolls ahead and bounces off walls | change lane; it can come back to its owner |
+| Tow hook | winches you up to the car ahead and holds it back; fire again to yank it aside | get scenery or another car across the cable |
+| Thumper | slams the road, throwing every car near by outward | keep a few lengths away, or be in the air |
+| Tipper | drops seven loose building blocks behind | go round, climb them in the buggy, or pick them up with a magnet |
+| Crash cage | takes the harm of other weapons for a while | wear it down with cheap shots, wait, or ram |
+| Girder | a beam out of both doors clouts cars alongside | get ahead or behind; walls and posts snap it |
+| Camera rocket (knocked-out players) | hits the ringed spot | brake or change lane, or get under a roof |
 
 Stray shots chip scenery.
 
@@ -67,6 +75,13 @@ As built (a car is wrecked at 100% damage):
 | Magnet | pulls for up to 1.4 s from 15 m, throws up to 5 things at 5.5 to 11% each; always finds two scraps, more near litter and fallen pieces, tears off a panel that already hangs loose, and takes lit dynamite |
 | Wet cement | 2 patches, costs about 8 m/s, no damage; sets into a 13 cm bump |
 | Breaker | one blow of 40%, 2.3 m reach, 0.18 s wind-up |
+| Road saw | 2 discs, 16% a bite, 19 m/s faster than the car, 3.4 s, 3 bounces, 2 bites |
+| Tow hook | about 22 m reach, 5%, hauls for up to 2.4 s; the yank is 8% more; snaps at 30 m |
+| Thumper | 2 slams, 4 to 15% by distance, 7.5 m, 0.24 s wind-up |
+| Tipper | 2 loads of 7; 3.5% and 1.5 m/s a block, under half that for the buggy |
+| Crash cage | 8 s, or until it has taken 50%; a rivet counts as 4.5%, and a third of the shove gets through |
+| Girder | 7 s, 6 to 18% by closing speed, 1.9 m each side, an arm lasts 3 hits |
+| Camera rocket | 4 to 17% by distance, 4.2 m; one each 3.6 s, shared by all who are out |
 
 ## Maps
 

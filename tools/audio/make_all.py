@@ -19,8 +19,10 @@ import songs
 import stingers
 import weapons
 import weapons_more
+import weapons_new
 
-ALL = {m.__name__: m for m in (engines, loops, impacts, weapons, weapons_more, demolition, stingers, cars, music)}
+ALL = {m.__name__: m for m in (
+    engines, loops, impacts, weapons, weapons_more, weapons_new, demolition, stingers, cars, music)}
 # The slow ones, cut into parts.
 PARTS = {"materials": (materials.build, materials.KINDS), "places": (places.build, places.ALL.values()),
          "songs": (lambda name: songs.SONGS[name](), songs.SONGS)}
