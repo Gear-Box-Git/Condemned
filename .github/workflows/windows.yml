@@ -1,0 +1,82 @@
+name: Windows build
+# Exports the game on Windows, then plays that same exe there before keeping it.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    paths: [export_presets.cfg, project.godot, .github/workflows/windows.yml]
+permissions:
+  contents: read
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  GODOT: 4.7.2-stable
+defaults:
+  run:
+    shell: bash
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get Godot and its Windows template
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
+          base=https://github.com/godotengine/godot/releases/download/$GODOT
+          editor=Godot_v${GODOT}_win64.exe.zip
+          templates=Godot_v${GODOT}_export_templates.tpz
+          curl -sSfLO $base/$editor
+          curl -sSfLO $base/$templates
+          curl -sSfLO $base/SHA512-SUMS.txt
+          grep -E " ($editor|$templates)\$" SHA512-SUMS.txt | sha512sum -c -
+          7z e -bso0 $editor Godot_v${GODOT}_win64.exe
+          mv Godot_v${GODOT}_win64.exe godot.exe
+          dir="$APPDATA/Godot/export_templates/${GODOT/-/.}"
+          mkdir -p "$dir"
+          7z e -bso0 -tzip -o"$(cygpath -w "$dir")" $templates 'templates/version.txt' 'templates/windows_*_x86_64*.exe'
+          test -s "$dir/windows_release_x86_64.exe"
+          cygpath -w "$PWD" >> "$GITHUB_PATH"
+      - name: Import
+        run: |
+          godot --headless --import 2>&1 | tee import.log
+          ! grep -q 'SCRIPT ERROR' import.log
+      - name: Export
+        run: |
+          mkdir -p build/windows
+          godot --headless --export-release Windows build/windows/Condemned.exe 2>&1 | tee export.log
+          ! grep -q 'ERROR' export.log
+          test -s build/windows/Condemned.exe
+      - name: Race the exported exe on every map
+        timeout-minutes: 8
+        run: |
+          mkdir -p shots
+          for map in maps/*/; do
+            map=$(basename "$map")
+            echo "== $map"
+            build/windows/Condemned.exe --headless --fixed-fps 60 --quit-after 3600 -- --bots --map=$map 2>&1 | tee play_$map.log
+            ! grep -qE 'SCRIPT ERROR|CrashHandler|Failed loading' play_$map.log || exit 1
+          done
+      - name: Draw a race with the exported exe
+        timeout-minutes: 6
+        run: |
+          build/windows/Condemned.exe --rendering-driver d3d12 --audio-driver Dummy --resolution 640x360 \
+            --fixed-fps 20 --disable-vsync -- --bots --shots="$(cygpath -m "$PWD")/shots" --at=6 2>&1 | tee draw.log
+          ls shots/*.png
+      - name: Go through the menus of the exported exe
+        timeout-minutes: 5
+        shell: pwsh
+        run: tools/windows/menu_check.ps1 "$PWD\build\windows\Condemned.exe" "$PWD\shots"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: checks
+          path: |
+            *.log
+            shots/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Condemned-Windows
+          path: build/windows/

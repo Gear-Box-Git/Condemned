@@ -11,6 +11,7 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 - Old Town's gas main: the main straight bulges, burns and blows into a crater that leaves one lane
 - Old Town's infield is closed off by hoardings until the shortcut opens; trees stand clear of the camera
 - Automatic tests for rules, saves, input, all eight track combinations and full bot matches
+- Windows build: one self-contained exe, exported and played on Windows by an automatic check
 - Sound: engines, tyres, impacts, weapons, demolition, match signals and a track in four stems, all synthesised by script
 - Sound for the other four weapons, seven more building materials, damaged engines, landings, road surfaces and all eight map backgrounds
 - Music: three more race tracks and a menu track; the music goes muffled while paused
