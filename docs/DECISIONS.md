@@ -167,3 +167,7 @@ Nearest names: Slatefall (falling-block game on itch.io), Slicefall (itch.io), S
 | Kerbfall | No clash found, 0 results on Steam. Second choice: "kerb" is spelled "curb" in the US |
 
 A direct clash in a register would change this; Kerbfall is the fallback, after the same checks. The repository, code and saves keep the working title until one planned rename.
+
+## 35. The departing plane runs on a timetable
+
+Final Call's plane is placed from the clock alone and never waits or speeds up for the player, so a time means the same on every attempt. It swings wide of whatever has already come down. Getting a car's middle over the ramp counts as aboard: asking for a neat stop inside a moving plane would punish the best part of the job.

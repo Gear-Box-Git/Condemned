@@ -49,6 +49,7 @@ jobs:
           - spillway
           - whiteout
           - blast_pit_job
+          - final_call_job
     steps:
       - uses: actions/checkout@v7
       - name: Get Godot
