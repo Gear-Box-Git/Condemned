@@ -107,3 +107,7 @@ On Final Call a car that enters the fire is alight until 1.6 seconds after it le
 ## 25. Resets in the tunnel look for the road from below the roof
 
 The game finds the road by looking down from above, which in the fallen fuselage finds its roof. Final Call answers for that stretch itself, from the track line.
+
+## 26. The departing plane runs on a timetable
+
+Final Call's plane is placed from the clock alone and never waits or speeds up for the player, so a time means the same on every attempt. It swings wide of whatever has already come down. Getting a car's middle over the ramp counts as aboard: asking for a neat stop inside a moving plane would punish the best part of the job.

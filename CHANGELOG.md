@@ -26,3 +26,4 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 - Paint and armour looks that medals unlock
 - Solo job in Old Town, Five to Flatten: ram five marked houses until they collapse while two rivals hunt you
 - Solo job in Last Ride, Runaway Wheel: the big wheel follows you round the lap while the coaster and the carousel come down ahead. A mirror shows how close it is
+- Solo job in Final Call, Final Boarding: chase the last plane out round the airport while it comes down, and drive up its ramp before it takes off

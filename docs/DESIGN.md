@@ -131,6 +131,7 @@ Abandoned airport at sunset, terminal and round hangars. Wide fast triangle, run
 - **C Fuel tanks:** blow up, burning fuel on the last bend sets cars alight.
 - Job: catch a departing plane.
 - As built: 536 m lap, about 22 s. Every piece leaves two ways. The tower snaps at the apron's edge, so there is a 5.9 m gap through the break and the open runway past the cab. The tunnel lane is 4.2 m wide and starts at the outer kerb; the apron road round it is wider and longer. The wing rises 1.75 m and is optional. The fuel burns over the inside half of the last bend: a crossing costs about a fifth of a car, the outer lane is clear and longer. The smoke leans away from the road.
+- Job as built, Final Boarding: a cargo plane taxis round the lap at 19.5 m/s with a 170 m start and its ramp down, dropping freight on whoever is close. The fuel tanks, the tower and the airliner go off behind it as it passes. Drive up the ramp before it lifts off at 77 s. Medals at 70, 54 and 40 s; a test bot takes 26 to 37 depending on the car.
 
 ## Build order
 
