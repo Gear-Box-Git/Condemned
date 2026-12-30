@@ -6,6 +6,7 @@ var _life := 0.07
 
 
 static func spawn(world: Node3D, from: Vector3, to: Vector3, spark: bool) -> void:
+	Fx.heard(world, &"tracer", [from, to, spark])
 	var t := Tracer.new()
 	var m := BoxMesh.new()
 	m.size = Vector3(0.05, 0.05, maxf(from.distance_to(to), 0.1))
@@ -20,7 +21,9 @@ static func spawn(world: Node3D, from: Vector3, to: Vector3, spark: bool) -> voi
 		t.look_at_from_position((from + to) * 0.5, to, Vector3.UP)
 	t.reset_physics_interpolation()
 	if spark:
+		Fx.within(1)
 		Fx.sparks(world, to, 6)
+		Fx.within(-1)
 
 
 func _process(dt: float) -> void:

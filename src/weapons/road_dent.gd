@@ -18,10 +18,15 @@ static func blast(world: Node3D, at: Vector3) -> void:
 		# One hole is enough in one place, and lips must not stack into a step.
 		if n.global_position.distance_to(hit.position) < 2.6:
 			return
+	_open(world, hit.position)
+
+
+static func _open(world: Node3D, at: Vector3) -> RoadDent:
 	var d := RoadDent.new()
 	world.add_child(d)
-	d.global_position = hit.position
+	d.global_position = at
 	d.add_to_group(&"road_dent")
+	d.add_to_group(NetProps.GROUP)
 	d.radius = 1.7
 	d.ragged = 0.16
 	if _look == null:
@@ -36,6 +41,19 @@ static func blast(world: Node3D, at: Vector3) -> void:
 	d._make_solid()
 	d._scatter()
 	keep_newest(world.get_tree(), &"road_dent", MOST)
+	return d
+
+
+func net_kind() -> StringName:
+	return &"dent"
+
+
+func net_args() -> Array:
+	return [global_position]
+
+
+static func net_make(runner: MatchRunner, args: Array) -> Node3D:
+	return _open(runner.world, args[0])
 
 
 func _height(f: float, a: float) -> float:
