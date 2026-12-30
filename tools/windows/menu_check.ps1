@@ -42,6 +42,15 @@ function Send-Space {
 	Start-Sleep 4
 }
 
+if (Get-ChildItem $save -Recurse -Filter "save.json*" -ErrorAction SilentlyContinue) {
+	throw "There is a save under $save already. Run this on a machine nobody plays on."
+}
+# A player of the first test builds has a save under the working title. It must carry over.
+$old = Join-Path $save "Condemned (working title)"
+New-Item -ItemType Directory -Force $old | Out-Null
+$before = '{"version": 1, "settings": {"music": 0.35}, "medals": {"old_town": {"medal": 3, "best": 41.5}}, "setup": {"map": "top_deck"}}'
+Set-Content "$old\save.json" $before -NoNewline
+
 $game = Start-Game "menus.log"
 Save-Screen "1_title"
 foreach ($page in "2_modes", "3_players", "4_ready", "5_maps") {
@@ -56,11 +65,14 @@ Save-Screen "6_race"
 Stop-Process $game
 $game.WaitForExit()
 
-$found = @(Get-ChildItem $save -Recurse -Filter save.json)
-if ($found.Count -ne 1) { throw "Expected one save.json under $save, found $($found.Count)" }
+if ((Get-Content "$old\save.json" -Raw) -ne $before) { throw "The old save was changed" }
+$found = @(Get-ChildItem $save -Recurse -Filter save.json | Where-Object { $_.DirectoryName -ne $old })
+if ($found.Count -ne 1) { throw "Expected one new save.json under $save, found $($found.Count)" }
 $text = Get-Content $found[0].FullName -Raw
-Write-Output $text
-if (-not ($text | ConvertFrom-Json).setup.map) { throw "The save does not remember the match setup" }
+Write-Output $found[0].FullName $text
+$now = $text | ConvertFrom-Json
+if ($now.medals.old_town.medal -ne 3 -or $now.settings.music -ne 0.35) { throw "The old save did not carry over" }
+if (-not $now.setup.car) { throw "The save does not remember the match setup" }
 
 $game = Start-Game "second_start.log"
 Save-Screen "7_second_start"
