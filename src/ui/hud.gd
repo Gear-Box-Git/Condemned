@@ -201,9 +201,12 @@ func _draw_overlay() -> void:
 	for i in runner.map.pieces.size():
 		_draw_badge(i)
 	var live := runner.live()
+	# Nearest first: in a crowd its label keeps its place and those behind move up.
+	live.sort_custom(func(a: Car, b: Car) -> bool: return a.race_s < b.race_s)
+	var taken: Array[Rect2] = []
 	for car in live:
 		if car.weapon:
-			_draw_weapon(car)
+			_draw_weapon(car, taken)
 	# Tags last: knowing who is who matters more than what they hold.
 	for car in live:
 		_draw_tag(car)
@@ -237,7 +240,7 @@ func _draw_tag(car: Car) -> void:
 		UiStyle.draw_player_shape(_overlay, car.player, rect.position + Vector2(24, 19), 11, UiStyle.text_on(colour))
 
 
-func _draw_weapon(car: Car) -> void:
+func _draw_weapon(car: Car, taken: Array[Rect2]) -> void:
 	var over := _screen(car.get_global_transform_interpolated().origin + Vector3.UP * 2.7)
 	if over == OFF_SCREEN or not over.is_finite():
 		return
@@ -247,8 +250,14 @@ func _draw_weapon(car: Car) -> void:
 		text += " %d" % car.weapon.ammo
 	var size := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
 	var at := over + Vector2(-size.x * 0.5, -56)
-	var back := Rect2(at - Vector2(8, 19), size + Vector2(16, 4))
+	var back := Rect2(at - Vector2(14, 19), size + Vector2(22, 4))
+	while taken.any(func(r: Rect2) -> bool: return r.intersects(back)):
+		at.y -= 4.0
+		back.position.y -= 4.0
+	taken.append(back)
 	_overlay.draw_style_box(UiStyle.chip(DARK, 5), back)
+	# Its owner's colour, for when it had to move away from the tag.
+	_overlay.draw_rect(Rect2(back.position + Vector2(5, 4), Vector2(4, back.size.y - 8)), Palette.player(car.player))
 	_overlay.draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 
 
