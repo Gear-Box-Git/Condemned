@@ -131,3 +131,11 @@ Breaker's Beach races inside a ship, under a crane. `SeeThrough` thins out decks
 ## 31. Every reset leaves room for a jump
 
 A map can say how fast a stretch must be driven. Where that is 20 m/s or more, a car is never put back inside the stretch, because it could not reach the speed again. Spillway's broken crest is the first place that needs it.
+
+## 32. The avalanche raises the line, and buries only the deep part
+
+Whiteout's top road is the same centre line lifted 4.7 m, not a second road beside it, so distances, places and bots carry on unchanged. Cars where the snow ends up less than 0.9 m deep are lifted with it. Deeper in they are buried.
+
+## 33. The broken pond always keeps one firm side
+
+Every sheet carries one car, but the 3.9 m shelf along the village shore never sinks, so the brief's rule that a route always exists holds even for the fourth car. Blown snow marks the shelf. The sheets float back for each round. Bots pick a lane before the pond from what can be seen: which sheets are still afloat and who is making for them.
