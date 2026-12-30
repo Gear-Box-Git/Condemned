@@ -60,18 +60,14 @@ func setup(for_config: GameConfig) -> void:
 	add_child(line)
 	line.setup(map.routes, map.start_s, map.line_pace)
 	for p in MatchRules.PLAYERS:
-		var car := Car.create(config.cars[p], p, GameConfig.PLAYER_COLOURS[p])
+		var car := Car.create(config.cars[p], p, Palette.player(p))
 		car.add_to_group(&"cars")
 		add_child(car)
 		Sfx.attach_car(car)
 		cars.append(car)
 		Looks.apply(car.visual, config.looks[p])
-		if config.devices[p] == GameConfig.DEVICE_EMPTY:
-			drivers.append(null)
-		elif config.is_bot(p):
-			drivers.append(BotDriver.new(car, map, config.bot_skill, config.match_seed * 31 + p))
-		else:
-			drivers.append(HumanDriver.new(config.devices[p]))
+		drivers.append(null)
+		set_driver(p, config.devices[p])
 	camera = ChaseCamera.new()
 	camera.map = map
 	camera.cars = cars
@@ -104,6 +100,19 @@ func result() -> Dictionary:
 
 func start_match() -> void:
 	_begin_round()
+
+
+## Put another device, or a bot, in charge of a car. Works in the middle of a round.
+func set_driver(p: int, device: int) -> void:
+	config.devices[p] = device
+	if config.is_bot(p):
+		drivers[p] = BotDriver.new(cars[p], map, config.bot_skill, config.match_seed * 31 + p)
+	elif device == GameConfig.DEVICE_EMPTY:
+		drivers[p] = null
+	else:
+		drivers[p] = HumanDriver.new(device)
+	if choices.has(p):
+		choices[p].was = true
 
 
 func live() -> Array[Car]:
@@ -272,9 +281,10 @@ func reset_car(c: Car) -> void:
 	_idle[c.player] = 0.0
 	stats.resets += 1
 	var s := c.spot.s
-	# Never set a car down inside wreckage: step forward to an open bit of road.
+	# Never set a car down inside wreckage, or too close to a jump to make it: step forward
+	# to an open bit of road.
 	for i in 20:
-		if not map.routes.main_closed_at(s, map.mask()):
+		if not map.routes.main_closed_at(s, map.mask()) and map.routes.speed_range(s, map.mask()).x < 20.0:
 			break
 		s += 3.0
 	var lane := map.routes.lane(s, map.mask())

@@ -151,6 +151,16 @@ Menus fill a `GameConfig` and call `Flow.play(config)`. `MatchScene` makes the r
 
 **Looks.** `Looks.paints()` and `armours()` list `{id, title, medals}`. `is_paint_unlocked(id)` and `is_armour_unlocked(id)` compare with the medals won. `Looks.apply(visual, look)` dresses a car. Looks never change handling, and paint keeps the player's colour on most of the car.
 
+## Menus: `src/ui/`
+
+`MenuHost` holds a stack of `MenuScreen`s and is used by both the main menus and `PauseMenu`. A page overrides `build()` and, if a `MenuList` is not enough, `nav(action, device)`, where the action is up, down, left, right, accept or back. `UiStyle` has the fonts, colours and slabs. `Seats` is the joining logic, without nodes.
+
+- Player colours: always `Palette.player(p)`, never `GameConfig.PLAYER_COLOURS`, so colour-blind sets work. Warnings: `Palette.warning()`.
+- Button names: `KeyNames.text(device, action)`.
+- `MatchRunner.set_driver(player, device)` hands a car to another device or a bot in the middle of a round.
+- **A new map** needs its picture: `tools/make_preview.sh ID` writes `assets/previews/ID.webp`. Its name, sentence and piece names are in `src/ui/map_info.gd`. It opens in the menus as soon as `maps/ID/ID.gd` exists.
+- Pictures of every page: `tools/menu_capture.sh DIR`.
+
 ## Saves: `Saves`
 
 `setting(key)`, `set_setting(key, value)`, `bindings_for(device)`, `bind(device, action, code)`. Solo jobs: `medal(map)`, `best(map)`, `record_job(map, medal, score, lower_is_better)`, `medal_total()`. Other facts: `progress(key, none)`, `set_progress(key, value)`. Looks picked: `look(player, car)`, `set_look(player, car, look)`. Which looks are unlocked is worked out from the medals, never stored.

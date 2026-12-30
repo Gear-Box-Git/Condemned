@@ -100,10 +100,42 @@ Two rivals ram the player, who also rams houses, so a car takes a lot. The playe
 
 The chase camera looks ahead, and a wheel 36 metres tall right behind the car would sit across the lens. A driving mirror shows it without turning the view. The wheel speeds up when it drops back, so it stays 12 to 35 metres behind, but it is never faster than a clean lap. Any finish earns bronze; silver is 19.5 seconds and gold 17.7. Test bots take 17.2 to 18.3, so people should check them.
 
-## 24. The avalanche raises the line, and buries only the deep part
+## 24. Burning fuel hurts for a moment, not for as long as you touch it
+
+On Final Call a car that enters the fire is alight until 1.6 seconds after it leaves, taking small bites. One crossing costs about a fifth of a car and a shield stops it, so cutting the bend through the flames is a real choice and never a death sentence. Only the inside of the bend burns.
+
+## 25. Resets in the tunnel look for the road from below the roof
+
+The game finds the road by looking down from above, which in the fallen fuselage finds its roof. Final Call answers for that stretch itself, from the track line.
+
+## 26. Menu keys are fixed, driving keys are not
+
+Every driving button can be remapped, and a clash swaps the two actions, so nothing is left without a button. Menu buttons never change, so no binding can lock anyone out of the settings.
+
+## 27. Colour-blind sets are measured
+
+Each player palette is checked in a test by simulating full protan, deutan or tritan vision and requiring every pair to stay at least 0.2 apart in Oklab. Tags and optional shapes carry the same information without colour. Warnings turn from red to orange in both sets, because dark red disappears on asphalt without red cones.
+
+## 28. The menus sit in a real place
+
+The stage behind the menus is a real map with the chosen cars parked on it. It shows what the game looks like at once, and there is no second set of art to keep up.
+
+## 29. Top Deck's job has eight cars, not twenty-seven
+
+Shoving out every car the map parks would take ten minutes, so for the job the bays in the middle are empty and eight are left, each near a gap in the wall. The roof's machinery goes too, and the camera stands further back. Pieces stay up. A car whose middle is within 1.5 m of a gap tips out by itself, because one balanced on the edge cannot be finished without going over. Going over costs the player a few seconds, not the job. Medals are 110, 75 and 55 seconds, set from a test bot that takes 60 to 110; people should check them.
+
+## 30. What is over the road dissolves, its shadow stays
+
+Breaker's Beach races inside a ship, under a crane. `SeeThrough` thins out decks, the bridge and girders while they stand between the camera and the pack, and leaves their shadows on the sand, so it still feels like being indoors. The camera never has to dive under a roof.
+
+## 31. Every reset leaves room for a jump
+
+A map can say how fast a stretch must be driven. Where that is 20 m/s or more, a car is never put back inside the stretch, because it could not reach the speed again. Spillway's broken crest is the first place that needs it.
+
+## 32. The avalanche raises the line, and buries only the deep part
 
 Whiteout's top road is the same centre line lifted 4.7 m, not a second road beside it, so distances, places and bots carry on unchanged. Cars where the snow ends up less than 0.9 m deep are lifted with it. Deeper in they are buried.
 
-## 25. The broken pond always keeps one firm side
+## 33. The broken pond always keeps one firm side
 
 Every sheet carries one car, but the 3.9 m shelf along the village shore never sinks, so the brief's rule that a route always exists holds even for the fourth car. Blown snow marks the shelf. The sheets float back for each round. Bots pick a lane before the pond from what can be seen: which sheets are still afloat and who is making for them.

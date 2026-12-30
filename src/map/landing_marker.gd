@@ -38,6 +38,8 @@ func _ready() -> void:
 	m.mesh = st.commit()
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://src/map/landing_marker.gdshader")
+	var tint := Palette.warning().srgb_to_linear()
+	mat.set_shader_parameter(&"tint", Vector3(tint.r, maxf(tint.g, 0.05), maxf(tint.b, 0.02)))
 	m.material_override = mat
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(m)
