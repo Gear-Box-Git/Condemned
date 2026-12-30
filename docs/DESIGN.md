@@ -85,6 +85,7 @@ Green valley, concrete dam with buttresses and streaks, brick gatehouses. Top ro
 - **B Power pylon:** lattice tower across the uphill bend, one narrow way round.
 - **C Turbine hall:** explodes, burning heap by the downhill road, debris on it.
 - Job: outrun the flood to the top.
+- As built: 401 m lap, about 18 s, with 12 m between the high and low roads. With the gate gone the crest has a 9 m gap: the near edge has heaved into a lip and the far side sits a metre lower, so any car clears it at 24 m/s, and resets put a car back far enough to reach that. The flood takes 73 m of the low road; four chained rafts, each 9.4 m wide, cross it in a gentle zigzag. The pylon leaves the outer 4 m of its bend. The hall throws two roof slabs on to the downhill, one to pass on the left and the next on the right.
 
 ### Breaker's Beach
 Pale sand, teal sea, palms, tyre stacks along the edge. A long rust and black hull lies over the north straight as a tunnel.

@@ -46,6 +46,7 @@ jobs:
           - final_call
           - top_deck_job
           - breakers_beach
+          - spillway
     steps:
       - uses: actions/checkout@v7
       - name: Get Godot

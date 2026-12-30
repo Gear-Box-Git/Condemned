@@ -127,3 +127,7 @@ Shoving out every car the map parks would take ten minutes, so for the job the b
 ## 30. What is over the road dissolves, its shadow stays
 
 Breaker's Beach races inside a ship, under a crane. `SeeThrough` thins out decks, the bridge and girders while they stand between the camera and the pack, and leaves their shadows on the sand, so it still feels like being indoors. The camera never has to dive under a roof.
+
+## 31. Every reset leaves room for a jump
+
+A map can say how fast a stretch must be driven. Where that is 20 m/s or more, a car is never put back inside the stretch, because it could not reach the speed again. Spillway's broken crest is the first place that needs it.

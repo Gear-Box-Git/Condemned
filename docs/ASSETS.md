@@ -50,6 +50,8 @@ Every asset in the repository is listed here with its source and licence. Origin
 | `maps/final_call/models/tower.glb`, `liner.glb`, `tanks.glb` | Original, built by `tools/blender/build_final_call.py`, standing and wrecked versions. The airliner is no real type and has no airline | MIT |
 | `maps/final_call/models/terminal.glb`, `hangars.glb`, `yard.glb`, `drops.glb` | Original, built by `tools/blender/build_final_call.py props`. Signs show shapes, no words or brands | MIT |
 | `maps/final_call/*.gdshader` | Original | MIT |
+| `maps/spillway/models/*.glb` | Original, built by `tools/blender/build_spillway.py`: valley, dam, gate, pylon, turbine hall, rafts, edges, signs and drums | MIT |
+| `maps/spillway/*.gdshader`, `scatter.json` | Original; the plant positions come from `build_spillway.py scatter` | MIT |
 
 ## Sound
 
