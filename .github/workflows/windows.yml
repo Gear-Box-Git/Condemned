@@ -32,10 +32,12 @@ jobs:
           curl -sSfLO $base/$templates
           curl -sSfLO $base/SHA512-SUMS.txt
           grep -E " ($editor|$templates)\$" SHA512-SUMS.txt | sha512sum -c -
-          unzip -q $editor && mv Godot_v${GODOT}_win64.exe godot.exe
+          7z e -bso0 $editor Godot_v${GODOT}_win64.exe
+          mv Godot_v${GODOT}_win64.exe godot.exe
           dir="$APPDATA/Godot/export_templates/${GODOT/-/.}"
           mkdir -p "$dir"
-          unzip -q -j $templates templates/version.txt 'templates/windows_*_x86_64*.exe' -d "$dir"
+          7z e -bso0 -tzip -o"$(cygpath -w "$dir")" $templates 'templates/version.txt' 'templates/windows_*_x86_64*.exe'
+          test -s "$dir/windows_release_x86_64.exe"
           cygpath -w "$PWD" >> "$GITHUB_PATH"
       - name: Import
         run: |
