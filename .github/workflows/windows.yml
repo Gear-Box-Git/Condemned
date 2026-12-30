@@ -59,14 +59,14 @@ jobs:
           build/windows/Condemned.exe --rendering-driver d3d12 --audio-driver Dummy --resolution 640x360 \
             --fixed-fps 20 --disable-vsync -- --bots --shots="$(cygpath -m "$PWD")/shots" --at=6 2>&1 | tee draw.log
           ls shots/*.png
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: checks
           path: |
             *.log
             shots/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Condemned-Windows
           path: build/windows/
