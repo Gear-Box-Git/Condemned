@@ -281,9 +281,10 @@ func reset_car(c: Car) -> void:
 	_idle[c.player] = 0.0
 	stats.resets += 1
 	var s := c.spot.s
-	# Never set a car down inside wreckage: step forward to an open bit of road.
+	# Never set a car down inside wreckage, or too close to a jump to make it: step forward
+	# to an open bit of road.
 	for i in 20:
-		if not map.routes.main_closed_at(s, map.mask()):
+		if not map.routes.main_closed_at(s, map.mask()) and map.routes.speed_range(s, map.mask()).x < 20.0:
 			break
 		s += 3.0
 	var lane := map.routes.lane(s, map.mask())

@@ -44,6 +44,11 @@ jobs:
           - blast_pit
           - last_ride_job
           - final_call
+          - top_deck_job
+          - breakers_beach
+          - spillway
+          - whiteout
+          - blast_pit_job
           - final_call_job
     steps:
       - uses: actions/checkout@v7
@@ -51,8 +56,8 @@ jobs:
         run: |
           file=Godot_v${GODOT}_linux.x86_64
           base=https://github.com/godotengine/godot/releases/download/$GODOT
-          curl -sSfLO $base/$file.zip
-          curl -sSfLO $base/SHA512-SUMS.txt
+          curl -sSfLO --retry 5 --retry-all-errors $base/$file.zip
+          curl -sSfLO --retry 5 --retry-all-errors $base/SHA512-SUMS.txt
           grep " $file.zip\$" SHA512-SUMS.txt | sha512sum -c -
           unzip -q $file.zip && mv $file /usr/local/bin/godot
           rm $file.zip SHA512-SUMS.txt
