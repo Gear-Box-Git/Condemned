@@ -5,6 +5,7 @@ Every asset in the repository is listed here with its source and licence. Origin
 | Path | Source | Licence |
 |---|---|---|
 | `assets/fonts/archivo.woff2` | [Archivo](https://github.com/Omnibus-Type/Archivo) by The Archivo Project Authors, via `@fontsource-variable/archivo` 6.0.1 | SIL OFL 1.1, text in `assets/fonts/OFL.txt` |
+| `assets/previews/*.webp` | Original, pictures of the maps taken in the game by `tools/make_preview.sh` | MIT |
 | `data/track_plans.json` | Original, track plans from the owner's game plan | MIT |
 | `assets/audio/engines/*` | Original, firing by firing engine loops, `engines.py` in `tools/audio/` | MIT |
 | `assets/audio/loops/*` | Original, tyres, rubble, scraping, wind, `loops.py` in `tools/audio/` | MIT |
@@ -43,6 +44,9 @@ Every asset in the repository is listed here with its source and licence. Origin
 | `maps/blast_pit/layout.json`, `scatter.json` | Original, where each rock lies, written by `tools/blender/pit_rocks.py` and `pit_scatter.py` | MIT |
 | `maps/top_deck/models/*.glb` | Original, built by `tools/blender/build_top_deck.py`: roof edge, props, parked cars (invented, not real models), tank, spiral ramp, rubble, signs, taller city blocks | MIT |
 | `maps/top_deck/*.gdshader` | Original | MIT |
+| `maps/final_call/models/tower.glb`, `liner.glb`, `tanks.glb` | Original, built by `tools/blender/build_final_call.py`, standing and wrecked versions. The airliner is no real type and has no airline | MIT |
+| `maps/final_call/models/terminal.glb`, `hangars.glb`, `yard.glb`, `drops.glb` | Original, built by `tools/blender/build_final_call.py props`. Signs show shapes, no words or brands | MIT |
+| `maps/final_call/*.gdshader` | Original | MIT |
 
 ## Sound
 
