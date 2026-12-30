@@ -6,9 +6,44 @@ render_mode cull_disabled;
 #include "car_dents.gdshaderinc"
 
 uniform vec3 paint : source_color = vec3(0.8, 0.02, 0.01);
+// A second colour sprayed over the first: 0 none, 1 primer patches, 2 two-tone, 3 stripes,
+// 4 hazard bars, 5 checks. See Looks. Most of the car always stays in `paint`.
+uniform int pattern = 0;
+uniform vec3 trim : source_color = vec3(1.0);
 uniform float base_wear = 0.36;
 uniform sampler2D grunge : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D sheet_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+
+// Soft step as wide as a pixel, so edges stay clean at a distance.
+float over(float edge, float x) {
+	float w = fwidth(x) + 0.004;
+	return smoothstep(edge - w, edge + w, x);
+}
+
+float trim_at(vec3 p, float grain) {
+	float along = p.z / half_size.y;
+	if (pattern == 1) {
+		float near = distance(p.xz, vec2(0.45, -0.62 * half_size.y)) / 0.52;
+		near = min(near, distance(p.xz, vec2(-0.55, 0.72 * half_size.y)) / 0.46);
+		near = min(near, distance(p.zy, vec2(0.1, 0.65)) / 0.40);
+		return 1.0 - smoothstep(0.75, 1.0, near + (grain - 0.5) * 0.35);
+	}
+	if (pattern == 2) {
+		return max(1.0 - over(0.70, p.y), over(1.22, p.y));
+	}
+	if (pattern == 3) {
+		return 1.0 - over(0.10, abs(abs(p.x) - 0.17));
+	}
+	if (pattern == 4) {
+		float bars = abs(fract((abs(p.x) + p.z - p.y) * 1.9) - 0.5) * 2.0;
+		return over(0.5, bars) * over(0.62, abs(along));
+	}
+	if (pattern == 5) {
+		float board = sin(p.x * 20.94) * sin((p.z - p.y) * 20.94);
+		return over(0.0, board) * (1.0 - over(0.45, abs(p.x)));
+	}
+	return 0.0;
+}
 
 void vertex() {
 	car_pos = VERTEX + part_at.xyz;
@@ -34,6 +69,9 @@ void fragment() {
 	vec3 deep = pow(paint, vec3(1.12)); // bright film-like tone mapping washes colour out; start richer
 	deep *= mix(1.0, 0.62, clamp(paint.r - paint.g * 1.6, 0.0, 1.0)); // red goes pink first
 	deep *= mix(vec3(1.0), vec3(0.93, 0.86, 0.5), clamp(min(paint.r, paint.g) * 1.8, 0.0, 1.0)); // then yellow, cream
+	if (pattern > 0) {
+		deep = mix(deep, trim, trim_at(car_pos, g.r));
+	}
 	vec3 col = deep * mix(0.58, 0.82, g.b);
 	col = mix(col, vec3(dot(col, vec3(0.3, 0.5, 0.2))) + 0.03, 0.10 * smoothstep(0.55, 1.0, g2.b));
 	col = mix(col, col * 1.3 + 0.03, scratch * 0.6);

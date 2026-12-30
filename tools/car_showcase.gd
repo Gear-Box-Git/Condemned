@@ -3,6 +3,7 @@ extends Node3D
 ## COLOUR red blue yellow green. VIEW game rear front side top close. STATE fresh worn hurt
 ## burning wreck braking open.
 ## Set LIGHT=plain for the grey-box maps' weak high sun, DRIVE=1 to move at 25 m/s (smoke trails).
+## Set LOOK=stripes,brass to try a paint and an armour from Looks.
 ## "all" as CAR lines up the three cars; "four" shows all colours.
 
 const COLOURS := {
@@ -99,6 +100,9 @@ func _shoot(car: String, colour: String, view: String, state: String, file: Stri
 		var m := CarVisual.create(CarSpec.get_spec(ids[i]), COLOURS[colours[i]]) as CarModel
 		add_child(m)
 		m.position.x = (i - (ids.size() - 1) * 0.5) * 3.1
+		var look := OS.get_environment("LOOK").split(",")
+		if look.size() == 2:
+			Looks.apply(m, {"paint": look[0], "armour": look[1]})
 		_apply(m, state)
 		_models.append(m)
 	var v: Array = VIEWS[view]
