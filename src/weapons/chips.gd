@@ -9,6 +9,7 @@ static var _scars: Array[Node] = []
 
 
 static func spawn(world: Node3D, at: Vector3, normal: Vector3, strength: float) -> void:
+	Fx.heard(world, &"chips", [at, normal, strength])
 	var size := lerpf(0.35, 1.5, strength)
 	var d := Decal.new()
 	d.size = Vector3(size, 0.35, size)
@@ -22,7 +23,9 @@ static func spawn(world: Node3D, at: Vector3, normal: Vector3, strength: float) 
 	_scars.append(d)
 	if _scars.size() > MOST:
 		(_scars.pop_front() as Node).queue_free()
+	Fx.within(1)
 	Fx.crumbs(world, at + normal * 0.1, normal, 4 + int(strength * 14.0), 0.05 + 0.09 * strength)
+	Fx.within(-1)
 
 
 ## +Y along the wall's normal, turned by where it is so no two look alike.

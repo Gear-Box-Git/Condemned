@@ -106,6 +106,7 @@ func _grab(body: RigidBody3D) -> void:
 	if _held.size() >= MOST or body.is_queued_for_deletion():
 		return
 	body.set_meta(&"taken", true)
+	body.set_meta(NetProps.CARRIER, car.player)
 	_held.append([body, body.global_position, 0.0, body.collision_layer, body.collision_mask])
 	body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	body.freeze = true
@@ -172,6 +173,7 @@ func _free_body(h: Array) -> void:
 	body.collision_layer = h[3]
 	body.collision_mask = h[4]
 	body.remove_meta(&"taken")
+	body.remove_meta(NetProps.CARRIER)
 
 
 func _watch(dt: float) -> void:
@@ -200,3 +202,4 @@ func _exit_tree() -> void:
 	for h in _held:
 		if is_instance_valid(h[0]) and h[0].has_meta(&"taken"):
 			h[0].remove_meta(&"taken")
+			h[0].remove_meta(NetProps.CARRIER)

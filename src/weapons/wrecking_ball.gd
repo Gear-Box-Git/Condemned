@@ -30,6 +30,7 @@ func _ready() -> void:
 	_ball = WeaponArt.part(&"ball")
 	add_child(_ball)
 	add_to_group(&"bot_avoid")
+	add_to_group(NetProps.GROUP)
 	set_meta(&"avoid_radius", 1.8)
 	_links = MultiMeshInstance3D.new()
 	_links.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -209,3 +210,37 @@ func _process(_dt: float) -> void:
 			i, Transform3D((turned * Basis(Vector3.BACK, PI / 2 * (i % 2))).scaled_local(Vector3(1, 1, size)), (p + last) * 0.5)
 		)
 		last = p
+
+
+func net_kind() -> StringName:
+	return &"ball"
+
+
+func net_args() -> Array:
+	return [owner_car.player]
+
+
+func net_anchor() -> int:
+	return owner_car.player if held else -1
+
+
+func net_state() -> Array:
+	return [held]
+
+
+func apply_net_state(state: Array) -> void:
+	held = state[0]
+	_links.visible = held
+
+
+## Only drawn: the chain hangs from the car to wherever the host puts the ball.
+static func net_make(runner: MatchRunner, args: Array) -> Node3D:
+	var ball := WreckingBall.new()
+	ball.owner_car = runner.cars[int(args[0])]
+	runner.world.add_child(ball)
+	ball.hang()
+	ball.set_physics_process(false)
+	for rig: WeaponRig in ball.owner_car.find_children("*", "WeaponRig", false, false):
+		if rig.parts.has(&"ball"):
+			rig.parts[&"ball"].hide()
+	return ball
