@@ -10,8 +10,9 @@
    pip install gdtoolkit && gdlint src maps tests tools
    ```
 4. For anything visible, attach a capture: `tools/capture.sh /tmp/shots --at=6,12`.
-5. To hand someone a Windows build: `tools/windows/package.sh NAME` makes `build/NAME.zip`.
-6. Add a line to [CHANGELOG.md](CHANGELOG.md).
+5. After adding an effect or a falling piece, look for hitches: `tools/stutter.sh --map=ID`, and once more with `DRAW=1`.
+6. To hand someone a Windows build: `tools/windows/package.sh NAME` makes `build/NAME.zip`.
+7. Add a line to [CHANGELOG.md](CHANGELOG.md).
 
 ## Rules that keep the game honest
 

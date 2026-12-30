@@ -21,6 +21,16 @@ func is_shown(p: int) -> bool:
 	return _mirrors.has(p) and _mirrors[p].frame.visible
 
 
+## Makes every person's mirror and draws it once, unseen.
+func warm_up() -> void:
+	for car in runner.cars:
+		if runner.config.is_human(car.player):
+			var m: Dictionary = _mirror(car.player)
+			m.frame.hide()
+			_aim(m.eye, car)
+			m.view.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
 func _wants(car: Car) -> bool:
 	# Some solo jobs keep a larger mirror up all the time.
 	return (
@@ -32,7 +42,7 @@ func _wants(car: Car) -> bool:
 func _process(_dt: float) -> void:
 	var up: Array[Car] = runner.cars.filter(_wants)
 	for p: int in _mirrors:
-		if not up.has(runner.cars[p]):
+		if _mirrors[p].frame.visible and not up.has(runner.cars[p]):
 			_mirrors[p].frame.hide()
 			_mirrors[p].view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	for car in up:
