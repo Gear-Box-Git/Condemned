@@ -68,9 +68,9 @@ func _wall(z: float) -> void:
 	await _wait(0.05)
 
 
-func test_all_six_can_be_held_and_dropped() -> void:
+func test_all_can_be_held_and_dropped() -> void:
 	await _set_up()
-	equal(Weapon.ids().size(), 6, "weapons")
+	equal(Weapon.ids().size(), 12, "weapons")
 	for spec in CarSpec.ids():
 		var c := _car(0, 0, 0, 0.0, spec)
 		for id in Weapon.ids():
@@ -297,7 +297,7 @@ func test_pickups_offer_every_weapon() -> void:
 		if i % 3 == 2:
 			var row := {spots[i].offer: 1, spots[i - 1].offer: 1, spots[i - 2].offer: 1}
 			equal(row.size(), 3, "three kinds in a row")
-	equal(seen.size(), 6, "all six are on the map")
+	check(seen.size() >= mini(spots.size(), 12), "%d kinds on the map" % seen.size())
 	await drop_match(m)
 
 
@@ -334,3 +334,166 @@ func test_bots_leave_the_lane_of_an_armed_car() -> void:
 				check(not is_instance_valid(warning[0]), "the warning goes with the weapon")
 			await drop_match(m)
 		check(picks[1] > picks[0] + 0.9, "%s: moves over, %.1f m against %.1f" % [id, picks[1], picks[0]])
+
+
+func test_road_saw() -> void:
+	await _set_up()
+	var me := _car(0, 0, 0)
+	var ahead := _car(1, 0, -16)
+	var aside := _car(2, 3.2, -16)
+	_arm(me, &"road_saw")
+	await _tap(me)
+	await _wait(1.0)
+	check(ahead.damage.total > 0.1 and ahead.damage.total < 0.35, "it cuts the car ahead, %.2f" % ahead.damage.total)
+	equal(aside.damage.total, 0.0, "a change of lane is enough")
+	# It comes back off a wall, to whoever threw it.
+	ahead.place(Transform3D(Basis.IDENTITY, Vector3(40, 0.05, 0)))
+	me.place(Transform3D(Basis.IDENTITY, Vector3(0, 0.05, 0)))
+	me.damage.reset()
+	await _wall(-20.0)
+	await _tap(me)
+	await _wait(2.0)
+	check(me.damage.total > 0.1, "and its owner is not safe from it, %.2f" % me.damage.total)
+	await _wait(SawDisc.SECONDS)
+	check(not world.get_children().any(func(n: Node) -> bool: return n is SawDisc), "no disc rolls for ever")
+	await _clean_up()
+
+
+func test_tow_hook() -> void:
+	await _set_up()
+	var me := _car(0, 0, 0, 20.0)
+	var ahead := _car(1, 0, -15, 24.0)
+	var aside := _car(2, 3.4, -13, 24.0)
+	for c: Car in [me, ahead, aside]:
+		c.input.throttle = 0.6
+	_arm(me, &"tow_hook")
+	await _tap(me)
+	await _wait(0.6)
+	var line: TowLine = me.weapon.line
+	check(line.target == ahead, "it takes the car in line")
+	await _wait(0.4)
+	check(me.forward_speed > ahead.forward_speed + 3.0, "it hauls: %.0f against %.0f" % [me.forward_speed, ahead.forward_speed])
+	equal(aside.damage.total, 0.0, "the car beside is left alone")
+	var before := ahead.forward_speed
+	await _tap(me)
+	await _wait(0.05)
+	check(ahead.forward_speed < before - 3.0, "a yank throws it back")
+	check(me.weapon == null, "and lets go")
+	# Someone cuts across the cable.
+	ahead.damage.reset()
+	me.place(Transform3D(Basis.IDENTITY, Vector3(0, 0.05, 100)))
+	ahead.place(Transform3D(Basis.IDENTITY, Vector3(0, 0.05, 82)))
+	aside.place(Transform3D(Basis.IDENTITY, Vector3(30, 0.05, 90)))
+	for c: Car in [me, ahead, aside]:
+		c.input.clear()
+	_arm(me, &"tow_hook")
+	await _tap(me)
+	await _wait(0.45)
+	check(me.weapon.line.target == ahead, "hooked again")
+	aside.place(Transform3D(Basis(Vector3.UP, PI / 2), Vector3(0, 0.05, 90)))
+	await _wait(0.2)
+	check(me.weapon == null, "a car across the line cuts it")
+	await _clean_up()
+
+
+func test_thumper() -> void:
+	await _set_up()
+	var me := _car(0, 0, 0)
+	var near := _car(1, 3.0, 0)
+	var far := _car(2, 12.0, 0)
+	var above := _car(3, -3.0, 0)
+	await _wait(0.3)
+	above.place(Transform3D(Basis.IDENTITY, Vector3(-3.0, 1.6, 0)))
+	_arm(me, &"thumper")
+	await _tap(me)
+	await _wait(0.12)
+	above.place(Transform3D(Basis.IDENTITY, Vector3(-3.0, 1.6, 0)))
+	await _wait(0.2)
+	check(near.damage.total > 0.08 and near.damage.total < 0.2, "the shock hurts, %.2f" % near.damage.total)
+	check(near.linear_velocity.x > 3.0, "and throws it clear, %.1f m/s" % near.linear_velocity.x)
+	equal(far.damage.total, 0.0, "a few lengths away is safe")
+	equal(above.damage.total, 0.0, "so is the air")
+	equal(me.damage.total, 0.0, "it does its owner no harm")
+	await _clean_up()
+
+
+func test_tipper() -> void:
+	await _set_up()
+	var costs := {}
+	for spec: StringName in [&"muscle", &"buggy"]:
+		var me := _car(0, 0, 0)
+		_arm(me, &"tipper")
+		await _tap(me)
+		await _wait(1.0)
+		var heap: Node3D = get_tree().get_first_node_in_group(&"bot_avoid")
+		check(heap is BlockHeap, "bots are told to go round")
+		me.place(Transform3D(Basis.IDENTITY, Vector3(0, 0.05, -80)))
+		var through := _car(1, 0, heap.global_position.z + 18, 26.0, spec)
+		var past := _car(2, 4.4, heap.global_position.z + 18, 26.0, spec)
+		through.input.throttle = 0.6
+		past.input.throttle = 0.6
+		await _wait(1.2)
+		costs[spec] = [past.forward_speed - through.forward_speed, through.damage.total]
+		equal(past.damage.total, 0.0, "going round works")
+		check(through.global_basis.y.y > 0.9, "nobody is turned over")
+		for n in world.get_children() + [me, through, past]:
+			n.queue_free()
+		await _wait(0.05)
+	print("    blocks cost %s" % costs)
+	check(costs[&"muscle"][0] > 2.0 and costs[&"muscle"][1] > 0.03, "blocks trip a car")
+	check(costs[&"buggy"][1] < costs[&"muscle"][1], "the buggy climbs them better")
+	await _clean_up()
+
+
+func test_crash_cage() -> void:
+	await _set_up()
+	var me := _car(0, 0, 0)
+	_arm(me, &"crash_cage")
+	await _tap(me)
+	Blow.strike(me, me.global_position, Vector3.FORWARD, 0.4, Vector3.ZERO, 0.0, 1)
+	equal(me.damage.total, 0.0, "it takes a breaker's blow")
+	for i in 4:
+		Blow.strike(me, me.global_position, Vector3.FORWARD, 0.05, Vector3.ZERO, 0.0, 1)
+	check(me.damage.total > 0.0, "but it wears out")
+	await _wait(0.1)
+	check(me.weapon == null, "and drops off")
+	_arm(me, &"crash_cage")
+	await _tap(me)
+	me.damage.reset()
+	var rammer := _car(1, 0, 12, 26.0)
+	rammer.input.throttle = 1.0
+	await _wait(0.8)
+	check(me.damage.total > 0.02, "it does not stop a ram, %.2f" % me.damage.total)
+	await _wait(8.0)
+	check(me.weapon == null, "it does not last")
+	await _clean_up()
+
+
+func test_girder() -> void:
+	await _set_up()
+	var me := _car(0, 0, 0, 20.0)
+	var beside := _car(1, 3.3, 0, 20.0)
+	var behind := _car(2, 0, 6.5, 20.0)
+	var ahead := _car(3, 1.5, -6.5, 20.0)
+	for c: Car in [me, beside, behind, ahead]:
+		c.input.throttle = 0.5
+	_arm(me, &"girder")
+	await _tap(me)
+	await _wait(0.6)
+	check(beside.damage.total > 0.05, "it hits the car alongside, %.2f" % beside.damage.total)
+	check(beside.linear_velocity.x > 1.5, "and shoves it away")
+	equal(behind.damage.total + ahead.damage.total, 0.0, "in front and behind are safe")
+	check(me.weapon.has_arm(0) and me.weapon.has_arm(1), "one hit does not break it")
+	var post := StaticBody3D.new()
+	post.collision_layer = Car.LAYER_SCENERY
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.5, 6, 3)
+	shape.shape = box
+	post.add_child(shape)
+	stage.add_child(post)
+	post.global_position = Vector3(me.global_position.x - 2.2, 3, me.global_position.z - 12.0)
+	await _wait(0.9)
+	check(not me.weapon.has_arm(0) and me.weapon.has_arm(1), "a post takes one arm off")
+	check(get_tree().get_nodes_in_group(&"litter").size() == 1, "which a magnet can have")
+	await _clean_up()
