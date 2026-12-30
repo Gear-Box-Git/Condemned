@@ -4,6 +4,48 @@ extends RefCounted
 ## off the driving line so it never hides the road.
 
 
+## Set by the host of a networked match: called with (name, arguments) for every effect made
+## under `tapped`, so the other computers can show it too.
+static var tap := Callable()
+static var tapped: Node
+## Above 0 while one effect is making others that belong to it.
+static var _within := 0
+
+
+## Effects call this first with what they were asked for.
+static func heard(parent: Node, what: StringName, args: Array) -> void:
+	if parent == tapped and _within == 0 and tap.is_valid():
+		tap.call(what, args)
+
+
+## An effect elsewhere that makes these as parts of itself: 1 before, -1 after.
+static func within(change: int) -> void:
+	_within += change
+
+
+## Show an effect that heard() reported on another computer.
+static func replay(parent: Node3D, what: StringName, args: Array) -> void:
+	match what:
+		&"sparks":
+			sparks(parent, args[0], args[1])
+		&"explosion":
+			explosion(parent, args[0], args[1])
+		&"dust":
+			dust(parent, args[0], args[1], args[2], args[3])
+		&"scorch":
+			scorch(parent, args[0], args[1])
+		&"flash":
+			flash(parent, args[0], args[1])
+		&"crumbs":
+			crumbs(parent, args[0], args[1], args[2], args[3])
+		&"splash":
+			splash(parent, args[0], args[1], args[2])
+		&"chips":
+			Chips.spawn(parent, args[0], args[1], args[2])
+		&"tracer":
+			Tracer.spawn(parent, args[0], args[1], args[2])
+
+
 static func _burst(
 	parent: Node, at: Vector3, amount: int, life: float, mat: ParticleProcessMaterial, mesh: Mesh
 ) -> GPUParticles3D:
@@ -73,6 +115,7 @@ static func _fade(from: Color, to: Color) -> GradientTexture1D:
 
 
 static func sparks(parent: Node, at: Vector3, amount: int) -> void:
+	heard(parent, &"sparks", [at, amount])
 	var m := ParticleProcessMaterial.new()
 	m.direction = Vector3.UP
 	m.spread = 75.0
@@ -91,6 +134,7 @@ static func sparks(parent: Node, at: Vector3, amount: int) -> void:
 
 
 static func explosion(parent: Node, at: Vector3, size: float) -> void:
+	heard(parent, &"explosion", [at, size])
 	var fire := ParticleProcessMaterial.new()
 	fire.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 	fire.emission_sphere_radius = 0.7 * size
@@ -105,8 +149,10 @@ static func explosion(parent: Node, at: Vector3, size: float) -> void:
 	fire.angle_max = 360.0
 	fire.color_ramp = _fade(Color(1, 0.75, 0.35, 1), Color(0.5, 0.05, 0.0, 0))
 	_burst(parent, at + Vector3.UP * 0.6, 22, 0.55, fire, puff_mesh(2.6 * size, Color(1.0, 0.55, 0.2), 2.2))
+	_within += 1
 	dust(parent, at, size, Color(0.13, 0.12, 0.11, 0.55), 16)
 	sparks(parent, at + Vector3.UP * 0.4, 26)
+	_within -= 1
 	var light := OmniLight3D.new()
 	light.light_color = Color(1.0, 0.6, 0.25)
 	light.light_energy = 14.0 * size
@@ -119,6 +165,7 @@ static func explosion(parent: Node, at: Vector3, size: float) -> void:
 
 
 static func dust(parent: Node, at: Vector3, size: float, colour: Color, amount := 20) -> void:
+	heard(parent, &"dust", [at, size, colour, amount])
 	var m := ParticleProcessMaterial.new()
 	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 	m.emission_sphere_radius = size
@@ -137,6 +184,7 @@ static func dust(parent: Node, at: Vector3, size: float, colour: Color, amount :
 
 
 static func scorch(parent: Node, at: Vector3, radius: float) -> void:
+	heard(parent, &"scorch", [at, radius])
 	var d := Decal.new()
 	# Shallow, so it marks the road and not the cars that drive over it.
 	d.size = Vector3(radius * 2.0, 0.5, radius * 2.0)
@@ -151,6 +199,7 @@ static func scorch(parent: Node, at: Vector3, radius: float) -> void:
 
 ## A muzzle flash: one bright puff and a light, gone in a blink.
 static func flash(parent: Node, at: Vector3, size: float) -> void:
+	heard(parent, &"flash", [at, size])
 	var light := OmniLight3D.new()
 	light.light_color = Color(1.0, 0.75, 0.4)
 	light.light_energy = 5.0 * size
@@ -170,6 +219,7 @@ static func flash(parent: Node, at: Vector3, size: float) -> void:
 
 ## Broken bits thrown off a surface, with a little dust.
 static func crumbs(parent: Node, at: Vector3, normal: Vector3, amount: int, size: float) -> void:
+	heard(parent, &"crumbs", [at, normal, amount, size])
 	var m := ParticleProcessMaterial.new()
 	m.direction = (normal + Vector3.UP * 0.5).normalized()
 	m.spread = 40.0
@@ -187,11 +237,14 @@ static func crumbs(parent: Node, at: Vector3, normal: Vector3, amount: int, size
 	mat.roughness = 0.95
 	b.material = mat
 	_burst(parent, at, amount, 0.7, m, b)
+	_within += 1
 	dust(parent, at, 0.25 + size * 2.0, Color(0.6, 0.53, 0.46, 0.35), 4)
+	_within -= 1
 
 
 ## Wet drops flung up and out.
 static func splash(parent: Node, at: Vector3, colour: Color, amount: int) -> void:
+	heard(parent, &"splash", [at, colour, amount])
 	var m := ParticleProcessMaterial.new()
 	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 	m.emission_sphere_radius = 0.6

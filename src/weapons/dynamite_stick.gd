@@ -6,6 +6,8 @@ const FUSE := 2.0
 const RADIUS := 6.5
 
 var owner_player := -1
+## A copy on a joining computer: it blinks, and the host says when it goes off.
+var replica := false
 
 var _left := FUSE
 var _light: OmniLight3D
@@ -20,6 +22,7 @@ func _ready() -> void:
 	add_to_group(&"bot_avoid")
 	set_meta(&"avoid_radius", 4.0)
 	add_to_group(&"magnetic")
+	add_to_group(NetProps.GROUP)
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = Vector3(0.5, 0.26, 0.75)
@@ -36,8 +39,25 @@ func _ready() -> void:
 func _physics_process(dt: float) -> void:
 	_left -= dt
 	_light.light_energy = 5.0 if fmod(_left * (3.0 + (FUSE - _left) * 4.0), 1.0) > 0.5 else 0.3
-	if _left <= 0.0:
+	if _left <= 0.0 and not replica:
 		_burst()
+
+
+func net_kind() -> StringName:
+	return &"dynamite"
+
+
+func net_args() -> Array:
+	return [_left]
+
+
+static func net_make(runner: MatchRunner, args: Array) -> Node3D:
+	var stick := DynamiteStick.new()
+	stick.replica = true
+	stick._left = float(args[0])
+	runner.world.add_child(stick)
+	NetProps.still(stick)
+	return stick
 
 
 func _burst() -> void:

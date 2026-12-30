@@ -14,9 +14,16 @@ const SHOVE := 10.0
 var car: Car
 var rig: WeaponRig
 
+## A copy on a joining computer: it moves the ram and hits nothing.
+var replica := false
+
 var _t := 0.0
 var _landed := false
 var _done := false
+
+
+func _ready() -> void:
+	add_to_group(NetProps.GROUP)
 
 
 func nose() -> Vector3:
@@ -42,7 +49,9 @@ func _physics_process(dt: float) -> void:
 	var out := reach_at(_t)
 	if is_instance_valid(rig):
 		rig.extend_ram(maxf(out - 0.45, minf(out, 0.0)))
-	if _t >= WIND_UP and not _landed and _t < WIND_UP + THRUST + HOLD:
+	if replica:
+		pass
+	elif _t >= WIND_UP and not _landed and _t < WIND_UP + THRUST + HOLD:
 		_landed = _hit(maxf(out, 0.3))
 	elif _t >= WIND_UP + THRUST + HOLD and not _landed and not _done:
 		_done = true
@@ -81,3 +90,27 @@ func _strike(r: Car, at: Vector3, fwd: Vector3) -> void:
 	Fx.dust(get_parent(), at, 0.5, Color(0.7, 0.68, 0.64, 0.4), 8)
 	Bus.weapon_moment.emit(&"breaker", &"hit", at, 1.0)
 	Bus.camera_shake.emit(0.45)
+
+
+func net_kind() -> StringName:
+	return &"breaker"
+
+
+func net_args() -> Array:
+	return [car.player]
+
+
+func net_anchor() -> int:
+	return car.player
+
+
+static func net_make(runner: MatchRunner, args: Array) -> Node3D:
+	var strike := BreakerStrike.new()
+	strike.replica = true
+	strike.car = runner.cars[int(args[0])]
+	for r: WeaponRig in strike.car.find_children("*", "WeaponRig", false, false):
+		if r.weapon.id == &"breaker":
+			strike.rig = r
+			r.linger = 1.2
+	runner.world.add_child(strike)
+	return strike
