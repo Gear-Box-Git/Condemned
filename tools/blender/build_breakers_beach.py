@@ -1,5 +1,5 @@
 """Builds every Breaker's Beach model:
-python tools/blender/build_breakers_beach.py [ship bridge crane props ground]"""
+python tools/blender/build_breakers_beach.py [ship bridge crane props loot ground]"""
 import os
 import sys
 
@@ -35,11 +35,16 @@ def props():
         save(name, objects)
 
 
+def loot():
+    import beach_loot
+    save("loot", beach_loot.make())
+
+
 def ground():
     import beach_ground
     save("ground", beach_ground.make(), False)
 
 
 if __name__ == "__main__":
-    for part in sys.argv[1:] or ["ship", "bridge", "crane", "props", "ground"]:
+    for part in sys.argv[1:] or ["ship", "bridge", "crane", "props", "loot", "ground"]:
         globals()[part]()

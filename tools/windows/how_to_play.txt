@@ -1,0 +1,22 @@
+HOW TO PLAY
+
+Unzip the folder first, then double-click the exe.
+
+Windows may say "Windows protected your PC", because this build is not signed.
+Click "More info", then "Run anyway".
+
+One to four people play on one screen, and bots fill the empty seats. Stay ahead of the
+red line. If you are knocked out first, you choose what falls on the others. First to 8
+points wins. The tutorial takes two minutes.
+
+                    Keyboard left   Keyboard right   Gamepad
+Accelerate          W               Up               RT
+Brake, reverse      S               Down             LT
+Steer               A and D         Left and Right   Left stick
+Handbrake           Space           Ctrl             A
+Fire                F               Enter            X
+Look back           Q               Shift            Y
+Pause               Esc             P                Start
+
+Controls, sound and picture quality can be changed under Settings.
+This is an unfinished test build.

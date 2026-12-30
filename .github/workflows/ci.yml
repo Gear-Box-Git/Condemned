@@ -47,6 +47,10 @@ jobs:
           - top_deck_job
           - breakers_beach
           - spillway
+          - whiteout
+          - blast_pit_job
+          - final_call_job
+          - whiteout_job
           - spillway_job
     steps:
       - uses: actions/checkout@v7

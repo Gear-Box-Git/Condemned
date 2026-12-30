@@ -11,6 +11,7 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 - Old Town's gas main: the main straight bulges, burns and blows into a crater that leaves one lane
 - Old Town's infield is closed off by hoardings until the shortcut opens; trees stand clear of the camera
 - Automatic tests for rules, saves, input, all eight track combinations and full bot matches
+- Windows build: one self-contained exe, exported and played on Windows by an automatic check
 - Sound: engines, tyres, impacts, weapons, demolition, match signals and a track in four stems, all synthesised by script
 - Sound for the other four weapons, seven more building materials, damaged engines, landings, road surfaces and all eight map backgrounds
 - Music: three more race tracks and a menu track; the music goes muffled while paused
@@ -20,10 +21,13 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 - Bots move out of line when a car with a breaker or rivet gun is close behind them
 - Last Ride: a dusk funfair on a figure of eight. The big wheel rolls through the crossing, the coaster folds over the back straight, the carousel waltzes into the left loop.
 - Breaker's Beach: a long loop through a scrapped ship. The bridge slides off and pinches the lower road, the hull's side folds down into a way out, and a gantry crane drops a propeller on the right bend
+- Breaker's Beach solo job, Before the Tide: steal ten loads of brass and copper while the sea floods the ship
 - Blast Pit: a stepped quarry with a steep climb. A landslide buries the high road in boulders and opens a way down the scree, a conveyor snaps over the right bend, and a runaway dump truck rolls onto the low road.
+- Blast Pit's solo job, Handle with Care: take two loads of explosives down to the pit floor without a hard knock
 - Top Deck: a pinched loop on a car park roof. Half the roof tilts down a floor and its parked cars pile up on the bend, a water tank bursts and leaves slippery pools, and a spiral ramp comes down on the far bend
 - Final Call: an abandoned airport at sunset, a wide fast triangle. The control tower falls across the runway, the airliner blows apart into a tunnel and a ramp, and the fuel tanks set the last bend on fire.
 - Spillway: over the crest of a dam, down the valley and back up. The gate bursts and leaves a jump above and rafts on a flooded road below, a pylon pinches the uphill bend, and the turbine hall blows up over the downhill
+- Whiteout: a ski village with four hairpins on packed snow. An avalanche buries the top straight and a chalet and leaves a higher road, the cable car tower drops two cabins on the bottom straight, and the pond breaks into sheets that each sink behind one car
 - Solo job on Spillway, High Water: beat three waves to the top of the climb while the map comes down ahead of you
 - Party matches with empty seats, the four-map Cup, Practice with pieces to drop and raise, a framework for Solo Jobs with three medals, and a playable tutorial
 - Paint and armour looks that medals unlock
@@ -34,3 +38,5 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 - Pause menu; losing a controller pauses until it is back or another device or a bot takes the car
 - Saves tested by killing the game while it writes
 - Solo job on Top Deck, Clear the Roof: shove eight parked cars out through the gaps in the wall without going over with them
+- Solo job in Final Call, Final Boarding: chase the last plane out round the airport while it comes down, and drive up its ramp before it takes off
+- Solo job in Whiteout, Beat the Avalanche: outrun three slides from the top of the mountain to the pond

@@ -86,3 +86,7 @@ if __name__ == "__main__":
     material("sand_road", "sand_road", {
         "albedo_tex": "beach_sand_a", "normal_tex": "beach_sand_n", "orm_tex": "beach_sand_orm", "grime_tex": "grime"})
     material("sea", "sea", {"normal_tex": "water_n", "grime_tex": "grime"})
+    material("snow", "snow", {"normal_tex": "snow_n", "data_tex": "snow_d", "grime_tex": "grime"})
+    material("spruce", "spruce", {"albedo_tex": "spruce_a"})
+    material("window_lit", "window_lit", {"grime_tex": "grime"})
+    surface("icicle", 2, albedo="cloth", relief="glass_dark", blotch=0.0, runs=0.0, shine=0.9, tint=(255, 255, 255))
