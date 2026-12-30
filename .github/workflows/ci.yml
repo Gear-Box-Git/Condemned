@@ -25,15 +25,36 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [rules, saves, input, falls, maps, match, audio, car_model, weapons, blast_pit, top_deck, modes, old_town_job, last_ride, last_ride_job, spillway]
+        # One to a line, so branches that each add a map do not clash.
+        suite:
+          - rules
+          - saves
+          - input
+          - menus
+          - falls
+          - maps
+          - match
+          - audio
+          - car_model
+          - weapons
+          - modes
+          - old_town_job
+          - last_ride
+          - top_deck
+          - blast_pit
+          - last_ride_job
+          - final_call
+          - top_deck_job
+          - breakers_beach
+          - spillway
     steps:
       - uses: actions/checkout@v7
       - name: Get Godot
         run: |
           file=Godot_v${GODOT}_linux.x86_64
           base=https://github.com/godotengine/godot/releases/download/$GODOT
-          curl -sSfLO $base/$file.zip
-          curl -sSfLO $base/SHA512-SUMS.txt
+          curl -sSfLO --retry 5 --retry-all-errors $base/$file.zip
+          curl -sSfLO --retry 5 --retry-all-errors $base/SHA512-SUMS.txt
           grep " $file.zip\$" SHA512-SUMS.txt | sha512sum -c -
           unzip -q $file.zip && mv $file /usr/local/bin/godot
           rm $file.zip SHA512-SUMS.txt
@@ -41,6 +62,15 @@ jobs:
         run: |
           godot --headless --import 2>&1 | tee import.log
           ! grep -q 'SCRIPT ERROR' import.log
+      - name: Kill the game while it saves
+        if: matrix.suite == 'saves'
+        run: tests/crash_saves.sh
+      - name: Play from the title to a match and back
+        if: matrix.suite == 'menus'
+        run: |
+          set -o pipefail
+          godot --headless --fixed-fps 60 tests/smoke.tscn 2>&1 | tee smoke.log
+          ! grep -q 'SCRIPT ERROR' smoke.log
       - name: Test ${{ matrix.suite }}
         run: |
           set -o pipefail

@@ -20,6 +20,7 @@ var slab: RoofSlab
 var tank: WaterTank
 var ramp: SpiralRamp
 var west: Node3D
+var dressing: DeckDressing
 
 
 func build() -> void:
@@ -46,11 +47,12 @@ func build() -> void:
 	add_child(ramp)
 	ramp.setup(self)
 	pieces = [slab, tank, ramp]
-	for along: float in [90.0, 222.0, 304.0, 358.0]:
+	# The first crates come at once, before the pack strings out, or whoever starts in front stays there.
+	for along: float in [62.0, 134.0, 222.0, 304.0]:
 		for lateral: float in [-3.4, 0.0, 3.4]:
 			pickups.append(Vector2(along, lateral))
 	_add_drops()
-	var dressing := DeckDressing.new()
+	dressing = DeckDressing.new()
 	add_child(dressing)
 	dressing.build(self)
 	for p in pieces:
