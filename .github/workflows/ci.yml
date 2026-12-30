@@ -25,7 +25,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [rules, saves, input, menus, falls, maps, match, audio, car_model, weapons, last_ride, top_deck, modes, old_town_job]
+        # One to a line, so branches that each add a map do not clash.
+        suite:
+          - rules
+          - saves
+          - input
+          - menus
+          - falls
+          - maps
+          - match
+          - audio
+          - car_model
+          - weapons
+          - modes
+          - old_town_job
+          - last_ride
+          - top_deck
+          - blast_pit
     steps:
       - uses: actions/checkout@v7
       - name: Get Godot
