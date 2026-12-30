@@ -58,7 +58,7 @@ static func get_spec(car_id: StringName) -> CarSpec:
 		&"buggy":
 			c.title = "Buggy"
 			c.mass = 1050.0
-			c.top_speed = 30.2
+			c.top_speed = 30.4
 			c.accel = 15.0
 			c.grip = 25.5
 			c.rough_grip = 0.95
@@ -73,8 +73,8 @@ static func get_spec(car_id: StringName) -> CarSpec:
 		&"hatch":
 			c.title = "Hatchback"
 			c.mass = 1080.0
-			c.top_speed = 30.6
-			c.accel = 15.8
+			c.top_speed = 30.5
+			c.accel = 15.5
 			c.grip = 25.0
 			c.turn_rate = 2.95
 			c.half = Vector3(0.95, 0.44, 1.98)
