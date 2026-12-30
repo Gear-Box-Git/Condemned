@@ -96,10 +96,14 @@ Each step waits for the player to do the thing. If they cannot, it lets them thr
 
 Two rivals ram the player, who also rams houses, so a car takes a lot. The player feels half of each blow, a fallen house mends the car, and a wreck costs a few seconds instead of the job. The clock is the only judge. Medals are 95, 65 and 45 seconds, set around a test bot that takes 34 to 54 over 12 seeds (gold in 9); people should check them.
 
-## 23. Burning fuel hurts for a moment, not for as long as you touch it
+## 23. The runaway wheel is seen in a mirror
+
+The chase camera looks ahead, and a wheel 36 metres tall right behind the car would sit across the lens. A driving mirror shows it without turning the view. The wheel speeds up when it drops back, so it stays 12 to 35 metres behind, but it is never faster than a clean lap. Any finish earns bronze; silver is 19.5 seconds and gold 17.7. Test bots take 17.2 to 18.3, so people should check them.
+
+## 24. Burning fuel hurts for a moment, not for as long as you touch it
 
 On Final Call a car that enters the fire is alight until 1.6 seconds after it leaves, taking small bites. One crossing costs about a fifth of a car and a shield stops it, so cutting the bend through the flames is a real choice and never a death sentence. Only the inside of the bend burns.
 
-## 24. Resets in the tunnel look for the road from below the roof
+## 25. Resets in the tunnel look for the road from below the roof
 
 The game finds the road by looking down from above, which in the fallen fuselage finds its roof. Final Call answers for that stretch itself, from the track line.
