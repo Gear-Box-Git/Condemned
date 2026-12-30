@@ -64,7 +64,7 @@ jobs:
       - name: Go through the menus of the exported exe
         timeout-minutes: 5
         shell: pwsh
-        run: tools/windows_menu_check.ps1 "$PWD\build\windows\Condemned.exe" "$PWD\shots"
+        run: tools/windows/menu_check.ps1 "$PWD\build\windows\Condemned.exe" "$PWD\shots"
       - uses: actions/upload-artifact@v7
         if: always()
         with:

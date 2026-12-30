@@ -1,6 +1,6 @@
 # Plays the exported exe on Windows the way a person does: real key presses from the title to
 # a race, a picture of the screen at each step, then a second start that must find the save.
-# Usage: tools/windows_menu_check.ps1 EXE DIR
+# Usage: tools/windows/menu_check.ps1 EXE DIR
 param([string]$exe, [string]$dir)
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
