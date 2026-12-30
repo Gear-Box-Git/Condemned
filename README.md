@@ -1,10 +1,10 @@
-# Condemned (working title)
+# Slabfall
 
 Four armed cars race through places marked for demolition. Get knocked out and you bring part of the map down on everyone else. It stays down, so the track you finish on isn't the one you started on.
 
 A local party game for 1 to 4 players on one shared screen, with bots filling the empty seats.
 
-**Status:** early development. Old Town is the first map. The name will change before release; see [issue tracker](../../issues).
+**Status:** in development, no public release yet. See the [issue tracker](../../issues). The repository still carries the game's working title, Condemned.
 
 ## Run it
 

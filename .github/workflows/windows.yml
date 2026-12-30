@@ -46,9 +46,9 @@ jobs:
       - name: Export
         run: |
           mkdir -p build/windows
-          godot --headless --export-release Windows build/windows/Condemned.exe 2>&1 | tee export.log
+          godot --headless --export-release Windows build/windows/Slabfall.exe 2>&1 | tee export.log
           ! grep -q 'ERROR' export.log
-          test -s build/windows/Condemned.exe
+          test -s build/windows/Slabfall.exe
       - name: Race the exported exe on every map
         timeout-minutes: 8
         run: |
@@ -56,19 +56,19 @@ jobs:
           for map in maps/*/; do
             map=$(basename "$map")
             echo "== $map"
-            build/windows/Condemned.exe --headless --fixed-fps 60 --quit-after 3600 -- --bots --map=$map 2>&1 | tee play_$map.log
+            build/windows/Slabfall.exe --headless --fixed-fps 60 --quit-after 3600 -- --bots --map=$map 2>&1 | tee play_$map.log
             ! grep -qE 'SCRIPT ERROR|CrashHandler|Failed loading' play_$map.log || exit 1
           done
       - name: Draw a race with the exported exe
         timeout-minutes: 6
         run: |
-          build/windows/Condemned.exe --rendering-driver d3d12 --audio-driver Dummy --resolution 640x360 \
+          build/windows/Slabfall.exe --rendering-driver d3d12 --audio-driver Dummy --resolution 640x360 \
             --fixed-fps 20 --disable-vsync -- --bots --shots="$(cygpath -m "$PWD")/shots" --at=6 2>&1 | tee draw.log
           ls shots/*.png
       - name: Go through the menus of the exported exe
         timeout-minutes: 5
         shell: pwsh
-        run: tools/windows/menu_check.ps1 "$PWD\build\windows\Condemned.exe" "$PWD\shots"
+        run: tools/windows/menu_check.ps1 "$PWD\build\windows\Slabfall.exe" "$PWD\shots"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -78,5 +78,5 @@ jobs:
             shots/
       - uses: actions/upload-artifact@v7
         with:
-          name: Condemned-Windows
+          name: Slabfall-Windows
           path: build/windows/

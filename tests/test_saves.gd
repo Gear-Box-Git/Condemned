@@ -2,8 +2,12 @@ extends TestSuite
 
 
 func _fresh() -> Node:
+	return _fresh_at("user://test_save.json")
+
+
+func _fresh_at(path: String) -> Node:
 	var s: Node = (load("res://src/save/saves.gd") as GDScript).new()
-	s.path = "user://test_save.json"
+	s.path = path
 	for ext: String in ["", ".bak", ".tmp"]:
 		DirAccess.remove_absolute(s.path + ext)
 	s.load_file()
@@ -90,4 +94,27 @@ func test_progress_and_looks() -> void:
 	equal(s.progress("tutorial_done", false), true, "progress kept")
 	equal(s.look(1, &"buggy").get("paint"), "rust", "look kept")
 	equal(s.look(0, &"buggy"), {}, "other players untouched")
+	s.free()
+
+
+func test_takes_over_a_save_from_the_old_name() -> void:
+	var old := _fresh()
+	old.set_setting("music", 0.35)
+	old.record_job(&"old_town", 3, 30.0, true)
+	var before := FileAccess.get_file_as_string(old.path)
+	var s := _fresh_at("user://test_new_name.json")
+	s.take_over(old.path)
+	s.load_file()
+	equal(s.setting("music"), 0.35, "settings carried over")
+	equal(s.medal(&"old_town"), 3, "medals carried over")
+	equal(FileAccess.get_file_as_string(old.path), before, "the old save is untouched")
+	s.free()
+	old.free()
+
+
+func test_no_old_save_means_defaults() -> void:
+	var s := _fresh_at("user://test_new_name.json")
+	s.take_over("user://no_such_folder/save.json")
+	equal(s.setting("music"), 0.7, "defaults")
+	check(not FileAccess.file_exists(s.path), "nothing written")
 	s.free()
