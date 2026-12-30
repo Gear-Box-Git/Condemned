@@ -97,6 +97,7 @@ func road_transform(s: float, lateral: float, lift := 0.35) -> Transform3D:
 
 
 ## Slot 0 is the front. It gets the outside of the first bend, which evens out its head start.
+## The inside is the quicker side, so its two places stand a little further back.
 func grid_transform(slot: int) -> Transform3D:
 	var bend := 0.0
 	var d := 0.0
@@ -105,4 +106,5 @@ func grid_transform(slot: int) -> Transform3D:
 		d += 4.0
 	var outside := -2.6 if bend >= 0.0 else 2.6
 	var lateral := outside if slot % 2 == 0 else -outside
-	return road_transform(start_s - 3.0 - slot * 4.2, lateral)
+	var back := 0.0 if slot % 2 == 0 else 2.5
+	return road_transform(start_s - 3.0 - slot * 4.2 - back, lateral)
