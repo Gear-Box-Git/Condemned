@@ -86,13 +86,14 @@ Green valley, concrete dam with buttresses and streaks, brick gatehouses. Top ro
 - **C Turbine hall:** explodes, burning heap by the downhill road, debris on it.
 - Job: outrun the flood to the top.
 - As built: 401 m lap, about 18 s, with 12 m between the high and low roads. With the gate gone the crest has a 9 m gap: the near edge has heaved into a lip and the far side sits a metre lower, so any car clears it at 24 m/s, and resets put a car back far enough to reach that. The flood takes 73 m of the low road; four chained rafts, each 9.4 m wide, cross it in a gentle zigzag. The pylon leaves the outer 4 m of its bend. The hall throws two roof slabs on to the downhill, one to pass on the left and the next on the right.
+- Job as built: High Water. Three waves run down the road from the dam, one a lap, each quicker than the last. The top of the climb is safe. The pylon, the hall and the gate come down ahead, one before each new danger, so the last lap has the jump and the rafts. The wave slows when it is close and hurries when it is far, so one mistake is not the end. Test bots take 48 to 51 seconds.
 
 ### Breaker's Beach
 Pale sand, teal sea, palms, tyre stacks along the edge. A long rust and black hull lies over the north straight as a tunnel.
 - **A Ship's bridge:** white tower slides off and lands beside the wavy south road, pinching it.
 - **B Hull wall:** two plates fold out into ramps, opening the ship's side.
 - **C Dockside crane:** yellow gantry comes down on the right bend, propeller in the road.
-- Job: steal scrap before the tide.
+- Job: steal scrap before the tide. Ten loads of brass and copper, two yard drivers after you, 125 seconds. The hull is already cut open and both ways out hold loot, so it takes two laps; the sea runs up the beach meanwhile, floods the hull and slows cars, but stops short of the lower road.
 - As built: 510 m lap. The bridge slides off the stern, tips over the side and ploughs across the sand; the lower road keeps its outer half. The hull plates open a second way out of the ship, up a sand drift and down the plates, which cuts inside the right bend under the crane and rejoins before the propeller. The crane's girders swing down but stay at least 3.5 m over both roads; its propeller blocks the inner half of the bend exit.
 
 ### Last Ride
@@ -110,6 +111,7 @@ Ochre stepped quarry. High road along a ledge, low road with a kink.
 - **C Dump truck:** yellow giant on its side across half the low road.
 - Job: carry explosives down without a big hit.
 - As built: 393 m lap. The high road is 10 m above the low one, and the climb back up is one in four. The landslide leaves three heaps to weave between and pours a ramp of scree down the drop, which any car can take. The broken conveyor leaves 6.9 m of the road under its raised half; it thins out while a car is beneath. The dump truck leaves 5.9 m on the inside.
+- Job as built, "Handle with Care": two loads go from the high road to the pit floor, picked up and set down by slowing between the cones. Everything comes down between the two runs. A knock over 8 m/s, or a drop off the ledge, sets the load off and ends the job. The scree is safe with a load. Gold is 29 s; bots take 28 to 30 s.
 
 ### Top Deck
 Overcast city. Two-storey car park roof, loop pinched in the middle, parked cars on the infield, guard hut.
@@ -124,7 +126,7 @@ Ski village in low sun, log chalets with lit windows, snow banks and red poles. 
 - **A Avalanche:** buries the top straight and a chalet; a higher snow road forms.
 - **B Cable car:** tower falls, two red cabins on the bottom straight.
 - **C Frozen pond:** breaks into sheets, each sinks after one car.
-- Job: beat the avalanche down.
+- Job, Beat the Avalanche: three laps, and on each a slide chases the car from the top straight to the far shore of the pond. The logs and the pond go on the second run, the cable car on the third. Medals are 90, 80 and 75.5 seconds; a test bot takes 74.7 to 78.3.
 - As built: 583 m lap, about 28 s, 29 with everything down. Packed snow takes a little grip and the pond ice more. The avalanche lifts 84 m of the top straight by 4.7 m, and the chalet inside the first hairpin is gone. The two cabins lie on opposite sides of the bottom straight 37 m apart, each leaving nearly 7 m, so they make a slow S. The broken pond has two lanes of four sheets and a 3.9 m shelf along the village shore that never sinks.
 
 ### Final Call
@@ -134,6 +136,7 @@ Abandoned airport at sunset, terminal and round hangars. Wide fast triangle, run
 - **C Fuel tanks:** blow up, burning fuel on the last bend sets cars alight.
 - Job: catch a departing plane.
 - As built: 536 m lap, about 22 s. Every piece leaves two ways. The tower snaps at the apron's edge, so there is a 5.9 m gap through the break and the open runway past the cab. The tunnel lane is 4.2 m wide and starts at the outer kerb; the apron road round it is wider and longer. The wing rises 1.75 m and is optional. The fuel burns over the inside half of the last bend: a crossing costs about a fifth of a car, the outer lane is clear and longer. The smoke leans away from the road.
+- Job as built, Final Boarding: a cargo plane taxis round the lap at 19.5 m/s with a 170 m start and its ramp down, dropping freight on whoever is close. The fuel tanks, the tower and the airliner go off behind it as it passes. Drive up the ramp before it lifts off at 77 s. Medals at 70, 54 and 40 s; a test bot takes 26 to 37 depending on the car.
 
 ## Build order
 
