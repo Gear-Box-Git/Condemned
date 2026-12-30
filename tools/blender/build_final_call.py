@@ -1,4 +1,4 @@
-"""Builds every Final Call model: python tools/blender/build_final_call.py [tower liner tanks props]"""
+"""Builds every Final Call model: python tools/blender/build_final_call.py [tower liner tanks cargo props]"""
 import os
 import sys
 
@@ -28,6 +28,11 @@ def tanks():
     save("tanks", air_tanks.make())
 
 
+def cargo():
+    import air_cargo
+    save("cargo", air_cargo.make())
+
+
 def props():
     import air_props
     for name, objects in air_props.make().items():
@@ -35,5 +40,5 @@ def props():
 
 
 if __name__ == "__main__":
-    for part in sys.argv[1:] or ["tower", "liner", "tanks", "props"]:
+    for part in sys.argv[1:] or ["tower", "liner", "tanks", "cargo", "props"]:
         globals()[part]()

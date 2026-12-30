@@ -549,7 +549,9 @@ func _on_piece_impact(piece: int, at: Vector3, strength: float) -> void:
 		return
 	play(collapse, at, strength)
 	for extra: StringName in _piece_sound(piece)[1]:
-		play(extra, at, strength)
+		# Only the blast itself bangs, not what it throws when that comes down.
+		if extra != &"explosion" or strength > 0.9:
+			play(extra, at, strength)
 	_duck(&"music", 14.0, 1.8, 5.0)
 	_duck(&"engines", 8.0, 1.3, 5.0)
 
