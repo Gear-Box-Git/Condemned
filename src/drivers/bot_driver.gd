@@ -14,6 +14,9 @@ const SHIFT := 0.17
 const SWERVE := 0.36
 ## Seconds that a slide sideways carries on before the tyres can turn it.
 const DRIFT := 0.3
+## Metres of road between obstacles that a pack needs to stay abreast, and the gap in a queue.
+const TWO_ABREAST := 7.0
+const ROOM := 5.5
 
 var car: Car
 var map: GameMap
@@ -33,6 +36,8 @@ var _fire_hold := 0.0
 var _way := Vector2(-99.0, 99.0)
 var _way_age := 1.0
 var _must := Vector2(-99.0, 99.0)
+## Metres to the next place too narrow for two cars, INF if there is none in sight.
+var _pinch := INF
 
 
 func _init(for_car: Car, on_map: GameMap, level: int, rng_seed: int) -> void:
@@ -85,6 +90,7 @@ func poll(into: CarInput, rivals: Array[Car], dt: float) -> void:
 		if _way_age > 0.05:
 			_way_age = 0.0
 			_way = _way_through(s, mask, speed, SHIFT, 1.4, 0.7)
+			_pinch = _next_pinch(s, mask, speed)
 			_must = _way_through(s, mask, speed, SWERVE, 1.2, 0.2)
 		if _way.y - _way.x < 5.0:
 			# Aiming far ahead cuts the bend; in a narrow place that means the wreckage.
@@ -103,6 +109,7 @@ func poll(into: CarInput, rivals: Array[Car], dt: float) -> void:
 			short = maxf(short, soon - _must.y - 0.2)
 		if short > 0.0 and speed > 11.0:
 			want_speed = minf(want_speed, maxf(speed - 1.0 - short * 3.0, 11.0))
+		want_speed = minf(want_speed, _queue_speed(rivals))
 		var r := routes.speed_range(s + 4.0, mask)
 		var r2 := routes.speed_range(s + speed * 0.7, mask)
 		want_speed = minf(want_speed, minf(r.y, r2.y))
@@ -144,6 +151,34 @@ func _way_through(s: float, mask: int, speed: float, shift: float, margin: float
 	return out
 
 
+func _next_pinch(s: float, mask: int, speed: float) -> float:
+	var sight := 6.0 + speed * float(SKILL_SIGHT[skill])
+	var d := 0.0
+	while d < sight:
+		var lane := map.lane_for(car, s + d, mask, 0.0)
+		if lane.y - lane.x < TWO_ABREAST:
+			return d
+		d += 3.0
+	return INF
+
+
+## Two cars side by side do not fit through a gap for one. The one behind lets the other go.
+func _queue_speed(rivals: Array[Car]) -> float:
+	var want := 99.0
+	if _pinch == INF:
+		return want
+	# Still on the side that is blocked: whoever is in the open side has the right of way.
+	var over := car.spot.lateral < _way.x or car.spot.lateral > _way.y
+	for r in rivals:
+		var gap := r.race_s - car.race_s
+		if gap <= 0.0 or gap > 9.0 or r.spot.branch >= 0:
+			continue
+		if (gap > ROOM or not over) and absf(r.spot.lateral - car.spot.lateral) > 2.4:
+			continue
+		want = minf(want, maxf(r.forward_speed - 1.5 + maxf(gap - ROOM, 0.0) * 1.5, 6.0))
+	return want
+
+
 func _corner_speed(line: TrackLine, s: float, speed: float) -> float:
 	var best := 99.0
 	var reach := 14.0 + speed * 1.1
@@ -178,7 +213,10 @@ func _choose_branch(mask: int) -> void:
 		_decided_at[i] = true
 		var forced := map.routes.main_closed_at(b.s_from + 6.0, mask)
 		var pull := b.appeal * (1.35 if car.spec.rough_grip > 0.9 else 1.0)
-		if forced or rng.randf() < pull * 0.5:
+		# From the far side of the road it is too late to turn off.
+		var mouth := map.routes.main.project(b.line.point(0.0), b.s_from).y
+		var reachable := absf(mouth - car.spot.lateral) < 1.5 + gap * 0.2
+		if forced or (reachable and rng.randf() < pull * 0.5):
 			_branch = i
 
 

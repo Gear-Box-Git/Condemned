@@ -178,7 +178,7 @@ Piece A lands in one place and stays. The job needs snow that follows the road, 
 
 ## 37. Bots plan their way through, instead of reacting to the next narrow place
 
-A bot works out where across the road it may be now and still get past everything it can see, allowing 17 cm sideways per metre forward. If a real swerve would not get it there, counting the slide it is already in, it slows down. Braking any sooner cost it whole seconds a lap. Easy bots see 1.5 seconds ahead, hard ones 2.4. Over 24 matches this took head-on hits against wreckage from about 150 to about 60. It needs maps to be truthful: a stretch must cover the slopes at the ends of the wreckage, not only its middle. `test_balance` counts the hits.
+A bot works out where across the road it may be now and still get past everything it can see, allowing 17 cm sideways per metre forward. If a real swerve would not get it there, counting the slide it is already in, it slows down. Braking any sooner cost it whole seconds a lap. Easy bots see 1.5 seconds ahead, hard ones 2.4. Over 24 matches this took head-on hits against wreckage from about 150 to about 20. Half of that came from right of way: where a pack cannot stay abreast, a bot on the blocked side lets the others go first, and it only turns off onto a side way it can still reach. It needs maps to be truthful: a stretch must cover the slopes at the ends of the wreckage, not only its middle. `test_balance` counts the hits.
 
 ## 38. Look back is a mirror
 
@@ -186,4 +186,4 @@ One camera serves four people, so nobody may turn it. A small mirror gives the p
 
 ## 39. The camera is lower than first planned
 
-At 31 degrees and more, every map looked like a plan and the big pieces stood outside the picture. At 24 the chimney, wheel and tower are in view before they matter, as in the concept pictures. It tips down to 37 when the pack spreads, so cars do not cover each other.
+At 31 degrees and more, every map looked like a plan and the big pieces stood outside the picture. At 24 the chimney, wheel and tower are in view before they matter, as in the concept pictures. It tips down to 37 when the pack spreads, so cars do not cover each other. When pulling back is not enough it also moves over, sharing out the room at the edges, which took cars out of view from up to 5% of the time to none.

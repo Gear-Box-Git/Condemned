@@ -34,6 +34,6 @@ func test_bots_cope_with_every_fallen_map() -> void:
 		])
 		check(m.stats.round_times.size() >= 1, "%s: a round was finished" % id)
 		check(m.stats.resets <= 3, "%s: %d resets" % [id, m.stats.resets])
-		check(stops <= 6, "%s: bots ran into something %d times" % [id, stops])
-		check(off < 6.0, "%s: cars were out of view %.1f%% of the time" % [id, off])
+		check(stops <= 4, "%s: bots ran into something %d times" % [id, stops])
+		check(off < 1.0, "%s: cars were out of view %.1f%% of the time" % [id, off])
 		await drop_match(m)

@@ -4,8 +4,9 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 
 ## Unreleased
 
-- Bots see narrow places coming, move over in time and brake if they cannot, so they run into fallen pieces less than half as often
+- Bots see narrow places coming, move over in time and brake if they cannot, and queue for a gap that is too narrow to share, so they rarely run into fallen pieces
 - The camera sits lower, so the skyline and the wreckage ahead are in view, and no car is cut off by the edge of the picture. Signs that hide a car turn glassy
+- No car leaves the picture any more, not even alone on a side way, and things that would hide a car fade before they do, on old graphics cards too
 - Look back opens a driving mirror in the player's colour
 - Small drops warn for three seconds, like the big pieces
 - Hard bots drop a piece when a rival is on course to be under it

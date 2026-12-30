@@ -107,7 +107,7 @@ The shared camera never turns round. While a person holds look back, a small mir
 
 ## Camera: `ChaseCamera`
 
-Reads the map's main line and the live cars. Nothing else moves it. It centres on the outermost cars, so one car alone on a side way stays in the picture. A map whose side ways swing far out raises `camera_far`. Shake it with `Bus.camera_shake`.
+Reads the map's main line and the live cars. Nothing else moves it. It centres on the outermost cars, so one car alone on a side way stays in the picture. If pulling back is not enough it slides over until the pack is evenly placed. Give a body the meta `fade` (a node) to have that node turn glassy when it is about to hide a car; the fallback renderer cannot fade, so there it leaves only its shadow. Shake it with `Bus.camera_shake`.
 
 ## Sound: `Sfx`
 

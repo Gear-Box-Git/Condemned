@@ -35,8 +35,6 @@ func build() -> void:
 	line_pace = 18.0
 	lost_beyond = 9.0
 	camera_near = 18.0
-	# The way through the ship swings far out from the road.
-	camera_far = 88.0
 	_build_ground()
 	var glass := SeeThrough.new()
 	glass.map = self
