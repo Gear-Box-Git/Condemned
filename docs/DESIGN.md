@@ -110,6 +110,7 @@ Ochre stepped quarry. High road along a ledge, low road with a kink.
 - **C Dump truck:** yellow giant on its side across half the low road.
 - Job: carry explosives down without a big hit.
 - As built: 393 m lap. The high road is 10 m above the low one, and the climb back up is one in four. The landslide leaves three heaps to weave between and pours a ramp of scree down the drop, which any car can take. The broken conveyor leaves 6.9 m of the road under its raised half; it thins out while a car is beneath. The dump truck leaves 5.9 m on the inside.
+- Job as built, "Handle with Care": two loads go from the high road to the pit floor, picked up and set down by slowing between the cones. Everything comes down between the two runs. A knock over 8 m/s, or a drop off the ledge, sets the load off and ends the job. The scree is safe with a load. Gold is 29 s; bots take 28 to 30 s.
 
 ### Top Deck
 Overcast city. Two-storey car park roof, loop pinched in the middle, parked cars on the infield, guard hut.
@@ -134,6 +135,7 @@ Abandoned airport at sunset, terminal and round hangars. Wide fast triangle, run
 - **C Fuel tanks:** blow up, burning fuel on the last bend sets cars alight.
 - Job: catch a departing plane.
 - As built: 536 m lap, about 22 s. Every piece leaves two ways. The tower snaps at the apron's edge, so there is a 5.9 m gap through the break and the open runway past the cab. The tunnel lane is 4.2 m wide and starts at the outer kerb; the apron road round it is wider and longer. The wing rises 1.75 m and is optional. The fuel burns over the inside half of the last bend: a crossing costs about a fifth of a car, the outer lane is clear and longer. The smoke leans away from the road.
+- Job as built, Final Boarding: a cargo plane taxis round the lap at 19.5 m/s with a 170 m start and its ramp down, dropping freight on whoever is close. The fuel tanks, the tower and the airliner go off behind it as it passes. Drive up the ramp before it lifts off at 77 s. Medals at 70, 54 and 40 s; a test bot takes 26 to 37 depending on the car.
 
 ## Build order
 
