@@ -26,7 +26,7 @@ def sand():
     tone = rng(310).random(2600)[i[..., 0]]
     chip = mix(solid(sh, rgb(238, 228, 208)), solid(sh, rgb(112, 92, 74)), step(0.5, 0.52, tone))
     col = mix(col, chip, shell * 0.75)
-    write_set("sand", col, height + shell * 0.002, 0.93 + (grit - 0.5) * 0.08, 4.0, ao=ao)
+    write_set("beach_sand", col, height + shell * 0.002, 0.93 + (grit - 0.5) * 0.08, 4.0, ao=ao)
 
 
 def water():

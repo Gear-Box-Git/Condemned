@@ -64,6 +64,15 @@ if __name__ == "__main__":
     material("bulb", "bulb", {})
     surface("chimney_brick", 4, albedo="brick_red", relief="brick", crack="chimney_cracks", tint=(216, 204, 200), blotch=0.75, runs=0.35,
             anchored="false", sooty=1.0)
+    surface("strata", 7, tint=(240, 232, 228), blotch=0.3, runs=0.12, shine=0.25)
+    surface("boulder", 3, tint=(240, 232, 228), blotch=0.22, runs=0.0, shine=0.25, anchored="false")
+    surface("rubber", 1, blotch=0.2, runs=0.0, shine=0.3)
+    material("pit_ground", "pit_ground", {
+        "albedo_tex": "sand_a", "normal_tex": "sand_n", "orm_tex": "sand_orm", "grime_tex": "grime",
+        "rock_tex": "boulder_a", "rock_normal_tex": "boulder_n"}, tint=(240, 236, 232))
+    material("pit_road", "pit_road", {
+        "albedo_tex": "sand_a", "normal_tex": "sand_n", "orm_tex": "sand_orm", "grime_tex": "grime",
+        "haul_tex": "haul_a", "haul_normal_tex": "haul_n", "haul_orm_tex": "haul_orm"}, tint=(240, 236, 232))
     material("tumble", "tumble", {"albedo_tex": "brick_red_a", "normal_tex": "brick_n", "orm_tex": "brick_orm"})
     # Breaker's Beach: old ship's paint flaking off rust. Some of it moves, so none is anchored.
     ship = dict(albedo="rust_metal", relief="rust_metal", blotch=0.4, runs=0.55, metal=0.1, anchored="false",
@@ -73,7 +82,7 @@ if __name__ == "__main__":
     surface("ship_white", 2, coat=(0.69, (236, 232, 220)), **ship)
     surface("ship_deck", 2, coat=(0.5, (104, 138, 128)), **ship)
     surface("ship_rust", 2, tint=(255, 214, 190), **ship)
-    material("sand", "sand", {"albedo_tex": "sand_a", "normal_tex": "sand_n", "orm_tex": "sand_orm", "grime_tex": "grime"})
+    material("sand", "sand", {"albedo_tex": "beach_sand_a", "normal_tex": "beach_sand_n", "orm_tex": "beach_sand_orm", "grime_tex": "grime"})
     material("sand_road", "sand_road", {
-        "albedo_tex": "sand_a", "normal_tex": "sand_n", "orm_tex": "sand_orm", "grime_tex": "grime"})
+        "albedo_tex": "beach_sand_a", "normal_tex": "beach_sand_n", "orm_tex": "beach_sand_orm", "grime_tex": "grime"})
     material("sea", "sea", {"normal_tex": "water_n", "grime_tex": "grime"})

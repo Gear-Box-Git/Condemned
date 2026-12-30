@@ -1,9 +1,9 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://assets/materials/sand_road.gdshader" id="0"]
-[ext_resource type="Texture2D" path="res://assets/textures/sand_a.webp" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/sand_n.webp" id="2"]
-[ext_resource type="Texture2D" path="res://assets/textures/sand_orm.webp" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/beach_sand_a.webp" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/beach_sand_n.webp" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/beach_sand_orm.webp" id="3"]
 [ext_resource type="Texture2D" path="res://assets/textures/grime.webp" id="4"]
 
 [resource]
