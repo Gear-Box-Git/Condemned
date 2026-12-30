@@ -57,7 +57,8 @@ func setup(map: TopDeck) -> void:
 	]:
 		var at := _line.point(p.x, p.y)
 		landing_zone.append(Vector2(at.x, at.z))
-	map.routes.add_stretch(FROM_S - 2.4, TO_S + 4.0, 4).lat_max = KEEP
+	map.routes.add_stretch(FROM_S - 2.4, FROM_S, 4).lat_max = KEEP + 1.2
+	map.routes.add_stretch(FROM_S, TO_S + 4.0, 4).lat_max = KEEP
 	_build_art()
 	_build_bodies()
 	Bus.piece_impact.connect(_on_impact)
