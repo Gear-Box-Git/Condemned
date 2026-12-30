@@ -77,6 +77,12 @@ var line: TrackLine
 var _rng := RandomNumberGenerator.new()
 ## [mesh, slab, shadows] to transforms.
 var _many := {}
+## The same keys to the node that draws them.
+var _drawn := {}
+## Bays of wall that can be taken out: [transform, key, number in that list, collision shape].
+var _bays: Array = []
+var _parked: StaticBody3D
+var _vents: StaticBody3D
 
 
 func build(for_map: TopDeck) -> void:
@@ -173,7 +179,36 @@ func _flush() -> void:
 		if not key[2]:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		(self if key[1] < 0 else map.part(key[1])).add_child(node)
+		_drawn[key] = node
 	_many.clear()
+
+
+## For the solo job: takes the parked cars off the west half and the machinery out of the way.
+func clear_for_job() -> void:
+	for c: Array in CARS:
+		var node: Node3D = _drawn[[DeckKit.part("parked", c[0]), 0, true]]
+		node.visible = false
+	for on in 2:
+		var key := [DeckKit.part("props", "vent"), on, true]
+		if _drawn.has(key):
+			(_drawn[key] as Node3D).visible = false
+	TownKit.enable(_parked, false)
+	TownKit.enable(_vents, false)
+
+
+## For the solo job: takes out the bays of wall within `half` metres of a point. The last
+## bay at each end stays as a broken stump.
+func open_edge(at: Vector3, half: float) -> void:
+	var found := _bays.filter(func(b: Array) -> bool: return b[0].origin.distance_to(at) < half)
+	for i in found.size():
+		var bay: Array = found[i]
+		(_drawn[bay[1]] as MultiMeshInstance3D).multimesh.set_instance_transform(
+			bay[2], Transform3D(Basis.from_scale(Vector3.ZERO), bay[0].origin)
+		)
+		(bay[3] as CollisionShape3D).disabled = true
+		if i == 0 or i == found.size() - 1:
+			var stump := DeckKit.part("edge", "end_l" if i == 0 else "end_r")
+			TownKit.place(map.part_at(bay[0].origin.x), stump, bay[0])
 
 
 # The roof
@@ -216,11 +251,13 @@ func _edge(a: Vector3, b: Vector3, gap: Vector2) -> void:
 				continue
 		_scatter(mesh, at)
 		var on := DeckKit.section(mid.x)
+		var key := [mesh, on, true]
 		if bodies[on] == null:
 			bodies[on] = TownKit.body(map.part(on), Car.LAYER_SCENERY)
-		TownKit.add_shape(
+		var shape := TownKit.add_shape(
 			bodies[on], TownKit.box(Vector3(long + 0.05, 3.2, 0.5)), at.orthonormalized().translated(Vector3.UP * 1.6)
 		)
+		_bays.append([at, key, _many[key].size() - 1, shape])
 
 
 func _stalls() -> void:
@@ -241,7 +278,7 @@ func _stalls() -> void:
 	for i in 4:
 		var m := TownKit.place(map.part(i), tools[i].commit(), Transform3D.IDENTITY, paint)
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var body := TownKit.body(self, Car.LAYER_SCENERY)
+	_parked = TownKit.body(self, Car.LAYER_SCENERY)
 	for i in CARS.size():
 		var c: Array = CARS[i]
 		var at := Transform3D(
@@ -249,7 +286,7 @@ func _stalls() -> void:
 			Vector3(c[1] + _rng.randf_range(-0.12, 0.12), 0, c[2] + _rng.randf_range(-0.2, 0.2))
 		)
 		_scatter(DeckKit.part("parked", c[0]), at)
-		TownKit.add_shape(body, TownKit.box(Vector3(1.8, 1.5, 4.4)), at.translated(Vector3.UP * 0.9))
+		TownKit.add_shape(_parked, TownKit.box(Vector3(1.8, 1.5, 4.4)), at.translated(Vector3.UP * 0.9))
 
 
 ## White paint, worn away in patches.
@@ -289,6 +326,7 @@ func _props() -> void:
 			foot.translated(Vector3.UP * 1.5)
 		)
 	# Machinery stands where nobody should be driving: the pockets of the pinch.
+	_vents = TownKit.body(self, Car.LAYER_SCENERY)
 	for v: Array in [
 		[Vector3(-3.5, 0, -30.5), 0.1],
 		[Vector3(3.5, 0, -32.0), -0.05],
@@ -297,7 +335,7 @@ func _props() -> void:
 	]:
 		var spot := Transform3D(Basis(Vector3.UP, v[1]), v[0])
 		_scatter(DeckKit.part("props", "vent"), spot)
-		TownKit.add_shape(solid, TownKit.box(Vector3(2.3, 2.6, 1.7)), spot.translated(Vector3.UP * 1.3))
+		TownKit.add_shape(_vents, TownKit.box(Vector3(2.3, 2.6, 1.7)), spot.translated(Vector3.UP * 1.3))
 	var pay := Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-22.0, 0, 5.4))
 	_scatter(DeckKit.part("props", "meter"), pay)
 	TownKit.add_shape(solid, TownKit.box(Vector3(0.7, 2, 0.6)), pay.translated(Vector3.UP))

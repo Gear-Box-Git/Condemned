@@ -30,3 +30,4 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 - Remappable controls, two colour-blind palettes, player shapes, rumble, shake, sound, full screen and quality settings
 - Pause menu; losing a controller pauses until it is back or another device or a bot takes the car
 - Saves tested by killing the game while it writes
+- Solo job on Top Deck, Clear the Roof: shove eight parked cars out through the gaps in the wall without going over with them

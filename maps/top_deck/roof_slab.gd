@@ -104,6 +104,16 @@ func height(x: float) -> float:
 	return remap(minf(x, F[3]), F[2], F[3], _heights[2], _heights[3])
 
 
+## For the solo job: no parked cars on the slabs, and the wall already out at the far end.
+func clear_for_job() -> void:
+	for m in _cars:
+		m.visible = false
+	TownKit.enable(_stall_body, false)
+	for w: Array in _wall:
+		w[0].visible = false
+	TownKit.enable(_wall_body, false)
+
+
 ## Wall panels at the end of the roof that the first cars take with them.
 func claim_wall(mesh: Mesh, at: Transform3D) -> bool:
 	if at.origin.z < BREACH.x or at.origin.z > BREACH.y:
