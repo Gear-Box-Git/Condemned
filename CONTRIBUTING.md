@@ -10,7 +10,8 @@
    pip install gdtoolkit && gdlint src maps tests tools
    ```
 4. For anything visible, attach a capture: `tools/capture.sh /tmp/shots --at=6,12`.
-5. Add a line to [CHANGELOG.md](CHANGELOG.md).
+5. To hand someone a Windows build: `tools/windows/package.sh NAME` makes `build/NAME.zip`.
+6. Add a line to [CHANGELOG.md](CHANGELOG.md).
 
 ## Rules that keep the game honest
 

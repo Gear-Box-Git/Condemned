@@ -46,10 +46,11 @@ Collision layers: 1 ground (wheels ride it), 2 scenery (walls; wheels ride it to
 ## Track: `src/track/`
 
 - `TrackLine`: a smooth line with `point(s, lateral)`, `tangent`, `right`, `curvature`, `project(pos, hint)`.
-- `TrackLine.follow(height)`: when the ground itself sinks, lower the line with it. Distances do not change.
+- `TrackLine.follow(height)`: when the ground itself sinks or rises, move the line with it. Distances do not change.
 - `RouteMap.main`: the closed centre line, the ruler for progress.
 - `RouteMap.add_branch(id, points, half_width, needs_down, needs_up)`: another road, open for some masks. Its length is mapped onto the main line between where it leaves and rejoins. It must skip less than half a lap.
 - `RouteMap.add_stretch(s_from, s_to, needs_down, needs_up)`: changes part of the main line: `lat_min`, `lat_max` (what is still drivable), `speed_min` (jumps), `speed_max`, `closed` (only a branch leads on).
+- `RouteMap.grip`: share of usual grip on this map's road, 1 by default. Bots brake earlier for corners by it.
 
 Bots, resets and tests use only this. If a map describes its routes truthfully, bots can drive it.
 
@@ -58,6 +59,8 @@ Bots, resets and tests use only this. If a map describes its routes truthfully, 
 ## Maps: `src/map/game_map.gd`
 
 A map is `maps/ID/ID.gd` extending `GameMap`. In `build()` it must set `title`, `routes`, `start_s`, three `pieces` in order A, B, C, `small_drops` (at least 6), and `pickups`. It may tune `line_pace`, `camera_pitch`, `camera_near`, `camera_far`, `kill_y`, `lost_beyond`, and restore moving parts in `on_round_start()`. IDs are in `GameMap.IDS`; `GameMap.plan(ID)` gives the centre line from the game plan.
+
+Override `lane_for(car, s, state, margin)` only when cars use up the road, like ice that carries one car. It may tell a bot what a driver could see, and nothing more.
 
 ## Falling pieces: `src/map/demolition_piece.gd`
 
@@ -147,6 +150,16 @@ Menus fill a `GameConfig` and call `Flow.play(config)`. `MatchScene` makes the r
 `start_chase(behind, pace)` runs something after the player: a flood, a wheel, an avalanche. Draw it from `chase_s`. The result adds `medal`, `score`, `best`, `done`, `improved`, `lines` and `unlocked` (look ids). Tests check every job's facts through `problems()`.
 
 **Looks.** `Looks.paints()` and `armours()` list `{id, title, medals}`. `is_paint_unlocked(id)` and `is_armour_unlocked(id)` compare with the medals won. `Looks.apply(visual, look)` dresses a car. Looks never change handling, and paint keeps the player's colour on most of the car.
+
+## Menus: `src/ui/`
+
+`MenuHost` holds a stack of `MenuScreen`s and is used by both the main menus and `PauseMenu`. A page overrides `build()` and, if a `MenuList` is not enough, `nav(action, device)`, where the action is up, down, left, right, accept or back. `UiStyle` has the fonts, colours and slabs. `Seats` is the joining logic, without nodes.
+
+- Player colours: always `Palette.player(p)`, never `GameConfig.PLAYER_COLOURS`, so colour-blind sets work. Warnings: `Palette.warning()`.
+- Button names: `KeyNames.text(device, action)`.
+- `MatchRunner.set_driver(player, device)` hands a car to another device or a bot in the middle of a round.
+- **A new map** needs its picture: `tools/make_preview.sh ID` writes `assets/previews/ID.webp`. Its name, sentence and piece names are in `src/ui/map_info.gd`. It opens in the menus as soon as `maps/ID/ID.gd` exists.
+- Pictures of every page: `tools/menu_capture.sh DIR`.
 
 ## Saves: `Saves`
 

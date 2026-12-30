@@ -74,3 +74,19 @@ if __name__ == "__main__":
         "albedo_tex": "sand_a", "normal_tex": "sand_n", "orm_tex": "sand_orm", "grime_tex": "grime",
         "haul_tex": "haul_a", "haul_normal_tex": "haul_n", "haul_orm_tex": "haul_orm"}, tint=(240, 236, 232))
     material("tumble", "tumble", {"albedo_tex": "brick_red_a", "normal_tex": "brick_n", "orm_tex": "brick_orm"})
+    # Breaker's Beach: old ship's paint flaking off rust. Some of it moves, so none is anchored.
+    ship = dict(albedo="rust_metal", relief="rust_metal", blotch=0.4, runs=0.55, metal=0.1, anchored="false",
+                dirt_colour=(92, 48, 28))
+    surface("ship_black", 2, coat=(0.62, (52, 54, 58)), **ship)
+    surface("ship_red", 2, coat=(0.5, (190, 74, 42)), **ship)
+    surface("ship_white", 2, coat=(0.69, (236, 232, 220)), **ship)
+    surface("ship_deck", 2, coat=(0.5, (104, 138, 128)), **ship)
+    surface("ship_rust", 2, tint=(255, 214, 190), **ship)
+    material("sand", "sand", {"albedo_tex": "beach_sand_a", "normal_tex": "beach_sand_n", "orm_tex": "beach_sand_orm", "grime_tex": "grime"})
+    material("sand_road", "sand_road", {
+        "albedo_tex": "beach_sand_a", "normal_tex": "beach_sand_n", "orm_tex": "beach_sand_orm", "grime_tex": "grime"})
+    material("sea", "sea", {"normal_tex": "water_n", "grime_tex": "grime"})
+    material("snow", "snow", {"normal_tex": "snow_n", "data_tex": "snow_d", "grime_tex": "grime"})
+    material("spruce", "spruce", {"albedo_tex": "spruce_a"})
+    material("window_lit", "window_lit", {"grime_tex": "grime"})
+    surface("icicle", 2, albedo="cloth", relief="glass_dark", blotch=0.0, runs=0.0, shine=0.9, tint=(255, 255, 255))
