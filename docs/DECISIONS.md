@@ -139,3 +139,31 @@ Whiteout's top road is the same centre line lifted 4.7 m, not a second road besi
 ## 33. The broken pond always keeps one firm side
 
 Every sheet carries one car, but the 3.9 m shelf along the village shore never sinks, so the brief's rule that a route always exists holds even for the fourth car. Blown snow marks the shelf. The sheets float back for each round. Bots pick a lane before the pond from what can be seen: which sheets are still afloat and who is making for them.
+
+## 34. The game will be called Slabfall
+
+"Condemned" is taken by the horror game *Condemned: Criminal Origins* (2005), so it stays a working title only. The public name is **Slabfall**, one word. It says what the game is about, big pieces of a map coming down on the road, it is short enough for a title screen, and it is spelled as it sounds. It does not say "racing", so the tagline and key art must.
+
+Checked on 29 December 2026, with no exact match for "Slabfall" found:
+
+- Steam's own store search: 0 results
+- Web searches limited to itch.io, Google Play, the App Store, Epic, Nintendo, Xbox, PlayStation and GOG
+- Web searches limited to MobyGames, IGDB, RAWG, IndieDB, ModDB, Giant Bomb and BoardGameGeek
+- Web searches limited to Justia, Trademarkia, TrademarkElite, TMview, USPTO and IP Australia pages
+- GitHub repository names, and the general web
+
+Nearest names: Slatefall (falling-block game on itch.io), Slicefall (itch.io), Slabwell (Xbox) and SLAB (US trademark 5336618, Fallacy Labs). Each is a different word; none was found to be a demolition racing game.
+
+**Limits.** The trademark registers could not be queried directly from the development machine, only through web search, which can miss entries. This is a screening, not legal clearance. Before 1.0, search "Slabfall" by hand in USPTO, TMview and IP Australia, and check the domain.
+
+| Rejected | Why |
+| --- | --- |
+| Rubble Rousers | Already a board game, an organisation and an upcoming browser game |
+| Wreckfall | Already listed as a game on gg.deals, and used by several GitHub projects |
+| Razeway | Too close to the existing game Razed |
+| Road to Rubble | Close to several games called Road to Ruin; descriptive, so weak as a name |
+| Demolition Order, Third Charge | Ordinary phrases, hard to search for |
+| Ruinway | No clash found, but says less about things falling |
+| Kerbfall | No clash found, 0 results on Steam. Second choice: "kerb" is spelled "curb" in the US |
+
+A direct clash in a register would change this; Kerbfall is the fallback, after the same checks. The repository, code and saves keep the working title until one planned rename.
