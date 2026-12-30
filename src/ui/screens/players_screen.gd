@@ -4,7 +4,7 @@ extends MenuScreen
 
 const NOTES := {
 	&"muscle": "Fastest in a straight line", &"pickup": "Heaviest, hardest to shove", &"buggy": "Best grip, climbs rubble",
-	&"hatch": "Sharpest steering", &"van": "Strongest brakes, hard to shove", &"rod": "Quickest away, loose at the back"
+	&"hatch": "Sharpest steering", &"van": "Strongest brakes, hard to shove", &"rod": "Quickest away, loose tail"
 }
 
 var _cards: Array[PanelContainer] = []
