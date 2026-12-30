@@ -25,7 +25,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [rules, saves, input, falls, maps, match, audio, car_model, weapons, blast_pit, top_deck, modes, old_town_job, last_ride, last_ride_job, final_call, final_call_job]
+        # One to a line, so branches that each add a map do not clash.
+        suite:
+          - rules
+          - saves
+          - input
+          - menus
+          - falls
+          - maps
+          - match
+          - audio
+          - car_model
+          - weapons
+          - modes
+          - old_town_job
+          - last_ride
+          - top_deck
+          - blast_pit
+          - last_ride_job
+          - final_call
+          - final_call_job
     steps:
       - uses: actions/checkout@v7
       - name: Get Godot
@@ -41,6 +60,15 @@ jobs:
         run: |
           godot --headless --import 2>&1 | tee import.log
           ! grep -q 'SCRIPT ERROR' import.log
+      - name: Kill the game while it saves
+        if: matrix.suite == 'saves'
+        run: tests/crash_saves.sh
+      - name: Play from the title to a match and back
+        if: matrix.suite == 'menus'
+        run: |
+          set -o pipefail
+          godot --headless --fixed-fps 60 tests/smoke.tscn 2>&1 | tee smoke.log
+          ! grep -q 'SCRIPT ERROR' smoke.log
       - name: Test ${{ matrix.suite }}
         run: |
           set -o pipefail

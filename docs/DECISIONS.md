@@ -108,6 +108,18 @@ On Final Call a car that enters the fire is alight until 1.6 seconds after it le
 
 The game finds the road by looking down from above, which in the fallen fuselage finds its roof. Final Call answers for that stretch itself, from the track line.
 
-## 26. The departing plane runs on a timetable
+## 26. Menu keys are fixed, driving keys are not
+
+Every driving button can be remapped, and a clash swaps the two actions, so nothing is left without a button. Menu buttons never change, so no binding can lock anyone out of the settings.
+
+## 27. Colour-blind sets are measured
+
+Each player palette is checked in a test by simulating full protan, deutan or tritan vision and requiring every pair to stay at least 0.2 apart in Oklab. Tags and optional shapes carry the same information without colour. Warnings turn from red to orange in both sets, because dark red disappears on asphalt without red cones.
+
+## 28. The menus sit in a real place
+
+The stage behind the menus is a real map with the chosen cars parked on it. It shows what the game looks like at once, and there is no second set of art to keep up.
+
+## 29. The departing plane runs on a timetable
 
 Final Call's plane is placed from the clock alone and never waits or speeds up for the player, so a time means the same on every attempt. It swings wide of whatever has already come down. Getting a car's middle over the ramp counts as aboard: asking for a neat stop inside a moving plane would punish the best part of the job.
