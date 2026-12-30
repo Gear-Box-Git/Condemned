@@ -96,10 +96,14 @@ Each step waits for the player to do the thing. If they cannot, it lets them thr
 
 Two rivals ram the player, who also rams houses, so a car takes a lot. The player feels half of each blow, a fallen house mends the car, and a wreck costs a few seconds instead of the job. The clock is the only judge. Medals are 95, 65 and 45 seconds, set around a test bot that takes 34 to 54 over 12 seeds (gold in 9); people should check them.
 
-## 23. The avalanche raises the line, and buries only the deep part
+## 23. The runaway wheel is seen in a mirror
+
+The chase camera looks ahead, and a wheel 36 metres tall right behind the car would sit across the lens. A driving mirror shows it without turning the view. The wheel speeds up when it drops back, so it stays 12 to 35 metres behind, but it is never faster than a clean lap. Any finish earns bronze; silver is 19.5 seconds and gold 17.7. Test bots take 17.2 to 18.3, so people should check them.
+
+## 24. The avalanche raises the line, and buries only the deep part
 
 Whiteout's top road is the same centre line lifted 4.7 m, not a second road beside it, so distances, places and bots carry on unchanged. Cars where the snow ends up less than 0.9 m deep are lifted with it. Deeper in they are buried.
 
-## 24. The broken pond always keeps one firm side
+## 25. The broken pond always keeps one firm side
 
 Every sheet carries one car, but the 3.9 m shelf along the village shore never sinks, so the brief's rule that a route always exists holds even for the fourth car. Blown snow marks the shelf. The sheets float back for each round. Bots pick a lane before the pond from what can be seen: which sheets are still afloat and who is making for them.
