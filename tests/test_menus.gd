@@ -61,6 +61,18 @@ func test_seats() -> void:
 	equal(s.press(&"accept", 4), Seats.Did.NOTHING, "four at most")
 
 
+func test_bots_bring_other_cars() -> void:
+	var rng := RandomNumberGenerator.new()
+	for i in 40:
+		rng.seed = i
+		var s := Seats.new()
+		s.device[0] = KEYS
+		s.car[0] = CarSpec.ids()[i % CarSpec.ids().size()]
+		s.deal_bot_cars(rng)
+		for p in 4:
+			equal(s.car.count(s.car[p]), 1, "four different cars")
+
+
 func test_every_colour_set_stays_apart() -> void:
 	# Machado 2009 matrices for full protan, deutan and tritan vision, on linear RGB.
 	var eyes := {

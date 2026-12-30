@@ -26,10 +26,12 @@ var half_track := 0.82
 var front_z := -1.38
 var rear_z := 1.38
 var travel := 0.34
+## The engine stands in the open instead of under a bonnet.
+var bare_engine := false
 
 
 static func ids() -> Array[StringName]:
-	return [&"muscle", &"pickup", &"buggy"]
+	return [&"muscle", &"pickup", &"buggy", &"hatch", &"van", &"rod"]
 
 
 static func get_spec(car_id: StringName) -> CarSpec:
@@ -38,7 +40,7 @@ static func get_spec(car_id: StringName) -> CarSpec:
 	match car_id:
 		&"muscle":
 			c.title = "Muscle car"
-			c.top_speed = 31.5
+			c.top_speed = 31.8
 			c.accel = 15.5
 		&"pickup":
 			c.title = "Pickup"
@@ -56,7 +58,7 @@ static func get_spec(car_id: StringName) -> CarSpec:
 		&"buggy":
 			c.title = "Buggy"
 			c.mass = 1050.0
-			c.top_speed = 30.2
+			c.top_speed = 30.1
 			c.accel = 15.0
 			c.grip = 25.5
 			c.rough_grip = 0.95
@@ -67,6 +69,47 @@ static func get_spec(car_id: StringName) -> CarSpec:
 			c.front_z = -1.3
 			c.rear_z = 1.25
 			c.travel = 0.45
+			c.bare_engine = true
+		&"hatch":
+			c.title = "Hatchback"
+			c.mass = 1080.0
+			c.top_speed = 30.5
+			c.accel = 15.5
+			c.grip = 25.0
+			c.turn_rate = 2.95
+			c.half = Vector3(0.95, 0.44, 1.98)
+			c.box_height = 0.8
+			c.wheel_radius = 0.35
+			c.half_track = 0.8
+			c.front_z = -1.22
+			c.rear_z = 1.2
+		&"van":
+			c.title = "Van"
+			c.mass = 1420.0
+			c.top_speed = 31.15
+			c.accel = 15.1
+			c.brake = 36.0
+			c.grip = 24.8
+			c.half = Vector3(0.99, 0.54, 2.32)
+			c.box_height = 0.96
+			c.wheel_radius = 0.39
+			c.half_track = 0.84
+			c.front_z = -1.42
+			c.rear_z = 1.38
+			c.rough_grip = 0.82
+		&"rod":
+			c.title = "Hot rod"
+			c.mass = 1120.0
+			c.top_speed = 31.2
+			c.accel = 16.6
+			c.grip = 23.6
+			c.half = Vector3(0.96, 0.42, 2.05)
+			c.box_height = 0.82
+			c.wheel_radius = 0.43
+			c.half_track = 0.86
+			c.front_z = -1.5
+			c.rear_z = 1.3
+			c.bare_engine = true
 		_:
 			push_error("unknown car %s" % car_id)
 	return c

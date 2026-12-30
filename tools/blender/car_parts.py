@@ -1,4 +1,4 @@
-"""Pieces shared by the three cars: wheels, engines, drivers, panels round wheel arches."""
+"""Pieces shared by the cars: wheels, engines, drivers, panels round wheel arches."""
 import numpy as np
 from car_kit import (TAU, Mesh, Part, Shell, bolt, drum, fillet, grid, join, lathe, lerp, panel, patch, plate, rbox, rect,
                      rivet, ruled, tube, unit, vec)
@@ -213,12 +213,13 @@ class Cabin:
         bow = lerp(-self.bow_top, self.bow_top * 0.6, v)
         return np.stack([u * k[..., 0], k[..., 1] + self.crown * q, k[..., 2] + bow * q], -1)
 
-    def build(self, body, seats_z, pillars=(0.075, 0.58, 0.635, 0.80), marks=(0.06, 0.94)):
-        """Adds roof, pillars, glass and seals to body."""
+    def build(self, body, seats_z, pillars=(0.075, 0.58, 0.635, 0.80), marks=(0.06, 0.94), rear=True, cols=5):
+        """Adds roof, pillars, glass and seals to body. rear=False leaves the back open;
+        cols is how finely the panel behind the last window is cut."""
         out = vec(0, self.p[0][1] + 0.05, seats_z)
         lo, hi = marks
         body.add("paint", patch(self.roof, rect(-1, 1, 0, 1, 18, 10), out))
-        for f, w in ((self.front, 0.93), (self.back, 0.90)):
+        for f, w in ((self.front, 0.93), (self.back, 0.90))[:2 if rear else 1]:
             for g in (rect(-1, -w, 0, 1, 1, 9), rect(w, 1, 0, 1, 1, 9), rect(-w, w, hi, 1, 16, 1), rect(-w, w, 0, lo, 16, 1)):
                 body.add("paint", patch(f, g, out, e=0.3))
             body.add("glass", patch(f, rect(-w, w, lo, hi, 12, 7), out, lift=-0.006))
@@ -226,7 +227,7 @@ class Cabin:
                                   rect(w, -w, hi, hi, 8, 1)[1:, 0], rect(-w, -w, hi, lo, 1, 4)[0][1:-1]])
             body.add("black", tube(f(rim[:, 0], rim[:, 1]), 0.011, 5, closed=True))
         p1, p2, p3, p4 = pillars
-        for g in (rect(0, p1, 0, 1, 1, 8), rect(p2, p3, 0, 1, 1, 8), rect(p4, 1, 0, 1, 5, 8),
+        for g in (rect(0, p1, 0, 1, 1, 8), rect(p2, p3, 0, 1, 1, 8), rect(p4, 1, 0, 1, cols, 8),
                   rect(p1, p2, 0.94, 1, 9, 1), rect(p3, p4, 0.94, 1, 3, 1)):
             if g[-1, 0, 0] - g[0, 0, 0] > 0.004:
                 body.add("paint", patch(self.side, g, out, e=0.25), both=True)
@@ -354,6 +355,50 @@ def v8(part, at, scale=1.0, tall=0.0):
         q.add("black", rbox((0.05, 0.16, 0.006), 0.002, (0, 0.11, 0)).turn("y", 24).turn("z", x * 51.4).move(0, 0.10, -0.37))
     for k, m in q.items:
         m.v = m.v * scale
+        part.add(k, m.move(*at))
+
+
+def inline_four(part, at, scale=1.0):
+    """Four in a row across the car: cam cover, coil leads, runners, headers down the front, turbo."""
+    q = Part()
+    q.add("engine_metal", rbox((0.54, 0.30, 0.24), 0.02), rbox((0.50, 0.12, 0.30), 0.03, (0, -0.19, 0)), rbox((0.55, 0.10, 0.27), 0.015, (0, 0.19, 0)))
+    q.add("red", rbox((0.52, 0.06, 0.20), 0.022, (0, 0.265, 0)))
+    for k in range(4):
+        x = -0.195 + k * 0.13
+        q.add("engine_metal", tube(fillet([(x, 0.19, 0.12), (x, 0.24, 0.22), (x, 0.14, 0.31)], 0.06, 3), 0.026, 8))
+        q.add("exhaust", tube(fillet([(x, 0.17, -0.12), (x, 0.15, -0.22), (0.10 + x * 0.35, -0.06, -0.24)], 0.06, 3), 0.021, 8))
+        q.add("rubber", tube(fillet([(x, 0.295, 0), (x, 0.33, 0.03), (0.30, 0.32, 0.08)], 0.03, 2), 0.006, 4))
+        q.add("chrome", bolt((x + 0.065, 0.294, 0.06), (0, 1, 0), 0.009), bolt((x + 0.065, 0.294, -0.06), (0, 1, 0), 0.009))
+    q.add("engine_metal", drum(0.045, 0.52, 14).move(0, 0.12, 0.32), rbox((0.16, 0.16, 0.12), 0.02, (-0.33, 0.12, 0.28)))
+    q.add("exhaust", drum(0.075, 0.07, 18, 0.02).move(0.12, -0.08, -0.26))
+    q.add("engine_metal", drum(0.085, 0.05, 18, 0.018).move(0.19, -0.08, -0.26), lathe([(0.034, 0), (0.034, 0.10), (0.042, 0.105)], 12, 50).move(0.21, -0.08, -0.26))
+    q.add("chrome", drum(0.03, 0.02, 10).turn("z", 90).move(-0.12, 0.305, 0.0))
+    for y, z, r in ((-0.12, 0, 0.08), (0.18, 0.05, 0.06), (0.03, -0.16, 0.05)):
+        q.add("steel_dark", drum(r, 0.03, 16).move(-0.30, y, z))
+    q.add("rubber", tube([(-0.30, -0.20, 0.02), (-0.30, -0.15, -0.08), (-0.30, 0.03, -0.215), (-0.30, 0.10, -0.18), (-0.30, 0.235, 0.03), (-0.30, 0.19, 0.115), (-0.30, -0.10, 0.082)], 0.009, 5, closed=True))
+    for k, m in q.items:
+        m.v = m.v * scale
+        part.add(k, m.move(*at))
+
+
+def blower(part, at):
+    """Belt-driven compressor in a finned case with a three-hole scoop on top. at is its foot."""
+    q = Part()
+    q.add("engine_metal", rbox((0.24, 0.17, 0.40), 0.03, (0, 0.085, 0)), rbox((0.28, 0.02, 0.44), 0.006, (0, 0.01, 0)))
+    for k in range(9):
+        q.add("engine_metal", rbox((0.262, 0.13, 0.012), 0.004, (0, 0.09, -0.16 + k * 0.04)))
+    q.add("steel_raw", rbox((0.22, 0.016, 0.34), 0.005, (0, 0.18, 0)))
+    side = plate([(-0.17, 0.0), (0.17, 0.0), (0.19, 0.03), (0.12, 0.13), (-0.13, 0.15), (-0.18, 0.13)], 0.24, 0.02)
+    q.add("chrome", side.turn("y", 90).move(0, 0.19, 0))
+    q.add("black", rbox((0.205, 0.095, 0.02), 0.02, (0, 0.262, -0.177)))
+    for x in (-0.066, 0, 0.066):
+        q.add("steel_raw", drum(0.030, 0.012, 12).turn("y", 90).move(x, 0.262, -0.186))
+        q.add("red", rbox((0.05, 0.008, 0.006), 0.002, (x, 0.262, -0.194)))
+    q.add("steel_dark", drum(0.065, 0.07, 16).turn("y", 90).move(0, 0.09, -0.26), drum(0.045, 0.07, 14).turn("y", 90).move(0.09, -0.08, -0.26))
+    q.add("rubber", *[tube([(-0.068, 0.10, z), (0, 0.158, z), (0.066, 0.10, z), (0.136, -0.08, z), (0.085, -0.34, z), (0, -0.40, z), (-0.085, -0.34, z)], 0.012, 5, closed=True, flat=1.0) for z in (-0.275, -0.253, -0.231)])
+    for sg in (1, -1):
+        q.add("chrome", *[bolt((0.13 * sg, 0.022, z), (0, 1, 0), 0.009) for z in (-0.18, -0.06, 0.06, 0.18)])
+    for k, m in q.items:
         part.add(k, m.move(*at))
 
 

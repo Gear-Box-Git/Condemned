@@ -31,7 +31,7 @@ Systems emit and listen here, and never call each other. Add a signal when you n
 
 ## Cars: `src/car/`
 
-- `CarSpec.get_spec(id)`: handling numbers for `muscle`, `pickup`, `buggy`.
+- `CarSpec.get_spec(id)`: handling numbers for `muscle`, `pickup`, `buggy`, `hatch`, `van`, `rod`. A new car needs a row here, a model, a smoke and a weapon place in `CarModel`, an engine in `CarVoice` and a line on the players page; `test_car_model` says what is missing.
 - `Car.take_hit(world_point, world_direction, amount, attacker)`: the only way to hurt a car. `amount` is a share of a whole car, so 1.0 wrecks it. `attacker` is a player or -1.
 - `Car.drag_factor` (0 to 1): set each tick while on something sticky.
 - `Car.race_s`: distance raced, never wrapped. Compare cars with this.

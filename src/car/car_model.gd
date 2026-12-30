@@ -38,10 +38,12 @@ const LOOKS := {
 }
 ## Where smoke and fire come out, and where a held weapon sits.
 const ENGINE_AT := {
-	&"muscle": Vector3(0, 0.86, -1.4), &"pickup": Vector3(0, 1.02, -1.55), &"buggy": Vector3(0, 1.0, 1.2)
+	&"muscle": Vector3(0, 0.86, -1.4), &"pickup": Vector3(0, 1.02, -1.55), &"buggy": Vector3(0, 1.0, 1.2),
+	&"hatch": Vector3(0, 0.88, -1.25), &"van": Vector3(0, 1.06, -1.6), &"rod": Vector3(0, 1.15, -1.0)
 }
 const MOUNT_AT := {
-	&"muscle": Vector3(0, 1.44, 0.22), &"pickup": Vector3(0, 1.72, -0.2), &"buggy": Vector3(0, 1.8, -0.3)
+	&"muscle": Vector3(0, 1.44, 0.22), &"pickup": Vector3(0, 1.72, -0.2), &"buggy": Vector3(0, 1.8, -0.3),
+	&"hatch": Vector3(0, 1.6, 0.18), &"van": Vector3(0, 2.05, -0.2), &"rod": Vector3(0, 1.52, 0.35)
 }
 
 static var _smoke_pale: QuadMesh
@@ -267,7 +269,7 @@ func set_damage(zones: PackedFloat32Array, total: float) -> void:
 
 func _show_engine() -> void:
 	if parts.has(&"engine"):
-		parts[&"engine"].visible = spec.id == &"buggy" or _off[0] or _loose[0] > 0.1
+		parts[&"engine"].visible = spec.bare_engine or _off[0] or _loose[0] > 0.1
 
 
 func _show_smoke(total: float) -> void:

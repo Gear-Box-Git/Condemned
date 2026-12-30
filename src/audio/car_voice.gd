@@ -25,6 +25,24 @@ const ENGINES := {
 			&"off_low": 3300.0, &"off_high": 9400.0},
 		"db": -2.0
 	},
+	&"hatch": {
+		"gears": [0.25, 0.43, 0.62, 0.84, 1.12], "idle": 980.0, "red": 7300.0,
+		"at": {&"idle": 980.0, &"on_low": 2300.0, &"on_mid": 4200.0, &"on_high": 6700.0,
+			&"off_low": 2300.0, &"off_high": 6700.0},
+		"db": -1.0
+	},
+	&"van": {
+		"gears": [0.29, 0.52, 0.78, 1.12], "idle": 620.0, "red": 2550.0,
+		"at": {&"idle": 620.0, &"on_low": 1050.0, &"on_mid": 1650.0, &"on_high": 2300.0,
+			&"off_low": 1050.0, &"off_high": 2300.0},
+		"db": 0.0
+	},
+	&"rod": {
+		"gears": [0.34, 0.62, 0.86, 1.12], "idle": 840.0, "red": 6100.0,
+		"at": {&"idle": 840.0, &"on_low": 1800.0, &"on_mid": 3300.0, &"on_high": 5600.0,
+			&"off_low": 1800.0, &"off_high": 5600.0},
+		"db": -0.5
+	},
 }
 const ON_CHAIN: Array[StringName] = [&"idle", &"on_low", &"on_mid", &"on_high"]
 const OFF_CHAIN: Array[StringName] = [&"idle", &"off_low", &"off_high"]
@@ -70,6 +88,10 @@ func setup(for_car: Car, bank: SoundBank, live: bool) -> void:
 	rpm = _spec.idle
 	for id in SoundBank.LAYERS + SoundBank.CAR_LOOPS:
 		levels[id] = 0.0
+	if live:
+		# Read now, on the grid, and not when the revs first reach them.
+		for id in SoundBank.LAYERS:
+			bank.stream(SoundBank.engine_file(car.spec.id, id))
 	bus = &"Engines"
 	Sfx.place_in_world(self, 30.0)
 	var poly := AudioStreamPolyphonic.new()

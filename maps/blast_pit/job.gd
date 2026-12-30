@@ -15,7 +15,8 @@ const HARD := 8.0
 const FIRM := 4.0
 ## Where the load rides on each car.
 const SEATS := {
-	&"muscle": Vector3(0.0, 1.0, 1.55), &"pickup": Vector3(0.0, 0.95, 1.4), &"buggy": Vector3(0.0, 1.05, 1.2)
+	&"muscle": Vector3(0.0, 1.0, 1.55), &"pickup": Vector3(0.0, 0.95, 1.4), &"buggy": Vector3(0.0, 1.05, 1.2),
+	&"hatch": Vector3(0.0, 1.0, 1.62), &"van": Vector3(0.0, 1.95, 0.9), &"rod": Vector3(0.0, 1.0, 1.3)
 }
 
 var loaded := true

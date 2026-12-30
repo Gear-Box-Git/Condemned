@@ -5,7 +5,7 @@ Four armed cars race through places marked for demolition. Get knocked out and y
 A local party game for 1 to 4 players on one shared screen, on several computers in the same house or over the internet, with bots filling the empty seats.
 
 - **Eight maps**, from brick streets to a scrapped ship, a funfair, a dam and an abandoned airport. Each has three big pieces to bring down and a way through every combination of them
-- **Three cars and twelve weapons**, each weapon with a counter
+- **Six cars and twelve weapons**, each weapon with a counter
 - **Out is not over**: whoever is knocked out drops something on the map, then fires rockets from the camera at the cars still racing
 - **Party match, Cup, Solo Jobs, Practice** and a two-minute tutorial. Every map and car is open from the start; medals unlock paint and armour looks
 - **Bots at three levels** that drive the same cars by the same rules

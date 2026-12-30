@@ -255,6 +255,30 @@
   "loop": true,
   "lufs": -20.0
  },
+ "engines/hatch_idle": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/hatch_off_high": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/hatch_off_low": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/hatch_on_high": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/hatch_on_low": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/hatch_on_mid": {
+  "loop": true,
+  "lufs": -20.0
+ },
  "engines/muscle_idle": {
   "loop": true,
   "lufs": -20.0
@@ -300,6 +324,54 @@
   "lufs": -20.0
  },
  "engines/pickup_on_mid": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/rod_idle": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/rod_off_high": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/rod_off_low": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/rod_on_high": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/rod_on_low": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/rod_on_mid": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/van_idle": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/van_off_high": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/van_off_low": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/van_on_high": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/van_on_low": {
+  "loop": true,
+  "lufs": -20.0
+ },
+ "engines/van_on_mid": {
   "loop": true,
   "lufs": -20.0
  },

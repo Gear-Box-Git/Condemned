@@ -1,12 +1,12 @@
 extends TestSuite
 ## Plays one bot match with a chosen line-up and prints who won each round. Not a pass/fail test.
-## Run all line-ups with tools/car_balance.sh. Arguments: MAP LINEUP SEED MINUTES, line-up as in MPBM.
+## Run all line-ups with tools/car_balance.sh. Arguments: MAP LINEUP SEED MINUTES, line-up as in MPBH.
 
 
 func _ready() -> void:
 	runner = self
 	var a := OS.get_cmdline_user_args()
-	var names := {"M": &"muscle", "P": &"pickup", "B": &"buggy"}
+	var names := {"M": &"muscle", "P": &"pickup", "B": &"buggy", "H": &"hatch", "V": &"van", "R": &"rod"}
 	var config := GameConfig.new()
 	config.map_id = StringName(a[0])
 	for i in 4:

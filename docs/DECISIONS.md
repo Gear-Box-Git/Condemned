@@ -211,3 +211,7 @@ Copies of a different build refuse each other: `Net.build_mark()` is a fingerpri
 A computer behind a home router cannot be called from outside. The host gets a room code. Both sides ask a public STUN server how the internet sees them, leave that for each other on ntfy.sh, a free public notice board, and then send to each other at the same moment, which opens most routers. A router that speaks UPnP is asked to open a door as well. The notes are sealed with a key made from the code, so the board learns neither the code nor the addresses. Nothing costs money and nobody needs an account.
 
 What it cannot do: two networks where one hands out a new door for every address (some mobile, office and shared connections) do not get through, and ntfy.sh promises nothing about staying up. A relay would solve the first, and needs an account and possibly money. The choice sits in `Room` and `Mailbox` only. Games on the same network never contact anything outside it.
+
+## 45. Six cars, still a few per cent apart
+
+The hatchback, van and hot rod each lead in something the first three do not: steering, brakes and getting away. Every one gives a little back elsewhere, so no car is the right answer on every map. Each has an outline you can name from above, because that is how the camera sees it, and the player's colour on its largest upper surfaces. Bots draw from the cars no person has picked, so a grid shows as many different ones as it can.

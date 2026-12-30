@@ -50,6 +50,40 @@ CARS = {
         "hiss": 0.4, "intake": (0.85, [bp(480, 1.6), bp(1150, 2.0)]), "valves": (0.07, 5200),
         "drive": 2.8, "bias": 0.45, "whine": None, "radiate": 260,
     },
+    # Turbocharged four through one straight pipe: a tight, hollow bark that crackles off the gas.
+    "hatch": {
+        "fire": [(0, 0), (180, 0), (360, 0), (540, 0)],
+        "rpm": {"idle": 980, "low": 2300, "mid": 4200, "high": 6700},
+        "spread": 0.22, "wobble": 0.10, "timing": 3.0,
+        "pipes": [0.0105], "reflect": 0.6, "damp": 2400, "header": (0.0019, 0.0011),
+        "blow": (14, 44), "push": 0.3,
+        "muffler": [hp(95, 1), peak(210, 1.2, 4), peak(560, 1.4, 7), peak(1500, 1.6, 6), peak(2900, 2.0, 5), lp(6000, 1)],
+        "hiss": 0.34, "intake": (0.6, [bp(330, 1.8), bp(760, 2.2)]), "valves": (0.08, 4300),
+        "drive": 2.6, "bias": 0.4, "whine": (8600, 0.045), "radiate": 180,
+    },
+    # Two-stroke six out of an old bus: a charge every sixty degrees, so it drones and howls.
+    "van": {
+        "fire": [(60 * k, k % 2) for k in range(12)],
+        "rpm": {"idle": 620, "low": 1050, "mid": 1650, "high": 2300},
+        "spread": 0.3, "wobble": 0.09, "timing": 2.2,
+        "pipes": [0.0172, 0.0181], "reflect": 0.45, "damp": 1100, "header": (0.0032, 0.0019),
+        "blow": (9, 30), "push": 0.35,
+        "muffler": [lp(2300, 1), peak(80, 1.2, 4), peak(260, 1.3, 4), peak(520, 1.6, 6), peak(1150, 1.8, 5)],
+        "hiss": 0.3, "intake": (0.45, [bp(210, 1.8), bp(470, 2.2)]), "valves": (0.12, 2100),
+        "drive": 2.0, "bias": 0.35, "whine": (2700, 0.05), "radiate": 105,
+        "knock": 0.22,
+    },
+    # Cross-plane V8 again, but bigger lungs and hardly any pipe: lumpy at rest, a compressor singing over it.
+    "rod": {
+        "fire": [(0, 0), (90, 1), (180, 0), (270, 1), (360, 1), (450, 0), (540, 0), (630, 1)],
+        "rpm": {"idle": 840, "low": 1800, "mid": 3300, "high": 5600},
+        "spread": 0.24, "wobble": 0.13, "timing": 4.0,
+        "pipes": [0.0062, 0.0071], "reflect": 0.62, "damp": 3000, "header": (0.0016, 0.0009),
+        "blow": (15, 50), "push": 0.35,
+        "muffler": [hp(60, 1), peak(125, 1.1, 5), peak(430, 1.3, 5), peak(980, 1.4, 8), peak(2300, 1.7, 6), lp(6500, 1)],
+        "hiss": 0.36, "intake": (0.7, [bp(280, 1.7), bp(640, 2.0)]), "valves": (0.08, 3600),
+        "drive": 3.0, "bias": 0.45, "whine": (5200, 0.06), "radiate": 120,
+    },
 }
 
 
@@ -180,8 +214,8 @@ def engine(name, layer, load, seconds=SECONDS):
     return dsp.room(x, 0.35, 0.18, name + " yard", 1800, 0.012, loop=True)
 
 
-def main():
-    for name in CARS:
+def main(names=tuple(CARS)):
+    for name in names:
         for layer in ("idle", "low", "mid", "high"):
             load = 0.32 if layer == "idle" else 1.0
             dsp.save("engines/%s_%s" % (name, layer if layer == "idle" else "on_" + layer),
@@ -191,4 +225,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:] or tuple(CARS)))
