@@ -95,8 +95,8 @@ func _on_out(c: Car, _cause: StringName) -> void:
 	_returning[c.player] = RESPAWN_SECONDS
 
 
-func _track_progress() -> void:
-	super()
+func _track_progress(dt: float) -> void:
+	super(dt)
 	if not pack_aid:
 		for c in live():
 			c.boost = 1.0

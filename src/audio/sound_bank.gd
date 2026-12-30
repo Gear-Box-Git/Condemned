@@ -35,7 +35,7 @@ const MAPS := {
 		[&"steel", [&"glass"], &""], [&"timber", [], &""], [&"timber", [&"glass"], &""]]},
 	&"blast_pit": {"track": &"notice", "road": &"rubble", "rough": &"rubble", "pieces": [
 		[&"rock", [], &""], [&"steel", [], &""], [&"steel", [&"rock_crack"], &""]]},
-	&"top_deck": {"track": &"load", "road": &"", "rough": &"rubble", "pieces": [
+	&"top_deck": {"track": &"load", "road": &"", "rough": &"", "pieces": [
 		[&"concrete", [&"metal_heavy"], &""], [&"steel", [&"cement_splash"], &"water"], [&"concrete", [], &""]]},
 	&"whiteout": {"track": &"snap", "road": &"snow", "rough": &"snow", "pieces": [
 		[&"snow", [], &""], [&"steel", [&"glass"], &""], [&"ice", [], &""]]},
