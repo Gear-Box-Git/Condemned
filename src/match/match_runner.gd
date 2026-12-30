@@ -48,7 +48,7 @@ var _pickups: Array[WeaponPickup] = []
 func setup(for_config: GameConfig) -> void:
 	config = for_config
 	rng.seed = config.match_seed
-	rules = MatchRules.new(config.points_target)
+	rules = _make_rules()
 	map = GameMap.create(config.map_id)
 	add_child(map)
 	map.build()
@@ -65,7 +65,10 @@ func setup(for_config: GameConfig) -> void:
 		add_child(car)
 		Sfx.attach_car(car)
 		cars.append(car)
-		if config.is_bot(p):
+		Looks.apply(car.visual, config.looks[p])
+		if config.devices[p] == GameConfig.DEVICE_EMPTY:
+			drivers.append(null)
+		elif config.is_bot(p):
 			drivers.append(BotDriver.new(car, map, config.bot_skill, config.match_seed * 31 + p))
 		else:
 			drivers.append(HumanDriver.new(config.devices[p]))
@@ -83,9 +86,20 @@ func setup(for_config: GameConfig) -> void:
 	Bus.panel_lost.connect(_on_panel_lost)
 
 
-## Whether the HUD draws the row of scores.
+func _make_rules() -> MatchRules:
+	return MatchRules.new(config.points_target, config.seats())
+
+
+## False where points mean nothing, so the HUD can leave the scores out.
 func shows_scores() -> bool:
 	return true
+
+
+func result() -> Dictionary:
+	return {
+		"mode": config.mode, "map_id": config.map_id, "winner": rules.match_winner,
+		"points": rules.points.duplicate(), "seats": rules.seats.duplicate()
+	}
 
 
 func start_match() -> void:
@@ -112,11 +126,7 @@ func _begin_round() -> void:
 	)
 	for car in cars:
 		if not order.has(car.player):
-			car.out = true
-			car.freeze = true
-			car.collision_layer = 0
-			car.hide()
-			car.global_position = Vector3(0, -500, 0)
+			_park(car)
 	for slot in order.size():
 		var car := cars[order[slot]]
 		car.start_fresh(map.grid_transform(slot))
@@ -138,6 +148,15 @@ func _begin_round() -> void:
 	Bus.round_started.emit(rules.round_number, rules.is_decider)
 
 
+## Takes a car out of play without a knockout.
+func _park(car: Car) -> void:
+	car.out = true
+	car.freeze = true
+	car.collision_layer = 0
+	car.hide()
+	car.global_position = Vector3(0, -500, 0)
+
+
 func _physics_process(dt: float) -> void:
 	match phase:
 		Phase.COUNTDOWN:
@@ -150,7 +169,7 @@ func _physics_process(dt: float) -> void:
 			if clock <= 0.0:
 				phase = Phase.RACING
 				clock = 0.0
-				line.start(-62.0)
+				_go()
 				for c in live():
 					c.controls_locked = false
 				Bus.racing_started.emit()
@@ -159,30 +178,42 @@ func _physics_process(dt: float) -> void:
 			_poll(dt)
 			_track_progress(dt)
 			_help_out(dt)
-			_advance_line(dt)
-			_find_knockouts()
-			_tick_choices(dt)
+			_tick_racing(dt)
 		Phase.ROUND_OVER:
 			clock += dt
 			_poll(dt)
 			_track_progress(dt)
-			_tick_choices(dt)
-			if clock >= OVER_SECONDS and choices.is_empty() and map.is_settled():
-				if rules.match_winner >= 0:
-					phase = Phase.MATCH_OVER
-					Bus.match_ended.emit(rules.match_winner, rules.points)
-					finished.emit({
-						"mode": config.mode, "map_id": config.map_id,
-						"winner": rules.match_winner, "points": rules.points.duplicate()
-					})
-				else:
-					_begin_round()
+			_tick_over(dt)
+
+
+## The lights go out. Modes override these three to change what racing means.
+func _go() -> void:
+	line.start(-62.0)
+
+
+func _tick_racing(dt: float) -> void:
+	_advance_line(dt)
+	_find_knockouts()
+	_tick_choices(dt)
+
+
+func _tick_over(dt: float) -> void:
+	_tick_choices(dt)
+	if clock >= OVER_SECONDS and choices.is_empty() and map.is_settled():
+		if rules.match_winner >= 0:
+			phase = Phase.MATCH_OVER
+			Bus.match_ended.emit(rules.match_winner, rules.points)
+			finished.emit(result())
+		else:
+			_begin_round()
 
 
 func _poll(dt: float) -> void:
 	var pack := live()
 	for car in cars:
 		var d: Variant = drivers[car.player]
+		if d == null:
+			continue
 		if d is BotDriver:
 			if not car.out:
 				d.poll(car.input, pack.filter(func(c: Car) -> bool: return c != car), dt)
@@ -267,19 +298,24 @@ func reset_car(c: Car) -> void:
 	Bus.car_reset.emit(c.player)
 
 
+## Why this car is out, or an empty name if it is still racing.
+func _cause_of(c: Car) -> StringName:
+	if c.has_meta(&"crushed"):
+		return &"crushed"
+	if c.damage.wrecked():
+		return &"wrecked"
+	if c.global_position.y < map.kill_y:
+		return &"fell"
+	if line.active and c.race_s < line.race_s:
+		return &"line"
+	return &""
+
+
 func _find_knockouts() -> void:
 	var gone := {}
 	var causes := {}
 	for c in live():
-		var cause := &""
-		if c.has_meta(&"crushed"):
-			cause = &"crushed"
-		elif c.damage.wrecked():
-			cause = &"wrecked"
-		elif c.global_position.y < map.kill_y:
-			cause = &"fell"
-		elif c.race_s < line.race_s:
-			cause = &"line"
+		var cause := _cause_of(c)
 		if cause != &"":
 			gone[c.player] = c.race_s
 			causes[c.player] = cause

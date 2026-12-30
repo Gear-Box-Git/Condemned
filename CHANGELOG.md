@@ -21,3 +21,6 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 - Last Ride: a dusk funfair on a figure of eight. The big wheel rolls through the crossing, the coaster folds over the back straight, the carousel waltzes into the left loop.
 - Top Deck: a pinched loop on a car park roof. Half the roof tilts down a floor and its parked cars pile up on the bend, a water tank bursts and leaves slippery pools, and a spiral ramp comes down on the far bend
 - Spillway: over the crest of a dam, down the valley and back up. The gate bursts and leaves a jump above and rafts on a flooded road below, a pylon pinches the uphill bend, and the turbine hall blows up over the downhill
+- Party matches with empty seats, the four-map Cup, Practice with pieces to drop and raise, a framework for Solo Jobs with three medals, and a playable tutorial
+- Paint and armour looks that medals unlock
+- Solo job in Old Town, Five to Flatten: ram five marked houses until they collapse while two rivals hunt you
