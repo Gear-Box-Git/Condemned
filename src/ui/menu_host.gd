@@ -10,6 +10,7 @@ var input := MenuInput.new()
 var stack: Array[MenuScreen] = []
 
 var _hints: HBoxContainer
+var _hint_box: PanelContainer
 var _hint_text := ""
 
 
@@ -23,10 +24,12 @@ func _ready() -> void:
 	add_child(input)
 	input.pressed.connect(_on_pressed)
 	_hints = UiStyle.row(26)
-	_hints.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_hints.offset_left = 126
-	_hints.offset_top = -84
-	add_child(_hints)
+	_hint_box = UiStyle.panel(UiStyle.SLAB, 14, 8)
+	_hint_box.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_hint_box.offset_left = 112
+	_hint_box.offset_top = -92
+	_hint_box.add_child(_hints)
+	add_child(_hint_box)
 
 
 func top() -> MenuScreen:
@@ -40,7 +43,7 @@ func push(screen: MenuScreen, quiet := false) -> void:
 	screen.host = self
 	stack.append(screen)
 	add_child(screen)
-	move_child(_hints, -1)
+	move_child(_hint_box, -1)
 	if quiet:
 		screen.hide()
 	else:
@@ -51,7 +54,7 @@ func pop() -> void:
 	var gone: MenuScreen = stack.pop_back()
 	gone.queue_free()
 	if stack.is_empty():
-		_hints.hide()
+		_hint_box.hide()
 		emptied.emit()
 	else:
 		_show_top()
@@ -68,7 +71,7 @@ func _show_top() -> void:
 	var s := top()
 	s.show()
 	s.rebuild()
-	_hints.show()
+	_hint_box.show()
 	shown.emit(s)
 
 
@@ -92,6 +95,8 @@ func _process(_dt: float) -> void:
 	if now == _hint_text:
 		return
 	_hint_text = now
+	# Shrink to the new words once they are in.
+	_hint_box.reset_size.call_deferred()
 	for c in _hints.get_children():
 		_hints.remove_child(c)
 		c.queue_free()
@@ -104,7 +109,5 @@ func _process(_dt: float) -> void:
 		key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(key)
 		var words := UiStyle.label(pair[1], 24)
-		words.add_theme_constant_override("outline_size", 8)
-		words.add_theme_color_override("font_outline_color", Color(UiStyle.INK, 0.8))
 		h.add_child(words)
 		_hints.add_child(h)

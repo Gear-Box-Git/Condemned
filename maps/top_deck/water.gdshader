@@ -21,8 +21,9 @@ void fragment() {
 	vec2 slope = vec2(r1.r - r2.a, r1.a - r2.r) * mix(0.035, 0.5, sheet);
 	vec3 up = normalize((VIEW_MATRIX * vec4(slope.x, 1.0, slope.y, 0.0)).xyz);
 	NORMAL = up;
-	ALBEDO = mix(vec3(0.012, 0.032, 0.044), vec3(0.42, 0.43, 0.41), clamp(foam, 0.0, 1.0));
+	ALBEDO = mix(vec3(0.01, 0.045, 0.075), vec3(0.42, 0.43, 0.41), clamp(foam, 0.0, 1.0));
 	ROUGHNESS = mix(0.03, 0.5, clamp(foam, 0.0, 1.0));
-	SPECULAR = 0.75;
-	ALPHA = a * mix(0.9, 0.6, sheet) * (1.0 - gone);
+	// A pale overcast sky would bleach the pools; keep them dark enough to spot from afar.
+	SPECULAR = mix(0.22, 0.6, sheet);
+	ALPHA = a * mix(0.94, 0.6, sheet) * (1.0 - gone);
 }

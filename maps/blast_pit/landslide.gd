@@ -280,7 +280,7 @@ func _set_down(down: bool) -> void:
 
 
 func _puff(at: Vector3, size: float, amount: int) -> void:
-	Fx.dust(get_parent(), at, size, Color(0.76, 0.62, 0.46, 0.42), amount)
+	Fx.dust(get_parent(), at, size, Color(0.76, 0.62, 0.46, 0.24), amount)
 
 
 func _on_cracked(piece: int, stage: int) -> void:

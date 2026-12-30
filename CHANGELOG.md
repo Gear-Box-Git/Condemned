@@ -10,6 +10,8 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 - Small drops warn for three seconds, like the big pieces
 - Hard bots drop a piece when a rival is on course to be under it
 - Player tags are always drawn over weapon labels
+- Weapon labels of cars close together no longer cover each other, and carry the player's colour
+- Pools on Top Deck are dark enough to spot, landslide dust no longer hides cars, and the button hints in menus have a backing
 - The game is now called Slabfall. Settings, medals and progress from test builds under the working title, Condemned, carry over on the first start
 - Shared interfaces for cars, maps, falling pieces, weapons, drivers, camera, sound and saves
 - Match rules, arcade driving, bots, one shared camera, red line and HUD
