@@ -74,7 +74,8 @@ func _trip(car: Car, dt: float) -> void:
 			car, Blow.nearest(car, b.global_position), -way, DAMAGE * share, (-way * SLOW + Vector3.UP * 0.5) * share,
 			-signf(side) * 0.22 * share, owner_car.player if is_instance_valid(owner_car) else -1
 		)
-		b.apply_central_impulse((way * rel.length() * 0.5 + Vector3.UP * 3.0 + car.global_basis.x * signf(side) * 3.0) * b.mass)
+		var kick := way * rel.length() * 0.5 + Vector3.UP * 3.0 + car.global_basis.x * signf(side) * 3.0
+		b.apply_central_impulse(kick * b.mass)
 		Bus.weapon_moment.emit(&"tipper", &"knock", b.global_position, clampf(rel.length() / 28.0, 0.2, 1.0))
 		Fx.crumbs(get_parent(), b.global_position, Vector3.UP, 5, 0.07)
 		return

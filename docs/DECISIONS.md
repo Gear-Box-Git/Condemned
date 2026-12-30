@@ -187,3 +187,11 @@ One camera serves four people, so nobody may turn it. A small mirror gives the p
 ## 39. The camera is lower than first planned
 
 At 31 degrees and more, every map looked like a plan and the big pieces stood outside the picture. At 24 the chimney, wheel and tower are in view before they matter, as in the concept pictures. It tips down to 37 when the pack spreads, so cars do not cover each other. When pulling back is not enough it also moves over, sharing out the room at the edges, which took cars out of view from up to 5% of the time to none.
+
+## 40. The knocked-out shoot from the camera, at a spot and not at a car
+
+The camera belongs to everyone, so whoever is out may shoot from it but not turn it. The marker is a place on the road that keeps pace with the pack. A rocket is led to where the car under the marker will be if it changes nothing, then never corrects itself, so a driver who sees the ring can always get out of it. Rockets wear cars down and do not wreck a healthy one, and two players at the launcher share one rate of fire, so being out early is worth playing without deciding the round.
+
+## 41. Twelve weapons that belong on a demolition site
+
+Each new weapon had to be something a wrecking crew owns, do something none of the others do, and have a counter that can be seen. Oil slicks, homing missiles, mines, mortars, flamethrowers and shotguns were left out: every other combat racer has them.

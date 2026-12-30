@@ -372,7 +372,8 @@ func test_tow_hook() -> void:
 	var line: TowLine = me.weapon.line
 	check(line.target == ahead, "it takes the car in line")
 	await _wait(0.4)
-	check(me.forward_speed > ahead.forward_speed + 3.0, "it hauls: %.0f against %.0f" % [me.forward_speed, ahead.forward_speed])
+	var pace := [me.forward_speed, ahead.forward_speed]
+	check(pace[0] > pace[1] + 3.0, "it hauls: %.0f against %.0f" % pace)
 	equal(aside.damage.total, 0.0, "the car beside is left alone")
 	var before := ahead.forward_speed
 	await _tap(me)
@@ -479,11 +480,14 @@ func test_girder() -> void:
 		c.input.throttle = 0.5
 	_arm(me, &"girder")
 	await _tap(me)
-	await _wait(0.6)
+	await _wait(0.5)
 	check(beside.damage.total > 0.05, "it hits the car alongside, %.2f" % beside.damage.total)
-	check(beside.linear_velocity.x > 1.5, "and shoves it away")
+	var gap := beside.global_position.x - me.global_position.x
+	check(gap > 3.6, "and shoves it away, to %.1f m" % gap)
 	equal(behind.damage.total + ahead.damage.total, 0.0, "in front and behind are safe")
-	check(me.weapon.has_arm(0) and me.weapon.has_arm(1), "one hit does not break it")
+	check(me.weapon != null and me.weapon.has_arm(0) and me.weapon.has_arm(1), "one hit does not break it")
+	for c: Car in [beside, behind, ahead]:
+		c.place(Transform3D(Basis.IDENTITY, Vector3(60 + c.player * 10, 0.05, 0)))
 	var post := StaticBody3D.new()
 	post.collision_layer = Car.LAYER_SCENERY
 	var shape := CollisionShape3D.new()
@@ -494,6 +498,6 @@ func test_girder() -> void:
 	stage.add_child(post)
 	post.global_position = Vector3(me.global_position.x - 2.2, 3, me.global_position.z - 12.0)
 	await _wait(0.9)
-	check(not me.weapon.has_arm(0) and me.weapon.has_arm(1), "a post takes one arm off")
-	check(get_tree().get_nodes_in_group(&"litter").size() == 1, "which a magnet can have")
+	check(me.weapon != null and not me.weapon.has_arm(0) and me.weapon.has_arm(1), "a post takes one arm off")
+	equal(get_tree().get_nodes_in_group(&"litter").size(), 1, "the arm is left for a magnet")
 	await _clean_up()

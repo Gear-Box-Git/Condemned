@@ -14,6 +14,8 @@ const CLOSE := 3.6
 var car: Car
 var target: Car
 var done := false
+## A copy on a joining computer: the host moves the hook, this draws the cable.
+var replica := false
 
 var _velocity := Vector3.ZERO
 var _age := 0.0
@@ -39,6 +41,7 @@ static func fire(world: Node3D, from: Car) -> TowLine:
 
 
 func _ready() -> void:
+	add_to_group(NetProps.GROUP)
 	_hook = WeaponArt.part(&"hook")
 	add_child(_hook)
 	_cable = MeshInstance3D.new()
@@ -74,6 +77,8 @@ func length() -> float:
 
 
 func _physics_process(dt: float) -> void:
+	if replica:
+		return
 	if not is_instance_valid(car) or car.out:
 		_end(&"")
 	if done:
@@ -179,3 +184,23 @@ func _process(_dt: float) -> void:
 		return
 	var side := way.cross(Vector3.UP).normalized() if absf(way.normalized().y) < 0.98 else Vector3.RIGHT
 	_cable.global_transform = Transform3D(Basis(side, way, side.cross(way.normalized())), (a + b) * 0.5)
+
+
+func net_kind() -> StringName:
+	return &"tow"
+
+
+func net_args() -> Array:
+	return [car.player]
+
+
+func net_anchor() -> int:
+	return car.player
+
+
+static func net_make(runner: MatchRunner, args: Array) -> Node3D:
+	var t := TowLine.new()
+	t.replica = true
+	t.car = runner.cars[int(args[0])]
+	runner.world.add_child(t)
+	return t

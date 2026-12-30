@@ -15,6 +15,8 @@ const GRAVITY := 16.7
 var velocity := Vector3.ZERO
 var owner_car: Car
 var age := 0.0
+## A copy on a joining computer: it spins, and the host moves it.
+var replica := false
 
 var _bounces := 0
 var _bites := 0
@@ -41,11 +43,15 @@ static func launch(world: Node3D, car: Car) -> SawDisc:
 func _ready() -> void:
 	_disc = WeaponArt.part(&"saw_disc")
 	add_child(_disc)
+	add_to_group(NetProps.GROUP)
 	add_to_group(&"bot_avoid")
 	set_meta(&"avoid_radius", 1.3)
 
 
 func _physics_process(dt: float) -> void:
+	_disc.rotate_object_local(Vector3.RIGHT, -dt * 34.0)
+	if replica:
+		return
 	age += dt
 	for key: Variant in _cool.keys():
 		_cool[key] -= dt
@@ -55,7 +61,6 @@ func _physics_process(dt: float) -> void:
 	for car: Car in get_tree().get_nodes_in_group(&"cars"):
 		if not car.out and not _cool.has(car):
 			_touch(car, dt)
-	_disc.rotate_object_local(Vector3.RIGHT, -dt * 34.0)
 	_sparked -= dt
 	if _sparked <= 0.0:
 		_sparked = 0.12
@@ -118,3 +123,18 @@ func _shatter() -> void:
 	Fx.crumbs(get_parent(), global_position, Vector3.UP, 6, 0.08)
 	Bus.weapon_moment.emit(&"road_saw", &"break", global_position, 0.6)
 	queue_free()
+
+
+func net_kind() -> StringName:
+	return &"saw"
+
+
+func net_args() -> Array:
+	return []
+
+
+static func net_make(runner: MatchRunner, _args: Array) -> Node3D:
+	var s := SawDisc.new()
+	s.replica = true
+	runner.world.add_child(s)
+	return s

@@ -86,9 +86,24 @@ def wind():
     return x
 
 
+def rotor():
+    """A heavy two-bladed helicopter heard from inside: slap, engine and rattling doors."""
+    n = secs(2.4)
+    t = dsp.taxis(n)
+    beat = (t * 25 / 2.4) % 1.0
+    slap = np.exp(-beat * 7) - 0.4 * np.exp(-beat * 2.5)
+    low = np.sin(2 * np.pi * (170 / 2.4) * t) * slap
+    air = filt(dsp.shaped_noise(n, "blades", -3), bp(210, 0.8), lp(1500, 2), loop=True)
+    x = low + 0.9 * air / np.std(air) * np.clip(slap, 0, None)
+    turbine = filt(dsp.shaped_noise(n, "turbine", 0), bp(1450, 9), loop=True)
+    door = filt(dsp.shaped_noise(n, "door", 0), bp(620, 5), loop=True) * np.exp(-((beat + 0.7) % 1.0) * 9)
+    return x + 0.16 * turbine / np.std(turbine) + 0.3 * door / np.std(door)
+
+
 def main():
     dsp.save("loops/skid", skid(), TARGET, True)
     dsp.save("loops/rubble", rubble(), TARGET, True)
+    dsp.save("loops/rotor", rotor(), TARGET, True)
     dsp.save("loops/scrape", scrape(), TARGET, True)
     dsp.save("loops/wind", filt(wind(), shelf(3000, -6), loop=True), -26.0, True, 4)
 

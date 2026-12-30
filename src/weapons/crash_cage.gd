@@ -52,3 +52,13 @@ func bot_wants_fire(rivals: Array[Car]) -> bool:
 			if r.weapon.id in [&"rivet_gun", &"breaker", &"road_saw", &"tow_hook", &"magnet"]:
 				return true
 	return false
+
+
+func net_state() -> Array:
+	return [strength]
+
+
+func apply_net_state(state: Array) -> void:
+	strength = float(state[0])
+	if active:
+		rig.raise_cage(strength / STRENGTH)

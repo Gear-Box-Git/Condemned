@@ -411,6 +411,20 @@ def girder():
     return g
 
 
+def rocket():
+    """A demolition charge with a motor strapped to it, 1.7 long, flying to -Z."""
+    g = Geo(64)
+    turned(g, PAINT, [(0, 0), (0.12, 0), (0.17, 0.1), (0.13, 0.16), (0.13, 0.5)], 14, (0, 0, 0.85), FWD, IRON)
+    turned(g, PAINT, [(0.13, 0), (0.27, 0.06), (0.27, 0.72), (0.2, 0.76), (0.2, 0.84), (0.09, 0.9), (0.07, 1.16), (0, 1.18)],
+           16, (0, 0, 0.35), FWD, RED)
+    for k in range(3):
+        turned(g, PAINT, [(0.275, 0), (0.285, 0.01), (0.285, 0.08), (0.275, 0.09)], 16, (0, 0, 0.22 - k * 0.22), FWD, YELLOW if k % 2 == 0 else BLACK)
+    for k in range(3):
+        t = rot(Z, 2 * np.pi * k / 3)
+        g.box(PAINT, t @ v3(0, 0.27, 0.62), (0.035, 0.3, 0.34), t @ rot(X, 0.35), YELLOW)
+    return g
+
+
 def slab(seed, size):
     """A corner of torn-up road."""
     return chunk(seed, "concrete", size, lin(96, 96, 100))
@@ -424,7 +438,7 @@ def main():
         "breaker_ram": breaker_ram(), "breaker_rod": breaker_rod(), "slab": slab(41, 0.3),
         "saw_frame": saw_frame(), "saw_disc": saw_disc(), "hook_gun": hook_gun(), "hook": hook(), "thumper": thumper(),
         "thumper_foot": thumper_foot(), "tipper": tipper(), "block": block(), "cage_hoop": cage_hoop(),
-        "cage_rail": cage_rail(), "girder_mount": girder_mount(), "girder": girder(),
+        "cage_rail": cage_rail(), "girder_mount": girder_mount(), "girder": girder(), "rocket": rocket(),
         "pallet": pallet(), "scrap_a": scrap(21), "scrap_b": scrap(22), "scrap_c": scrap(24),
         "chunk_a": chunk(31, "rubble", 0.42, geo.WHITE), "chunk_b": chunk(32, "concrete", 0.36, geo.WHITE),
         "chunk_c": chunk(33, "rubble", 0.3, geo.WHITE),

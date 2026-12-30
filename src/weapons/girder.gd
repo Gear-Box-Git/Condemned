@@ -111,3 +111,13 @@ func bot_wants_fire(rivals: Array[Car]) -> bool:
 		if absf(r.race_s - car.race_s) < 4.5 and absf(r.spot.lateral - car.spot.lateral) < 4.6:
 			return true
 	return false
+
+
+func net_state() -> Array:
+	return [out, _hits[0], _hits[1]]
+
+
+func apply_net_state(state: Array) -> void:
+	out = float(state[0])
+	_hits = [int(state[1]), int(state[2])]
+	rig.slide_girder(out, has_arm(0), has_arm(1))

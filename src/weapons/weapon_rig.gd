@@ -53,7 +53,8 @@ func _ready() -> void:
 		&"tipper":
 			_bolt(&"tipper", roof)
 			for i in weapon.ammo * 2:
-				_bolt(&"block", roof + Vector3(-0.2 + 0.4 * (i % 2), 0.42 + 0.2 * (i / 2), -0.1), 0.4 * i, StringName("block%d" % i))
+				var at := roof + Vector3(-0.2 + 0.4 * (i % 2), 0.42 + 0.2 * (i / 2), -0.1)
+				_bolt(&"block", at, 0.4 * i, StringName("block%d" % i))
 		&"crash_cage":
 			for i in 3:
 				_bolt(&"cage_hoop", Vector3.ZERO, 0.0, StringName("hoop%d" % i))
@@ -132,6 +133,9 @@ func _physics_process(dt: float) -> void:
 		for i in 4:
 			parts[StringName("block%d" % i)].visible = i < weapon.ammo * 2
 		parts[&"tipper"].rotation.x = recoil * 0.35
+	elif weapon.id == &"tow_hook":
+		# Away on its cable.
+		parts[&"hook"].visible = not weapon.active and weapon.ammo > 0
 	if weapon.car.weapon == weapon:
 		return
 	for w in find_children("*", "LaneWarning", false, false):

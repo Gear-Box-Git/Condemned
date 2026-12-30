@@ -38,6 +38,7 @@ jobs:
           - audio
           - car_model
           - weapons
+          - launcher
           - modes
           - old_town_job
           - last_ride

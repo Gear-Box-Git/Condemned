@@ -9,7 +9,6 @@ var line: TowLine
 func _use() -> bool:
 	line = TowLine.fire(world, car)
 	active = true
-	rig.parts[&"hook"].hide()
 	Bus.weapon_fired.emit(car, id)
 	return false
 

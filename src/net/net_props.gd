@@ -17,6 +17,11 @@ const KINDS := {
 	&"cement": "res://src/weapons/cement_patch.gd",
 	&"dent": "res://src/weapons/road_dent.gd",
 	&"breaker": "res://src/weapons/breaker_strike.gd",
+	&"saw": "res://src/weapons/saw_disc.gd",
+	&"tow": "res://src/weapons/tow_line.gd",
+	&"thumper": "res://src/weapons/thumper_slam.gd",
+	&"gunner": "res://src/match/gunner.gd",
+	&"rocket": "res://src/match/camera_rocket.gd",
 }
 ## Set on a body while a car carries it: the player it rides with.
 const CARRIER := &"carrier"
