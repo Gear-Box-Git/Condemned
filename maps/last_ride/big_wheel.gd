@@ -277,6 +277,13 @@ func _pose(t: float) -> void:
 		_cabins[i].set_instance_shader_parameter(&"alive", 0.4 if hit else 1.0)
 
 
+## Takes the wheel off its stand for good. The solo job has its own use for it.
+func hand_over() -> void:
+	for m: MeshInstance3D in [_wheel, _bent, _stand] + _cabins:
+		m.hide()
+	_stand_bent.show()
+
+
 func _show_cracks(stage: int) -> void:
 	_stage = stage
 	_pose(0.0)
