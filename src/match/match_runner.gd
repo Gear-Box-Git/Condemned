@@ -448,4 +448,4 @@ func _on_panel_lost(car: Car, zone: int) -> void:
 		return
 	var body := LoosePanel.new()
 	world.add_child(body)
-	body.launch(car, panel)
+	body.launch(car, panel, zone)
