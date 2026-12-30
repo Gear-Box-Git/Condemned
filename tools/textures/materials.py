@@ -64,4 +64,13 @@ if __name__ == "__main__":
     material("bulb", "bulb", {})
     surface("chimney_brick", 4, albedo="brick_red", relief="brick", crack="chimney_cracks", tint=(216, 204, 200), blotch=0.75, runs=0.35,
             anchored="false", sooty=1.0)
+    surface("strata", 7, tint=(240, 232, 228), blotch=0.3, runs=0.12, shine=0.25)
+    surface("boulder", 3, tint=(240, 232, 228), blotch=0.22, runs=0.0, shine=0.25, anchored="false")
+    surface("rubber", 1, blotch=0.2, runs=0.0, shine=0.3)
+    material("pit_ground", "pit_ground", {
+        "albedo_tex": "sand_a", "normal_tex": "sand_n", "orm_tex": "sand_orm", "grime_tex": "grime",
+        "rock_tex": "boulder_a", "rock_normal_tex": "boulder_n"}, tint=(240, 236, 232))
+    material("pit_road", "pit_road", {
+        "albedo_tex": "sand_a", "normal_tex": "sand_n", "orm_tex": "sand_orm", "grime_tex": "grime",
+        "haul_tex": "haul_a", "haul_normal_tex": "haul_n", "haul_orm_tex": "haul_orm"}, tint=(240, 236, 232))
     material("tumble", "tumble", {"albedo_tex": "brick_red_a", "normal_tex": "brick_n", "orm_tex": "brick_orm"})
