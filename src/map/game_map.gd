@@ -25,9 +25,9 @@ var lost_beyond := 14.0
 ## Red line pace in m/s before it speeds up, for slower or faster maps.
 var line_pace := 17.0
 ## Camera defaults a map may tune.
-var camera_pitch := 31.0
+var camera_pitch := 24.0
 var camera_near := 17.0
-var camera_far := 62.0
+var camera_far := 74.0
 
 
 static func create(map_id: StringName) -> GameMap:

@@ -4,6 +4,14 @@ Four armed cars race through places marked for demolition. Get knocked out and y
 
 A local party game for 1 to 4 players on one shared screen, with bots filling the empty seats.
 
+- **Eight maps**, from brick streets to a scrapped ship, a funfair, a dam and an abandoned airport. Each has three big pieces to bring down and a way through every combination of them
+- **Three cars and six weapons**, each weapon with a counter
+- **Party match, Cup, Solo Jobs, Practice** and a two-minute tutorial. Every map and car is open from the start; medals unlock paint and armour looks
+- **Bots at three levels** that drive the same cars by the same rules
+- Remappable controls, colour-blind palettes, player shapes, adjustable shake and rumble
+
+**Target hardware:** 1080p at 60 fps on a GeForce GTX 1660 or Radeon RX 5600 with a six-core CPU from 2019 and 8 GB of memory. Not yet confirmed on a real machine, see [issue 32](../../issues/32).
+
 **Status:** in development, no public release yet. See the [issue tracker](../../issues). The repository still carries the game's working title, Condemned.
 
 ## Run it

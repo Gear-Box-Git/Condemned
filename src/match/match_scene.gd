@@ -21,6 +21,9 @@ func _ready() -> void:
 	var hud := Hud.new()
 	hud.runner = runner
 	add_child(hud)
+	var mirrors := LookBack.new()
+	mirrors.runner = runner
+	add_child(mirrors)
 	var rumble := Rumble.new()
 	rumble.runner = runner
 	add_child(rumble)

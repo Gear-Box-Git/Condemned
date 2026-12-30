@@ -60,7 +60,7 @@ func setup(map: GameMap, glass: SeeThrough) -> void:
 	path_zone = PackedVector2Array(
 		[Vector2(39, 21.5), Vector2(58, 21.5), Vector2(58, 11), Vector2(78, 11), Vector2(78, 25.6), Vector2(39, 25.6)]
 	)
-	map.routes.add_stretch(s - 5.0, s + 5.0, 4).lat_max = KEEP
+	map.routes.add_stretch(s - 13.0, s + 9.0, 4).lat_max = KEEP
 	_build_art(glass)
 	_build_bodies()
 	Bus.piece_impact.connect(_on_impact)

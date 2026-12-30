@@ -66,7 +66,7 @@ func setup(map: TopDeck) -> void:
 	for p: Vector2 in [Vector2(272, 9.5), Vector2(275, -11), Vector2(285, -12), Vector2(296, -11), Vector2(294, 9.5)]:
 		var at := _line.point(p.x, p.y)
 		landing_zone.append(Vector2(at.x, at.z))
-	map.routes.add_stretch(FROM_S, TO_S, 2).lat_min = KEEP
+	map.routes.add_stretch(FROM_S - 6.0, TO_S + 6.0, 2).lat_min = KEEP
 	# Bots know water when they see it.
 	map.routes.add_stretch(355.0, 16.0, 2).speed_max = 14.0
 	map.routes.add_stretch(40.0, 60.0, 2).speed_max = 17.0

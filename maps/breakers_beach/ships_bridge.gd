@@ -71,7 +71,7 @@ func setup(map: GameMap, glass: SeeThrough) -> void:
 		var at := _line.point(s + p.x, p.y)
 		landing_zone.append(Vector2(at.x, at.z))
 	path_zone = PackedVector2Array([Vector2(-46, -2), Vector2(-26, -2), Vector2(-20, 14), Vector2(-40, 14)])
-	map.routes.add_stretch(s - 11.0, s + 9.0, 1).lat_max = KEEP
+	map.routes.add_stretch(s - 14.0, s + 14.0, 1).lat_max = KEEP
 	_whole = TownKit.place(self, art("bridge", "bridge"), Transform3D(Basis(), HOME))
 	_bent = TownKit.place(self, art("bridge", "bridge_bent"), _rest)
 	# As wide as the deck under it, so the two dissolve together.

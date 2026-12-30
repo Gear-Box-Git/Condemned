@@ -200,14 +200,18 @@ func _screen(world: Vector3) -> Vector2:
 func _draw_overlay() -> void:
 	for i in runner.map.pieces.size():
 		_draw_badge(i)
-	for car in runner.cars:
-		if not car.out:
-			_draw_tag(car)
+	var live := runner.live()
+	for car in live:
+		if car.weapon:
+			_draw_weapon(car)
+	# Tags last: knowing who is who matters more than what they hold.
+	for car in live:
+		_draw_tag(car)
 	_draw_prompts()
 	for p: int in runner.choices:
 		var c: Dictionary = runner.choices[p]
 		if c.kind == MatchRules.Choice.SMALL and not runner.config.is_bot(p):
-			var at := _screen(runner.map.small_drops[c.options[c.index]].at + Vector3.UP * 2.0)
+			var at := _screen(runner.map.small_drops[c.options[c.index]].place() + Vector3.UP * 2.0)
 			_overlay.draw_circle(at, 20, Palette.player(p), false, 6.0, true)
 
 
@@ -231,17 +235,18 @@ func _draw_tag(car: Car) -> void:
 	)
 	if shape > 0.0:
 		UiStyle.draw_player_shape(_overlay, car.player, rect.position + Vector2(24, 19), 11, UiStyle.text_on(colour))
-	if car.weapon:
-		_draw_weapon(car, rect)
 
 
-func _draw_weapon(car: Car, tag: Rect2) -> void:
+func _draw_weapon(car: Car) -> void:
+	var over := _screen(car.get_global_transform_interpolated().origin + Vector3.UP * 2.7)
+	if over == OFF_SCREEN or not over.is_finite():
+		return
 	var text := String(car.weapon.id).replace("_", " ")
 	text = text[0].to_upper() + text.substr(1)
 	if car.weapon.ammo > 1:
 		text += " %d" % car.weapon.ammo
 	var size := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
-	var at := tag.position + Vector2(tag.size.x * 0.5 - size.x * 0.5, -10)
+	var at := over + Vector2(-size.x * 0.5, -56)
 	var back := Rect2(at - Vector2(8, 19), size + Vector2(16, 4))
 	_overlay.draw_style_box(UiStyle.chip(DARK, 5), back)
 	_overlay.draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)

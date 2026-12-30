@@ -57,7 +57,7 @@ func setup(map: BlastPit) -> void:
 	for q: Vector2 in [Vector2(263, 9.2), Vector2(273, 9.2)]:
 		var p := _line.point(q.x, q.y)
 		path_zone.append(Vector2(p.x, p.z))
-	map.routes.add_stretch(FROM_S, TO_S, 4).lat_max = KEEP
+	map.routes.add_stretch(FROM_S - 2.5, TO_S + 2.5, 4).lat_max = KEEP
 	_build_art()
 	_build_bodies()
 	_build_bits()

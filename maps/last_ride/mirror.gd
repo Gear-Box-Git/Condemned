@@ -16,6 +16,7 @@ var _frame: PanelContainer
 
 
 func _ready() -> void:
+	add_to_group(&"job_mirror")
 	_view = SubViewport.new()
 	_view.size = Vector2i(SIZE)
 	add_child(_view)

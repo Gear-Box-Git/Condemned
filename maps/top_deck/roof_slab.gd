@@ -76,7 +76,7 @@ func setup(map: TopDeck) -> void:
 		[Vector2(58, -7), Vector2(68.4, -7), Vector2(68.6, 3), Vector2(67.8, 13), Vector2(58, 13)]
 	)
 	path_zone = PackedVector2Array([Vector2(26, -6), Vector2(56, -7), Vector2(56, 11), Vector2(26, 6)])
-	map.routes.add_stretch(PILE_FROM, PILE_TO, 1).lat_min = KEEP
+	map.routes.add_stretch(PILE_FROM - 7.0, PILE_TO + 3.5, 1).lat_min = KEEP
 	for i in 3:
 		var n := Node3D.new()
 		n.name = "Slab%d" % (i + 1)

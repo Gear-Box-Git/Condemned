@@ -101,9 +101,13 @@ The piece also adds the branches and stretches its fall creates. `maps/old_town/
 
 `WeaponPickup.offer` is the weapon a pick-up will give. It follows from the slot, the round and how often it was taken, so tests repeat.
 
+## Look back: `LookBack`
+
+The shared camera never turns round. While a person holds look back, a small mirror in their colour opens down their side of the screen. A mode with a mirror of its own puts it in the group `job_mirror`, and then these stay shut.
+
 ## Camera: `ChaseCamera`
 
-Reads the map's main line and the live cars. Nothing else moves it. Shake it with `Bus.camera_shake`.
+Reads the map's main line and the live cars. Nothing else moves it. It centres on the outermost cars, so one car alone on a side way stays in the picture. A map whose side ways swing far out raises `camera_far`. Shake it with `Bus.camera_shake`.
 
 ## Sound: `Sfx`
 
