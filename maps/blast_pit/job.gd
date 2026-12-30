@@ -27,7 +27,7 @@ var _dropped := 0
 
 func _init() -> void:
 	title = "Handle with Care"
-	goal = "Take two loads of explosives down to the pit floor. Slow right down between the cones. One hard knock sets them off."
+	goal = "Take two loads down to the pit floor. Slow right down between the cones. One hard knock sets them off."
 	targets = [45.0, 34.0, 29.0]
 	time_limit = 90.0
 	weapon_crates = false
