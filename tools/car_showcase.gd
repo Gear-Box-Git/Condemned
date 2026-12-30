@@ -4,7 +4,7 @@ extends Node3D
 ## burning wreck braking open.
 ## Set LIGHT=plain for the grey-box maps' weak high sun, DRIVE=1 to move at 25 m/s (smoke trails).
 ## Set LOOK=stripes,brass to try a paint and an armour from Looks.
-## "all" as CAR lines up the three cars; "four" shows all colours.
+## "all" as CAR lines up the first three cars, "new" the other three; "four" shows all colours.
 
 const COLOURS := {
 	"red": Color("e8261c"), "blue": Color("1f66ff"), "yellow": Color("ffc414"), "green": Color("1fae62")
@@ -90,6 +90,9 @@ func _shoot(car: String, colour: String, view: String, state: String, file: Stri
 	if car == "all":
 		ids = ["buggy", "muscle", "pickup"]
 		colours = [colour, colour, colour]
+	elif car == "new":
+		ids = ["hatch", "van", "rod"]
+		colours = ["blue", "green", "yellow"]
 	elif car == "four":
 		ids = [colour, colour, colour, colour]
 		colours = COLOURS.keys()

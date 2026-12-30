@@ -5,7 +5,7 @@ from collections import Counter
 
 starts, wins, places = Counter(), Counter(), Counter()
 for line in sys.stdin:
-    m = re.match(r"R \S+ win=([MPB])(\d) outs=(\S*)", line)
+    m = re.match(r"R \S+ win=([A-Z])(\d) outs=(\S*)", line)
     if not m:
         continue
     wins[m[1]] += 1
@@ -15,6 +15,6 @@ for line in sys.stdin:
     if len(outs) <= 3:
         starts.update(x[0] for x in outs)
 print("rounds", sum(wins.values()))
-for car, name in zip("MPB", ("muscle", "pickup", "buggy")):
+for car, name in zip("MPBHVR", ("muscle", "pickup", "buggy", "hatch", "van", "rod")):
     print(f"{name:7} {wins[car]:3} of {starts[car]:3} starts = {wins[car] / max(1, starts[car]):.2f}")
 print("wins by place on the grid, front first:", [places[str(i)] for i in range(4)])

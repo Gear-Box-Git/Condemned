@@ -27,6 +27,9 @@ Four drivers race through places marked for demolition. Lose, and you choose wha
   - Muscle car: long low coupe, boot spoiler, bull bar, side plates with rivets, a gun on the bonnet.
   - Pickup: cab with a rack of four round lamps, cables from rack to bed, crate and red drum in the bed, plank bumper.
   - Buggy: open tube frame, very large knobbly tyres, exposed engine at the back, visible driver, twin launcher boxes on top.
+  - Hatchback: short and upright, square bolted arches, roof wing, spare wheel strapped to the roof, two taped lamps in front.
+  - Van: tall slab sides, ladder, pipes and two horn speakers on the roof, barred back doors, plough blade in front.
+  - Hot rod: narrow body between four bobbed guards, chopped cab, compressor standing out of the bonnet, side pipes, fuel drum on the tail.
 - **Damage:** bonnet flips up and comes off, engine shows and burns, paint chips to bare metal, rust and soot. Pale smoke is a warning, black smoke is worse, flames are nearly out. Smoke rises off the road, never across it.
 - **Wreckage:** brick breaks into chunks with ragged edges and rings of courses still showing; steel lattice bends; concrete shows bent bars. Every big piece needs standing, cracked and fallen versions.
 
@@ -45,6 +48,11 @@ Heavy, wide sans-serif (Archivo, expanded). Top left: four chips, coloured tag t
 | Muscle car | fastest in a straight line | Final Call, Spillway |
 | Pickup | heaviest, hardest to shove | Top Deck, Old Town |
 | Buggy | grips and climbs rubble, better as the map gets worse | late rounds |
+| Hatchback | sharpest steering | Whiteout, Last Ride |
+| Van | strongest brakes, hard to shove | Blast Pit |
+| Hot rod | quickest away, loose at the back | Old Town, Final Call |
+
+The first three come from the game plan. The other three were added later at the owner's request.
 
 | Weapon | What it does | Counter |
 |---|---|---|

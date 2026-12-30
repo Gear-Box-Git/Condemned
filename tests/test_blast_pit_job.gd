@@ -51,8 +51,8 @@ func _save_aside() -> String:
 
 func test_job_can_be_done() -> void:
 	var real := _save_aside()
-	for i in 3:
-		var id: StringName = [&"muscle", &"pickup", &"buggy"][i]
+	for i in CarSpec.ids().size():
+		var id := CarSpec.ids()[i]
 		var r: JobRunner = await _play(id, i + 1)
 		equal(r.job.problems().size(), 0, "the job's facts hold")
 		var bot := Carrier.new(r.cars[0], r.map, 1 + i % 2, i + 1)
@@ -76,7 +76,7 @@ func test_job_can_be_done() -> void:
 
 func test_scree_is_safe_with_a_load() -> void:
 	var real := _save_aside()
-	for id: StringName in [&"muscle", &"pickup", &"buggy"]:
+	for id in CarSpec.ids():
 		var r: JobRunner = await _play(id, 1)
 		while r.phase != MatchRunner.Phase.RACING:
 			await get_tree().physics_frame
@@ -103,7 +103,7 @@ func test_scree_is_safe_with_a_load() -> void:
 
 func test_hard_knocks_end_it() -> void:
 	var real := _save_aside()
-	for id: StringName in [&"muscle", &"pickup", &"buggy"]:
+	for id in CarSpec.ids():
 		var r: JobRunner = await _play(id, 1)
 		while r.phase != MatchRunner.Phase.RACING:
 			await get_tree().physics_frame

@@ -1,6 +1,6 @@
-"""Makes the three car models and their textures. Everything here is original.
+"""Makes the car models and their textures. Everything here is original.
 
-    /opt/tools/bpy/bin/python tools/blender/build_cars.py [muscle pickup buggy textures]
+    /opt/tools/bpy/bin/python tools/blender/build_cars.py [muscle pickup buggy hatch van rod textures]
 
 Any Python with bpy 5, numpy, scipy and pillow will do. Writes assets/cars/. Geometry is built in
 game space (see car_kit.py); Blender bakes the soft shading into vertex colours and exports.
@@ -146,7 +146,7 @@ def build(car):
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for what in sys.argv[1:] or ["textures", "muscle", "pickup", "buggy"]:
+    for what in sys.argv[1:] or ["textures", "muscle", "pickup", "buggy", "hatch", "van", "rod"]:
         if what == "textures":
             importlib.import_module("car_textures").build(OUT)
         else:

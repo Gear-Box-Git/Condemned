@@ -187,3 +187,7 @@ One camera serves four people, so nobody may turn it. A small mirror gives the p
 ## 39. The camera is lower than first planned
 
 At 31 degrees and more, every map looked like a plan and the big pieces stood outside the picture. At 24 the chimney, wheel and tower are in view before they matter, as in the concept pictures. It tips down to 37 when the pack spreads, so cars do not cover each other. When pulling back is not enough it also moves over, sharing out the room at the edges, which took cars out of view from up to 5% of the time to none.
+
+## 40. Six cars, still a few per cent apart
+
+The hatchback, van and hot rod each lead in something the first three do not: steering, brakes and getting away. Every one gives a little back elsewhere, so no car is the right answer on every map. Each has an outline you can name from above, because that is how the camera sees it, and the player's colour on its largest upper surfaces. Bots draw from the cars no person has picked, so a grid shows as many different ones as it can.

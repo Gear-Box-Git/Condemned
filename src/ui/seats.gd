@@ -104,14 +104,23 @@ func _change(p: int, by: int) -> void:
 	Saves.set_look(p, car[p], look[p])
 
 
-## Bots take a mix of cars so every match has all three.
+## Bots take cars nobody else has while there are any left, so a grid is always a mix.
 func deal_bot_cars(rng: RandomNumberGenerator) -> void:
-	var ids := CarSpec.ids()
-	var from := rng.randi() % ids.size()
+	var bag: Array[StringName] = []
 	for p in 4:
-		if device[p] == GameConfig.DEVICE_BOT:
-			car[p] = ids[(from + p) % ids.size()]
-			look[p] = {}
+		if device[p] != GameConfig.DEVICE_BOT:
+			continue
+		if bag.is_empty():
+			bag = CarSpec.ids().filter(func(id: StringName) -> bool: return not _driven(id))
+		car[p] = bag.pop_at(rng.randi() % bag.size())
+		look[p] = {}
+
+
+func _driven(id: StringName) -> bool:
+	for p in 4:
+		if device[p] != GameConfig.DEVICE_BOT and car[p] == id:
+			return true
+	return false
 
 
 func load_from(config: GameConfig) -> void:

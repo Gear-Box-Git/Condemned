@@ -3,7 +3,8 @@ extends MenuScreen
 ## Four cars on the road, one card under each. Everyone joins and picks on their own device.
 
 const NOTES := {
-	&"muscle": "Fastest in a straight line", &"pickup": "Heaviest, hardest to shove", &"buggy": "Best grip, climbs rubble"
+	&"muscle": "Fastest in a straight line", &"pickup": "Heaviest, hardest to shove", &"buggy": "Best grip, climbs rubble",
+	&"hatch": "Sharpest steering", &"van": "Strongest brakes, hard to shove", &"rod": "Quickest away, loose at the back"
 }
 
 var _cards: Array[PanelContainer] = []

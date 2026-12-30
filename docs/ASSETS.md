@@ -21,6 +21,7 @@ Every asset in the repository is listed here with its source and licence. Origin
 | `assets/cars/muscle.glb` | Original, made by `tools/blender/build_cars.py` | MIT |
 | `assets/cars/pickup.glb` | Original, made by `tools/blender/build_cars.py` | MIT |
 | `assets/cars/buggy.glb` | Original, made by `tools/blender/build_cars.py` | MIT |
+| `assets/cars/hatch.glb`, `van.glb`, `rod.glb` | Original, made by `tools/blender/build_cars.py`. Invented cars, not real models | MIT |
 | `assets/cars/grunge.webp` | Original, made by `tools/blender/build_cars.py textures`: paint flakes, scratches and grime in red, green and blue | MIT |
 | `assets/cars/sheet_normal.webp` | Original, made by `tools/blender/build_cars.py textures`: beaten sheet metal | MIT |
 | `assets/cars/timber.webp` | Original, made by `tools/blender/build_cars.py textures`: weathered boards | MIT |

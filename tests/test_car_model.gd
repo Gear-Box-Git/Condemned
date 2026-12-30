@@ -29,6 +29,16 @@ func test_nodes_and_hubs() -> void:
 		m.free()
 
 
+func test_every_car_is_complete() -> void:
+	for id in CarSpec.ids():
+		check(CarModel.ENGINE_AT.has(id), "%s: smoke has a place" % id)
+		check(CarModel.MOUNT_AT.has(id), "%s: a weapon has a place" % id)
+		check(CarVoice.ENGINES.has(id), "%s has an engine sound" % id)
+		check(PlayersScreen.NOTES.has(id), "%s is described" % id)
+		for layer in SoundBank.LAYERS:
+			check(ResourceLoader.exists(SoundBank.engine_file(id, layer)), "%s has the sound %s" % [id, layer])
+
+
 func test_triangle_budget() -> void:
 	for id in CarSpec.ids():
 		var m := _make(id)
