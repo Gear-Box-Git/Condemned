@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode depth_draw_opaque;
 // The sea off Breaker's Beach. The shore runs along x; `floor_z` and `slope` describe the
-// beach under it, so the water knows how deep it is without reading the depth buffer.
+// beach under it (level inland), so the water knows how deep it is without reading the depth buffer.
 
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D grime_tex : filter_linear_mipmap, repeat_enable;
@@ -24,7 +24,7 @@ void vertex() {
 void fragment() {
 	vec2 p = world.xz;
 	float swash = 0.5 + 0.5 * sin(TIME * 0.55 + texture(grime_tex, vec2(p.x / 90.0, 0.2)).r * 7.0);
-	float depth = world.y - (floor_y - (floor_z - p.y) * slope) + (swash - 0.5) * 0.10;
+	float depth = world.y - (floor_y - max(floor_z - p.y, 0.0) * slope) + (swash - 0.5) * 0.10;
 	float wob = (texture(grime_tex, p / 47.0 + vec2(TIME * 0.004, 0.0)).a - 0.5);
 	vec4 lace = texture(grime_tex, p / 6.0 + vec2(TIME * 0.012, TIME * 0.02));
 	float out_at = floor_z - p.y;
