@@ -1,6 +1,7 @@
 extends "res://tools/car_showcase.gd"
 ## Renders the weapons for looking at. Usage:
 ## tools/weapon_showcase.sh DIR [held held2 front front2 pickups road action action2]
+## FROM=3 starts the row at the fourth car, to see other pairs.
 
 const SHOTS := {
 	"held": [Vector3(0.5, 5.2, 10.5), Vector3(0, 0.6, 0.4), 40.0],
@@ -74,8 +75,10 @@ func _ticks(count: int) -> void:
 
 
 func _held(first := 0) -> void:
+	var ids := CarSpec.ids()
+	var skip := int(OS.get_environment("FROM"))
 	for i in 6:
-		_add_car(i, CarSpec.ids()[i % 3], (i - 2.5) * 2.6, 0, Weapon.ids()[first + i])
+		_add_car(i, ids[(i + skip) % ids.size()], (i - 2.5) * 2.6, 0, Weapon.ids()[first + i])
 	await _ticks(20)
 
 

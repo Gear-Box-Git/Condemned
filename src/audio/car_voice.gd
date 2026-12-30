@@ -88,6 +88,10 @@ func setup(for_car: Car, bank: SoundBank, live: bool) -> void:
 	rpm = _spec.idle
 	for id in SoundBank.LAYERS + SoundBank.CAR_LOOPS:
 		levels[id] = 0.0
+	if live:
+		# Read now, on the grid, and not when the revs first reach them.
+		for id in SoundBank.LAYERS:
+			bank.stream(SoundBank.engine_file(car.spec.id, id))
 	bus = &"Engines"
 	Sfx.place_in_world(self, 30.0)
 	var poly := AudioStreamPolyphonic.new()
