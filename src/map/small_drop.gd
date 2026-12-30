@@ -39,6 +39,17 @@ func drop() -> void:
 	Bus.small_drop_warning.emit(spot, WARNING_SECONDS)
 
 
+## Skip ahead in the warning: a networked match heard of it this many seconds late.
+func catch_up(seconds: float) -> void:
+	if _t >= 0.0:
+		_t += minf(seconds, WARNING_SECONDS)
+
+
+## Override if a car can push it about once it has landed.
+func loose_body() -> RigidBody3D:
+	return null
+
+
 ## Where it lands in the world: a drop may stand on something that has itself come down.
 func place() -> Vector3:
 	return global_transform * at

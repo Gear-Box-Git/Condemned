@@ -21,6 +21,8 @@ const HOLDS_STOPPED := 1.3
 const UNDER := 0.55
 
 var centre_s := 0.0
+## On a computer that joined a networked match the host says which sheets go.
+var replica := false
 ## [lane, row, body, art, middle, seconds since touched (-1 not yet), seconds sinking (-1 not)]
 var sheets: Array = []
 
@@ -325,17 +327,13 @@ func _float(sheet: Array, cars: Array, dt: float) -> void:
 			if absf(p.x) < HALF / ROWS + 0.9 and absf(p.z) < 2.0 + 0.45 and p.y < 0.5 and p.y > -0.8 and not car.freeze:
 				loaded = true
 				lean = Vector2(p.x, p.z)
-	if loaded and sheet[5] < 0.0:
-		sheet[5] = 0.0
-		sheet.resize(8)
-		sheet[7] = 0.0
-		Sfx.play(&"ice_crack", _at * mid, 0.35)
+	if loaded and sheet[5] < 0.0 and not replica:
+		_load(sheet)
 	if sheet[5] >= 0.0 and sheet[6] < 0.0:
 		sheet[5] += dt
 		sheet[7] = 0.0 if loaded else sheet[7] + dt
-		if sheet[7] > HOLDS or sheet[5] > HOLDS_STOPPED:
-			sheet[6] = 0.0
-			Fx.splash(get_parent(), _at * mid, Color(0.75, 0.88, 0.95), 14)
+		if (sheet[7] > HOLDS or sheet[5] > HOLDS_STOPPED) and not replica:
+			_sink(sheet)
 	var body: AnimatableBody3D = sheet[2]
 	var art: Node3D = sheet[3]
 	var y := 0.012 * sin(_time * 1.4 + mid.x) - (0.05 if loaded else 0.0)
@@ -350,6 +348,31 @@ func _float(sheet: Array, cars: Array, dt: float) -> void:
 		body.collision_layer = 0 if y < -0.8 else Car.LAYER_GROUND
 		body.transform = _at.translated_local(mid + Vector3.UP * maxf(y, -2.6))
 	art.transform = _at * Transform3D(tip * Basis.from_scale(Vector3(0.945, 1.0, 0.935)), mid + Vector3.UP * y)
+
+
+func _load(sheet: Array) -> void:
+	sheet[5] = 0.0
+	sheet.resize(8)
+	sheet[7] = 0.0
+	Sfx.play(&"ice_crack", _at * (sheet[4] as Vector3), 0.35)
+
+
+func _sink(sheet: Array) -> void:
+	sheet[6] = 0.0
+	Fx.splash(get_parent(), _at * (sheet[4] as Vector3), Color(0.75, 0.88, 0.95), 14)
+
+
+## Per sheet: 0 fresh, 1 carrying or used, 2 going under.
+func stages() -> Array:
+	return sheets.map(func(x: Array) -> int: return int(x[5] >= 0.0) + int(x[6] >= 0.0))
+
+
+func set_stages(now: Array) -> void:
+	for i in mini(now.size(), sheets.size()):
+		if now[i] >= 1 and sheets[i][5] < 0.0:
+			_load(sheets[i])
+		if now[i] >= 2 and sheets[i][6] < 0.0:
+			_sink(sheets[i])
 
 
 ## True while no sheet of a lane has been driven on.

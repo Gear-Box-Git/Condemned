@@ -38,6 +38,7 @@ var _let_go := false
 var _bot_wait := 0.0
 var _bot_off := Vector2.ZERO
 var _bot_mark: Car
+var _shots := 0
 
 
 static func enter(for_runner: MatchRunner, who: int) -> Gunner:
@@ -74,6 +75,7 @@ func _middle() -> float:
 func _physics_process(dt: float) -> void:
 	age += dt
 	if replica:
+		loaded = minf(loaded + dt / reload(), 1.0)
 		return
 	var pack := runner.live()
 	if pack.is_empty() or runner.phase != MatchRunner.Phase.RACING:
@@ -134,6 +136,7 @@ func _near_car() -> Car:
 
 func _fire(pace: float) -> void:
 	loaded = 0.0
+	_shots += 1
 	var near := _near_car()
 	var along := pace
 	if near:
@@ -174,21 +177,25 @@ func net_kind() -> StringName:
 
 
 func net_args() -> Array:
-	return [player]
+	return [player, loaded]
 
 
 func net_state() -> Array:
-	return [loaded]
+	return [_shots]
 
 
+## Every computer counts the seconds of loading by itself.
 func apply_net_state(state: Array) -> void:
-	loaded = float(state[0])
+	if int(state[0]) > _shots:
+		_shots = int(state[0])
+		loaded = 0.0
 
 
 static func net_make(for_runner: MatchRunner, args: Array) -> Node3D:
 	var g := Gunner.new()
 	g.runner = for_runner
 	g.player = int(args[0])
+	g.loaded = float(args[1])
 	g.replica = true
 	for_runner.world.add_child(g)
 	return g

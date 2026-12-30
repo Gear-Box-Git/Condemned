@@ -53,4 +53,6 @@ static func device_name(device: int) -> String:
 			return "Bot"
 		GameConfig.DEVICE_EMPTY:
 			return "Empty"
+	if device <= Net.REMOTE:
+		return Net.seat_name(device)
 	return "Controller %d" % (device + 1)

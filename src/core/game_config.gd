@@ -20,6 +20,8 @@ var devices: Array[int] = [HumanDriver.DEVICE_KEYBOARD, -99, -99, -99]
 var cars: Array[StringName] = [&"muscle", &"pickup", &"buggy", &"muscle"]
 ## Per player {"paint": id, "armour": id}, missing keys mean the standard look.
 var looks: Array[Dictionary] = [{}, {}, {}, {}]
+## Who drives, in a networked match: "Sam". Empty otherwise.
+var names: Array[String] = ["", "", "", ""]
 var weapons_enabled := true
 var match_seed := 1
 
@@ -33,6 +35,16 @@ func is_bot(player: int) -> bool:
 
 func is_human(player: int) -> bool:
 	return devices[player] != DEVICE_BOT and devices[player] != DEVICE_EMPTY
+
+
+## Someone at another computer.
+func is_remote(player: int) -> bool:
+	return devices[player] <= Net.REMOTE
+
+
+## Someone at this computer.
+func is_local(player: int) -> bool:
+	return devices[player] > DEVICE_EMPTY
 
 
 ## Players with a car, human or bot.
@@ -67,6 +79,7 @@ func copy() -> GameConfig:
 	c.bot_skill = bot_skill
 	c.devices = devices.duplicate()
 	c.cars = cars.duplicate()
+	c.names = names.duplicate()
 	c.looks = looks.duplicate(true)
 	c.weapons_enabled = weapons_enabled
 	c.match_seed = match_seed

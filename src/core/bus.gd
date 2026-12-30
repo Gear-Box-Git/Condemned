@@ -27,3 +27,14 @@ signal explosion(at: Vector3, strength: float)
 signal round_ended(winner: int, points: PackedInt32Array)
 signal match_ended(winner: int, points: PackedInt32Array)
 signal camera_shake(strength: float)
+
+## True while a signal goes out that every computer in a networked match works out by
+## itself, so the host must not pass it on as well.
+var everywhere := false
+
+
+func emit_everywhere(what: Signal, args: Array) -> void:
+	var was := everywhere
+	everywhere = true
+	what.emit.callv(args)
+	everywhere = was

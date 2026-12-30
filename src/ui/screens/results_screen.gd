@@ -84,7 +84,7 @@ func _table(into: Container, config: GameConfig, points: PackedInt32Array, winne
 	for p: int in order:
 		var line := UiStyle.row(20)
 		line.add_child(UiStyle.player_chip(p, 32))
-		var who := UiStyle.label(KeyNames.device_name(config.devices[p]), 28)
+		var who := UiStyle.label(config.names[p] if config.names[p] != "" else KeyNames.device_name(config.devices[p]), 28)
 		who.custom_minimum_size.x = 250
 		line.add_child(who)
 		var car := UiStyle.label(CarSpec.get_spec(config.cars[p]).title, 26, UiStyle.SOFT)
@@ -112,6 +112,10 @@ func _number(words: String, colour: Color) -> Label:
 
 
 func _buttons(cup: Cup, mode: String) -> void:
+	if Net.is_guest():
+		list.heading("The host chooses what comes next")
+		list.button("Leave game", func() -> void: Flow.to_menus(&"modes"))
+		return
 	if cup and not cup.is_over():
 		list.button("Next map", func() -> void: Flow.play(cup.next_config()))
 	elif cup:
@@ -123,7 +127,7 @@ func _buttons(cup: Cup, mode: String) -> void:
 			Flow.play(config))
 		if mode != "tutorial":
 			list.button("Pick another map", func() -> void: Flow.to_menus(&"maps"))
-	list.button("Main menu", func() -> void: Flow.to_menus(&"modes"))
+	list.button("Back to the lobby" if Net.hosting() else "Main menu", func() -> void: Flow.to_menus(&"modes"))
 
 
 func nav(action: StringName, _device: int) -> bool:

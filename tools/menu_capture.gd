@@ -10,8 +10,8 @@ const USUAL := {
 	"title": "", "modes": "accept", "players": "accept,top,accept,p2:accept,p2:right,accept",
 	"maps": "accept,top,accept,accept,accept", "job": "accept,top,down,down,accept,accept",
 	"practice": "accept,top,down,down,down,accept,accept,accept,up",
-	"settings": "accept,top,down,down,down,down,down,accept,down,down,down",
-	"controls": "accept,top,down,down,down,down,down,accept,up,accept,down", "credits": "accept,top,up,up,accept"
+	"settings": "accept,top,down,down,down,down,down,down,accept,down,down,down",
+	"controls": "accept,top,down,down,down,down,down,down,accept,up,accept,down", "credits": "accept,top,up,up,accept"
 }
 
 
@@ -38,7 +38,9 @@ func _ready() -> void:
 		menus.host.push(TitleScreen.new())
 		await get_tree().process_frame
 		for press: String in String(jobs[title]).split(",", false):
-			if press == "top":
+			if press == "friends":
+				_friends()
+			elif press == "top":
 				menus.host.top().list.select(0)
 			elif press.begins_with("p2:"):
 				menus.host.input.pressed.emit(StringName(press.substr(3)), HumanDriver.DEVICE_KEYBOARD_2)
@@ -53,6 +55,21 @@ func _ready() -> void:
 		get_viewport().get_texture().get_image().save_png(file)
 		print("saved ", file)
 	_done()
+
+
+## Two made-up people in the lobby, and a made-up game on the network.
+func _friends() -> void:
+	Net.finder.games[7] = {
+		"id": 7, "version": Net.VERSION, "build": Net.build_mark(), "name": "Robin", "ip": "10.0.0.7", "port": 27860,
+		"people": 2, "seats": 4, "map": "whiteout", "status": "lobby", "seen": INF
+	}
+	Net.finder.changed.emit()
+	if Net.hosting():
+		Net.names.merge({2: "Robin", 3: "Alex and Jo"})
+		Net.seats.join(Net.remote(2, 0))
+		Net.seats.join(Net.remote(3, -1))
+		Net.seats.ready[1] = true
+		Net.lobby_changed.emit()
 
 
 ## A normal quit can hang for minutes with software Vulkan. Everything is saved by now.

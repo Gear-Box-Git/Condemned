@@ -15,17 +15,38 @@ var screen: StringName = &"title"
 ## Set by tests: remember where to go, but stay.
 var held := false
 var heading := ""
+## Why the last networked session ended, for the online page.
+var net_words := ""
 
 var _going := false
+## Asked for while a change was under way.
+var _then := ""
 var _display: Array = []
 
 
+## Start a match. While hosting, everyone who joined starts it too.
 func play(what: GameConfig) -> void:
+	if what:
+		Net.announce(what, cup)
+	show_match(what)
+
+
+func show_match(what: GameConfig) -> void:
 	config = what
 	_go(MATCH)
 
 
+## Back to the menus. A host takes everyone back to the lobby; a guest goes alone.
 func to_menus(on_screen: StringName = &"title") -> void:
+	if Net.hosting():
+		Net.end_match()
+		on_screen = &"lobby_maps" if on_screen == &"maps" else &"lobby"
+	elif Net.is_guest():
+		Net.leave()
+	show_menus(on_screen)
+
+
+func show_menus(on_screen: StringName) -> void:
 	screen = on_screen
 	_go(MENUS)
 
@@ -34,6 +55,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_apply_display()
 	Saves.changed.connect(_apply_display)
+	Net.closed.connect(_on_net_closed)
 
 
 func _apply_display() -> void:
@@ -43,10 +65,21 @@ func _apply_display() -> void:
 		Display.apply(get_tree().root)
 
 
+## The session ended under us: say why on the page for online play.
+func _on_net_closed(why: String) -> void:
+	net_words = why
+	if why != "" and heading == MATCH:
+		cup = null
+		show_menus(&"online")
+
+
 ## Building a map takes a moment, so a card with its name covers the change.
 func _go(scene: String) -> void:
 	heading = scene
-	if _going or held:
+	if held:
+		return
+	if _going:
+		_then = scene
 		return
 	_going = true
 	var cover := CanvasLayer.new()
@@ -74,3 +107,7 @@ func _go(scene: String) -> void:
 		await get_tree().process_frame
 	cover.queue_free()
 	_going = false
+	if _then != "":
+		var next := _then
+		_then = ""
+		_go(next)
