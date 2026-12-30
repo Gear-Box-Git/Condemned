@@ -88,7 +88,10 @@ static func is_local(ip: String) -> bool:
 		return false
 	return (
 		# 100.64 to 100.127 is what private networks such as Tailscale hand out.
-		(n[0] == 100.0 and n[1] >= 64.0 and n[1] <= 127.0) or n[0] in [10.0, 127.0] or (n[0] == 192.0 and n[1] == 168.0) or (n[0] == 169.0 and n[1] == 254.0)
+		(n[0] == 100.0 and n[1] >= 64.0 and n[1] <= 127.0)
+		or n[0] in [10.0, 127.0]
+		or (n[0] == 192.0 and n[1] == 168.0)
+		or (n[0] == 169.0 and n[1] == 254.0)
 		or (n[0] == 172.0 and n[1] >= 16.0 and n[1] <= 31.0)
 	)
 

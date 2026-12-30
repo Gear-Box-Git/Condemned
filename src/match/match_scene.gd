@@ -4,6 +4,8 @@ extends Node3D
 ## --seed=N, --skill=N, --mode=ID, --cars=a,b,c,d, --shots=DIR (see tools/capture.sh).
 
 var runner: MatchRunner
+## True once the race can be shown. Flow keeps the loading card up until then.
+var is_ready := false
 
 
 func _ready() -> void:
@@ -48,11 +50,19 @@ func _ready() -> void:
 		cap.runner = runner
 		add_child(cap)
 	await get_tree().physics_frame
+	var warm := WarmUp.new()
+	warm.runner = runner
+	warm.mirrors = mirrors
+	add_child(warm)
+	await warm.run()
+	warm.free()
+	await get_tree().physics_frame
 	if Net.active():
 		await Net.everyone_ready()
 		if not is_inside_tree() or is_queued_for_deletion():
 			return
 	runner.start_match()
+	is_ready = true
 
 
 func _from_args(args: Dictionary) -> GameConfig:

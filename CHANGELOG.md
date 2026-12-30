@@ -4,6 +4,7 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 
 ## Unreleased
 
+- No more stutter: bots no longer hold the game up five times a second, and every effect, wreck and sound is made ready behind the loading card instead of the first time it is needed. `tools/stutter.sh` finds hitches on any map
 - Bots see narrow places coming, move over in time and brake if they cannot, and queue for a gap that is too narrow to share, so they rarely run into fallen pieces
 - The camera sits lower, so the skyline and the wreckage ahead are in view, and no car is cut off by the edge of the picture. Signs that hide a car turn glassy
 - No car leaves the picture any more, not even alone on a side way, and things that would hide a car fade before they do, on old graphics cards too

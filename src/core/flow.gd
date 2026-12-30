@@ -101,6 +101,8 @@ func _go(scene: String) -> void:
 	get_tree().paused = false
 	get_tree().change_scene_to_file(scene)
 	await get_tree().scene_changed
+	while get_tree().current_scene and get_tree().current_scene.get(&"is_ready") == false:
+		await get_tree().process_frame
 	for i in 3:
 		await get_tree().process_frame
 	cover.queue_free()

@@ -6,8 +6,17 @@ extends Node
 
 var _role := ""
 var _out := ""
-var _opt := {"guests": "1", "place": "old_town", "points": "4", "cracked": "2", "quit": "", "name": "", "game": "Host", "pause": "",
-	"hurry": "25"}
+var _opt := {
+	"guests": "1",
+	"place": "old_town",
+	"points": "4",
+	"cracked": "2",
+	"quit": "",
+	"name": "",
+	"game": "Host",
+	"pause": "",
+	"hurry": "25",
+}
 var _seen := {"downs": [], "rounds": [], "events": []}
 var _runner: MatchRunner
 var _clock := 0.0

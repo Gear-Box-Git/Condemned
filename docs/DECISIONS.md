@@ -187,3 +187,7 @@ One camera serves four people, so nobody may turn it. A small mirror gives the p
 ## 39. The camera is lower than first planned
 
 At 31 degrees and more, every map looked like a plan and the big pieces stood outside the picture. At 24 the chimney, wheel and tower are in view before they matter, as in the concept pictures. It tips down to 37 when the pack spreads, so cars do not cover each other. When pulling back is not enough it also moves over, sharing out the room at the edges, which took cars out of view from up to 5% of the time to none.
+
+## 40. Everything is shown once behind the loading card
+
+The renderer builds a shader the first time something is drawn, and the game stops while it does. Before a match starts, `WarmUp` therefore draws every effect, weapon, hidden wreck and look-back mirror for three frames while the loading card covers the screen, and `Sfx.prepare()` loads the map's sounds. It keeps one material of each effect, because the renderer drops a shader when the last material using it goes. The first load on a computer takes a little longer in return; the driver remembers the result for the next one. New effects that a map makes while racing belong in `WarmUp._effects()`; hidden parts of a map are found by themselves.

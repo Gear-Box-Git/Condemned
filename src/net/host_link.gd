@@ -214,7 +214,8 @@ func _watch_props(sending: bool) -> Array[Wire.PropState]:
 		else:
 			seen[node] = id
 	for node: Node3D in get_tree().get_nodes_in_group(NetProps.GROUP):
-		if not seen.has(node) and not node.is_queued_for_deletion():
+		# What the loading card hides is beside the runner, and stays here.
+		if not seen.has(node) and runner.is_ancestor_of(node) and not node.is_queued_for_deletion():
 			_announce(node)
 	for id: int in _props:
 		var kept: Dictionary = _props[id]
