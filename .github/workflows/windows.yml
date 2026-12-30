@@ -49,12 +49,16 @@ jobs:
           godot --headless --export-release Windows build/windows/Condemned.exe 2>&1 | tee export.log
           ! grep -q 'ERROR' export.log
           test -s build/windows/Condemned.exe
-      - name: Race the exported exe
-        timeout-minutes: 5
+      - name: Race the exported exe on every map
+        timeout-minutes: 8
         run: |
           mkdir -p shots
-          build/windows/Condemned.exe --headless --fixed-fps 60 --quit-after 3600 -- --bots 2>&1 | tee play.log
-          ! grep -qE 'SCRIPT ERROR|CrashHandler|Failed loading' play.log
+          for map in maps/*/; do
+            map=$(basename "$map")
+            echo "== $map"
+            build/windows/Condemned.exe --headless --fixed-fps 60 --quit-after 3600 -- --bots --map=$map 2>&1 | tee play_$map.log
+            ! grep -qE 'SCRIPT ERROR|CrashHandler|Failed loading' play_$map.log || exit 1
+          done
       - name: Draw a race with the exported exe
         timeout-minutes: 6
         run: |
