@@ -5,6 +5,9 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 ## Unreleased
 
 - Three more cars: a rally hatchback with the sharpest steering, a van with the strongest brakes and a plough, and a hot rod that is quickest away but loose at the back. Each has its own model, armour, damage and engine sound. Bots take cars nobody else has picked
+- Knocked-out players take the launcher on the helicopter that carries the camera: they aim a marker in their own colour and fire rockets at the cars still racing. The first two out bring something down first. Every rocket's landing spot is ringed in time to dodge it, and bots use the launcher too
+- Six more weapons, twelve in all, each with a counter: road saw, tow hook, thumper, tipper, crash cage and girder
+- No more stutter: bots no longer hold the game up five times a second, and every effect, wreck and sound is made ready behind the loading card instead of the first time it is needed. `tools/stutter.sh` finds hitches on any map
 - Bots see narrow places coming, move over in time and brake if they cannot, and queue for a gap that is too narrow to share, so they rarely run into fallen pieces
 - The camera sits lower, so the skyline and the wreckage ahead are in view, and no car is cut off by the edge of the picture. Signs that hide a car turn glassy
 - No car leaves the picture any more, not even alone on a side way, and things that would hide a car fade before they do, on old graphics cards too

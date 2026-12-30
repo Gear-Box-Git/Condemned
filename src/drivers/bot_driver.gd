@@ -271,7 +271,7 @@ func _tempting(at: float, s: float, look: float, rivals: Array[Car]) -> float:
 		for p: WeaponPickup in map.get_tree().get_nodes_in_group(&"pickups"):
 			if not p.is_ready():
 				continue
-			var there := map.routes.main.project(p.global_position)
+			var there := p.road_spot(map.routes.main)
 			var gap := map.routes.main.delta(s, there.x)
 			if gap > 2.0 and gap < look * 1.6:
 				cost -= maxf(1.6 - absf(there.y - at), 0.0) * 0.9

@@ -38,6 +38,7 @@ jobs:
           - audio
           - car_model
           - weapons
+          - launcher
           - modes
           - old_town_job
           - last_ride
@@ -53,6 +54,7 @@ jobs:
           - final_call_job
           - whiteout_job
           - spillway_job
+          - warm_up
     steps:
       - uses: actions/checkout@v7
       - name: Get Godot

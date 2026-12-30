@@ -98,6 +98,17 @@ The piece also adds the branches and stretches its fall creates. `maps/old_town/
 | `magnet` | `hum`, `grab`, `throw`, `hit` |
 | `wet_cement` | `pour`, `splash`, `set` |
 | `breaker` | `charge`, `hit`, `miss` |
+| `road_saw` | `launch`, `bounce`, `bite`, `break` |
+| `tow_hook` | `fire`, `latch`, `yank`, `snap` |
+| `thumper` | `charge`, `slam`, `miss` |
+| `tipper` | `dump`, `knock` |
+| `crash_cage` | `deploy`, `block`, `drop` |
+| `girder` | `extend`, `hit`, `snap` |
+| `camera_rocket` | `ready`, `launch`, `hit` |
+
+A held weapon can take a blow meant for its car: `Weapon.absorb(damage)` returns true when it does. `Blow.strike` asks, so ramming and falling pieces are not affected.
+
+**Camera rockets.** `MatchRunner` puts a `Gunner` (`src/match/gunner.gd`, group `gunners`) in the world for each player who is out and has no choice open. It is the aiming point, moved in race distance and side by that player's `Car.input` or by its own bot logic, and the HUD draws the marker there. It launches a `CameraRocket`, whose path depends on time alone. Off when weapons are off.
 
 **Networked matches.** The host simulates; a joining computer only shows weapons. A node under `world` that lasts (a stick, a ball, a dent, not an effect) joins the group `net_prop` and has `net_kind()`, `net_args()` (plain values, no objects) and a static `net_make(runner, args)` that builds a copy which hits nothing and emits nothing. Add the kind to `NetProps.KINDS`. Optional: `net_anchor()` is the player whose car it hangs on, `net_state()` and `apply_net_state(state)` carry extras, and `net_still()` returning true means the copy finds its own place. Transforms, `Fx`, `Chips`, `Tracer` and the weapon signals are sent for you. `Car.replica` is true where a car is only a prediction.
 

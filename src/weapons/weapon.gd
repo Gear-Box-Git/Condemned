@@ -4,6 +4,8 @@ extends RefCounted
 ## Spawned things (rivets, dynamite, patches) are added under `world`, which the match
 ## clears between rounds; anything in the group "keep" stays until the match ends.
 
+static var _scripts := {}
+
 var car: Car
 var world: Node3D
 var id: StringName
@@ -20,12 +22,21 @@ var _was_down := false
 
 
 static func ids() -> Array[StringName]:
-	return [&"rivet_gun", &"ball_and_chain", &"wet_cement", &"dynamite", &"magnet", &"breaker"]
+	return [
+		&"rivet_gun", &"ball_and_chain", &"tipper", &"crash_cage", &"road_saw", &"wet_cement",
+		&"tow_hook", &"dynamite", &"girder", &"magnet", &"thumper", &"breaker"
+	]
+
+
+## Kept once read: a script nobody holds is dropped, and read again at the next pick-up.
+static func script_of(weapon_id: StringName) -> GDScript:
+	if not _scripts.has(weapon_id):
+		_scripts[weapon_id] = load("res://src/weapons/%s.gd" % weapon_id)
+	return _scripts[weapon_id]
 
 
 static func create(weapon_id: StringName, owner_car: Car, in_world: Node3D) -> Weapon:
-	var script: GDScript = load("res://src/weapons/%s.gd" % weapon_id)
-	var w: Weapon = script.new()
+	var w: Weapon = script_of(weapon_id).new()
 	w.id = weapon_id
 	w.car = owner_car
 	w.world = in_world
@@ -69,4 +80,16 @@ func is_empty() -> bool:
 
 ## Bots ask this instead of knowing every weapon: should it fire now?
 func bot_wants_fire(_rivals: Array[Car]) -> bool:
+	return false
+
+
+## True if a car is within `reach` ahead and less than `off` metres out of the line of fire.
+func lined_up(r: Car, reach: float, off: float) -> bool:
+	var to := r.global_position - car.global_position
+	var d := to.length()
+	return d < reach and to.normalized().dot(car.forward()) > cos(atan2(off, d))
+
+
+## Asked when another weapon hits this car. True if this one takes the blow instead.
+func absorb(_damage: float) -> bool:
 	return false

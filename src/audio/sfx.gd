@@ -18,7 +18,16 @@ const MOMENTS := {
 	"magnet hum": &"magnet_hum", "magnet grab": &"magnet_grab",
 	"magnet throw": &"magnet_throw", "magnet hit": &"metal_medium",
 	"wet_cement pour": &"cement_pour", "wet_cement splash": &"cement_splash", "wet_cement set": &"cement_set",
-	"breaker charge": &"breaker_charge", "breaker hit": &"breaker_hit", "breaker miss": &"breaker_miss"
+	"breaker charge": &"breaker_charge", "breaker hit": &"breaker_hit", "breaker miss": &"breaker_miss",
+	"road_saw launch": &"saw_launch", "road_saw bounce": &"saw_bounce", "road_saw bite": &"saw_bite",
+	"road_saw break": &"breaker_miss", "tow_hook fire": &"hook_fire", "tow_hook latch": &"magnet_grab",
+	"tow_hook yank": &"hook_snap", "tow_hook snap": &"hook_snap",
+	"thumper charge": &"breaker_charge", "thumper slam": &"thumper_slam", "thumper miss": &"breaker_miss",
+	"tipper dump": &"blocks_dump", "tipper knock": &"block_knock",
+	"crash_cage deploy": &"cage_deploy", "crash_cage block": &"cage_block", "crash_cage drop": &"chain_release",
+	"girder extend": &"cage_deploy", "girder hit": &"girder_hit", "girder snap": &"chain_clang",
+	"camera_rocket ready": &"rocket_ready", "camera_rocket launch": &"rocket_launch",
+	"camera_rocket hit": &"metal_heavy"
 }
 const MUSIC_DB := 0.0
 const ENGINES_DB := -0.5
@@ -41,9 +50,6 @@ var _known_missing := {}
 var _later: Array[Array] = []
 var _last_hit := {"time": -1.0, "at": Vector3.INF, "strength": 0.0}
 
-## Files to load, one a frame, so the first collapse does not stall the game.
-var _to_load := PackedStringArray()
-
 var _music: AudioStreamPlayer
 var _muffle := AudioEffectLowPassFilter.new()
 ## The track in the player, and the one play_music() asked for by name.
@@ -64,6 +70,9 @@ var _wind: AudioStreamPlayer
 var _place: AudioStreamPlayer
 var _alarm: AudioStreamPlayer
 var _alarm_level := 0.0
+## The helicopter that carries the camera, heard while someone is at its launcher.
+var _rotor: AudioStreamPlayer
+var _rotor_level := 0.0
 ## bus -> [depth now, depth wanted, seconds to hold, dB per second back]
 var _ducks := {&"music": [0.0, 0.0, 0.0, 6.0], &"engines": [0.0, 0.0, 0.0, 6.0]}
 
@@ -87,6 +96,8 @@ func _ready() -> void:
 	_place = _flat_player(&"Effects")
 	_alarm = _flat_player(&"Effects")
 	_alarm.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_rotor = _flat_player(&"Engines")
+	_rotor.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_listen()
 	Saves.changed.connect(_apply_settings)
 	# Saves loads after this node; its settings are there a moment later.
@@ -171,6 +182,14 @@ func attach_car(car: Car) -> void:
 	voices.append(voice)
 	voice.tree_exiting.connect(func() -> void: voices.erase(voice))
 	car.add_child(voice)
+
+
+## Loads every sound a match on this map may need, so that none is read from disk mid-race.
+func prepare(map: GameMap) -> void:
+	if silent:
+		return
+	for file in _files_for(map):
+		bank.stream(file)
 
 
 ## 0 calm, 1 everything is falling down. The match already drives this by itself; what is
@@ -329,9 +348,6 @@ func _process(dt: float) -> void:
 			if _later[i][0] <= _clock:
 				var due: Array = _later.pop_at(i)
 				play(due[1], due[2], due[3])
-	if not _to_load.is_empty():
-		bank.stream(_to_load[-1])
-		_to_load.resize(_to_load.size() - 1)
 	for who: StringName in _ducks:
 		var d: Array = _ducks[who]
 		d[2] -= dt
@@ -402,6 +418,9 @@ func _update_ambience(dt: float) -> void:
 	_loop(_place, &"", 0.0 if map == null else 0.9, SoundBank.place_file(map.id) if map else "")
 	_alarm_level = move_toward(_alarm_level, danger, dt * 4.0)
 	_loop(_alarm, &"line_alarm", _alarm_level * 0.7)
+	var manned := not get_tree().get_nodes_in_group(Gunner.GROUP).is_empty()
+	_rotor_level = move_toward(_rotor_level, 1.0 if manned else 0.0, dt * 0.8)
+	_loop(_rotor, &"rotor", _rotor_level * 0.55)
 
 
 func _loop(p: AudioStreamPlayer, id: StringName, level: float, path := "") -> void:
@@ -472,8 +491,6 @@ func _on_round_started(_number: int, is_decider: bool) -> void:
 			elif _piece_sound(i)[2] != &"":
 				# Practice can stand a piece up again.
 				loop_on(map.pieces[i], _piece_sound(i)[2], 0.0)
-		if _to_load.is_empty() and not silent:
-			_to_load = _files_for(map)
 	play_music()
 
 
@@ -577,11 +594,9 @@ func _on_weapon_fired(car: Car, weapon: StringName) -> void:
 			play(&"rivet_shot", car.global_position)
 		&"dynamite":
 			play(&"dynamite_fuse", car.global_position - car.forward() * 3.2)
-		&"ball_and_chain", &"magnet", &"wet_cement", &"breaker":
-			# These speak through weapon_moment.
-			pass
 		_:
-			play(&"metal_light", car.global_position)
+			# The rest speak through weapon_moment.
+			pass
 
 
 func _on_weapon_moment(weapon: StringName, what: StringName, at: Vector3, strength: float) -> void:
@@ -631,13 +646,20 @@ func _piece_at(piece: int) -> Vector3:
 
 ## [material, extra events at the landing, loop left behind] of a piece on this map.
 func _piece_sound(piece: int) -> Array:
-	var map := _map()
+	return _sound_of(_map(), piece)
+
+
+func _sound_of(map: GameMap, piece: int) -> Array:
 	var all: Array = SoundBank.MAPS.get(map.id, {}).get("pieces", []) if map else []
 	return all[piece] if piece >= 0 and piece < all.size() else [&"brick", [], &""]
 
 
 func _moment(piece: int, what: StringName) -> StringName:
-	return SoundBank.fall_event(_piece_sound(piece)[0], what)
+	return _moment_of(_map(), piece, what)
+
+
+func _moment_of(map: GameMap, piece: int, what: StringName) -> StringName:
+	return SoundBank.fall_event(_sound_of(map, piece)[0], what)
 
 
 ## Water keeps pouring and fire keeps burning until the match ends.
@@ -651,16 +673,21 @@ func _leave_running(piece: int) -> void:
 	(p.get_node("Loop_" + loop) as Node3D).global_position = p.badge_down
 
 
-## Everything a match on this map may need, most urgent last.
 func _files_for(map: GameMap) -> PackedStringArray:
-	var out := PackedStringArray()
+	var out := PackedStringArray([SoundBank.loop_file(&"wind"), SoundBank.loop_file(&"line_alarm")])
+	out.append(SoundBank.place_file(map.id))
+	for id in SoundBank.CAR_LOOPS + SoundBank.OBJECT_LOOPS:
+		out.append(SoundBank.loop_file(id))
+	var track: StringName = SoundBank.MAPS.get(map.id, {}).get("track", &"notice")
+	for stem: StringName in SoundBank.TRACKS[track]:
+		out.append(SoundBank.stem_file(track, stem))
 	for event: StringName in SoundBank.EVENTS:
-		var folder: String = SoundBank.EVENTS[event][0]
-		if not folder.begins_with("demolition/") and not folder.begins_with("ui/"):
+		if not String(SoundBank.EVENTS[event][0]).begins_with("demolition/"):
 			out.append_array(SoundBank.files_of(event))
+	out.append_array(SoundBank.files_of(&"rattle"))
 	for i in map.pieces.size():
 		for what: StringName in [&"collapse", &"fall", &"groan", &"crack"]:
-			for file in SoundBank.files_of(_moment(i, what)):
-				if not out.has(file):
-					out.append(file)
+			out.append_array(SoundBank.files_of(_moment_of(map, i, what)))
+		for extra: StringName in _sound_of(map, i)[1]:
+			out.append_array(SoundBank.files_of(extra))
 	return out
