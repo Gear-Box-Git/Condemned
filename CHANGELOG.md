@@ -4,6 +4,7 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 
 ## Unreleased
 
+- The game is now called Slabfall. Settings, medals and progress from test builds under the working title, Condemned, carry over on the first start
 - Shared interfaces for cars, maps, falling pieces, weapons, drivers, camera, sound and saves
 - Match rules, arcade driving, bots, one shared camera, red line and HUD
 - Old Town with the falling chimney: brick streets, shops, wrecks, a wrecking crane and six small drops

@@ -166,7 +166,7 @@ Nearest names: Slatefall (falling-block game on itch.io), Slicefall (itch.io), S
 | Ruinway | No clash found, but says less about things falling |
 | Kerbfall | No clash found, 0 results on Steam. Second choice: "kerb" is spelled "curb" in the US |
 
-A direct clash in a register would change this; Kerbfall is the fallback, after the same checks. The repository, code and saves keep the working title until one planned rename.
+A direct clash in a register would change this; Kerbfall is the fallback, after the same checks. The game, exe, zip and documents now use Slabfall; only the repository keeps the working title. Godot names the save folder after the game, so a first start with no save of its own reads the one in the old folder and writes it to the new one. The old folder is never changed.
 
 ## 35. The departing plane runs on a timetable
 

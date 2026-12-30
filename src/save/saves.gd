@@ -19,27 +19,39 @@ const DEFAULTS := {
 	"setup": {}
 }
 
+## Godot names the save folder after the game. Test builds had this name.
+const OLD_FOLDER := "Condemned (working title)"
+
 var path := "user://save.json"
 var data := {}
 
 
 func _ready() -> void:
-	load_file()
+	if not load_file():
+		take_over(OS.get_user_data_dir().get_base_dir().path_join(OLD_FOLDER).path_join("save.json"))
 
 
-func load_file() -> void:
+## Start from a save kept somewhere else, and write it to our own path. The old file stays.
+func take_over(old: String) -> void:
+	if load_file(old):
+		save_file()
+
+
+## False when there was nothing readable, which leaves the defaults.
+func load_file(from := path) -> bool:
 	data = DEFAULTS.duplicate(true)
-	var files: Array[String] = [path, path + ".bak"]
+	var files: Array[String] = [from, from + ".bak"]
 	# Some systems swap files in two steps. Stopped between them, the new save is still
 	# complete under its temporary name.
-	if not FileAccess.file_exists(path):
-		files.insert(0, path + ".tmp")
+	if not FileAccess.file_exists(from):
+		files.insert(0, from + ".tmp")
 	for candidate in files:
 		var found: Variant = _read(candidate)
 		if found is Dictionary:
 			_merge(data, found)
 			data["version"] = VERSION
-			return
+			return true
+	return false
 
 
 func _read(file: String) -> Variant:

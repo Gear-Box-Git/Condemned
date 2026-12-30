@@ -2,7 +2,7 @@ extends Node
 ## Moves between the menus and a match. Menus call play(); MatchScene reads `config`.
 
 const MATCH := "res://src/match/match_scene.tscn"
-const GAME_NAME := "Condemned"
+const GAME_NAME := "Slabfall"
 const MENUS := "res://src/ui/menus.tscn"
 
 ## What MatchScene plays next. Null means it reads the command line.

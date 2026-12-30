@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 
-config/name="Condemned (working title)"
+config/name="Slabfall"
 config/version="0.1.0"
 run/main_scene="res://src/ui/menus.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
