@@ -61,6 +61,10 @@ jobs:
           build/windows/Condemned.exe --rendering-driver d3d12 --audio-driver Dummy --resolution 640x360 \
             --fixed-fps 20 --disable-vsync -- --bots --shots="$(cygpath -m "$PWD")/shots" --at=6 2>&1 | tee draw.log
           ls shots/*.png
+      - name: Go through the menus of the exported exe
+        timeout-minutes: 5
+        shell: pwsh
+        run: tools/windows_menu_check.ps1 "$PWD\build\windows\Condemned.exe" "$PWD\shots"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
