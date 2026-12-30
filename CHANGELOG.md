@@ -28,6 +28,7 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 - Final Call: an abandoned airport at sunset, a wide fast triangle. The control tower falls across the runway, the airliner blows apart into a tunnel and a ramp, and the fuel tanks set the last bend on fire.
 - Spillway: over the crest of a dam, down the valley and back up. The gate bursts and leaves a jump above and rafts on a flooded road below, a pylon pinches the uphill bend, and the turbine hall blows up over the downhill
 - Whiteout: a ski village with four hairpins on packed snow. An avalanche buries the top straight and a chalet and leaves a higher road, the cable car tower drops two cabins on the bottom straight, and the pond breaks into sheets that each sink behind one car
+- Solo job on Spillway, High Water: beat three waves to the top of the climb while the map comes down ahead of you
 - Party matches with empty seats, the four-map Cup, Practice with pieces to drop and raise, a framework for Solo Jobs with three medals, and a playable tutorial
 - Paint and armour looks that medals unlock
 - Solo job in Old Town, Five to Flatten: ram five marked houses until they collapse while two rivals hunt you
