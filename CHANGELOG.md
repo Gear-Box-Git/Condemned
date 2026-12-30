@@ -11,6 +11,7 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 - Old Town's gas main: the main straight bulges, burns and blows into a crater that leaves one lane
 - Old Town's infield is closed off by hoardings until the shortcut opens; trees stand clear of the camera
 - Automatic tests for rules, saves, input, all eight track combinations and full bot matches
+- Windows build: one self-contained exe, exported and played on Windows by an automatic check
 - Sound: engines, tyres, impacts, weapons, demolition, match signals and a track in four stems, all synthesised by script
 - Sound for the other four weapons, seven more building materials, damaged engines, landings, road surfaces and all eight map backgrounds
 - Music: three more race tracks and a menu track; the music goes muffled while paused
@@ -19,8 +20,9 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 - The tow from the car ahead lasts long enough to get past, and the front of the grid starts on the outside of the first bend, so starting in front matters less
 - Bots move out of line when a car with a breaker or rivet gun is close behind them
 - Last Ride: a dusk funfair on a figure of eight. The big wheel rolls through the crossing, the coaster folds over the back straight, the carousel waltzes into the left loop.
+- Blast Pit: a stepped quarry with a steep climb. A landslide buries the high road in boulders and opens a way down the scree, a conveyor snaps over the right bend, and a runaway dump truck rolls onto the low road.
 - Top Deck: a pinched loop on a car park roof. Half the roof tilts down a floor and its parked cars pile up on the bend, a water tank bursts and leaves slippery pools, and a spiral ramp comes down on the far bend
 - Party matches with empty seats, the four-map Cup, Practice with pieces to drop and raise, a framework for Solo Jobs with three medals, and a playable tutorial
 - Paint and armour looks that medals unlock
 - Solo job in Old Town, Five to Flatten: ram five marked houses until they collapse while two rivals hunt you
-- Windows build: one self-contained exe, exported and played on Windows by an automatic check
+- Solo job in Last Ride, Runaway Wheel: the big wheel follows you round the lap while the coaster and the carousel come down ahead. A mirror shows how close it is

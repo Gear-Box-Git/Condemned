@@ -98,7 +98,7 @@ Dusk funfair, strings of bulbs, striped tents, stalls. Flat figure of eight with
 - **A Big wheel:** rolls off its stand through the crossing and lies flat, propped on its cabins, over the lower right bend. Drive the gaps.
 - **B Roller coaster:** wooden section drops by the back straight, track across the verge, cars spilled.
 - **C Carousel:** spins across the middle into the left loop and lies tilted.
-- Job: stay ahead of the wheel for a lap.
+- Job: stay ahead of the wheel for a lap. As built it is "Runaway Wheel": the coaster and the carousel fall ahead, and a mirror shows the wheel.
 - As built: 417 m lap, about 16 s. The wheel takes 8 s to roll across and lie down. Two cabins stand in the road under it, each with a wide gap inside (5.8 m) and a tight one outside (3 m); the lattice is over 2.2 m up and thins out while a car is under it. The coaster leaves 7.9 m of the back straight with the fallen track as a bump across it. The carousel leaves 6.8 m of the left loop.
 
 ### Blast Pit
@@ -107,6 +107,7 @@ Ochre stepped quarry. High road along a ledge, low road with a kink.
 - **B Conveyor bridge:** breaks over the right bend, low gap to duck through.
 - **C Dump truck:** yellow giant on its side across half the low road.
 - Job: carry explosives down without a big hit.
+- As built: 393 m lap. The high road is 10 m above the low one, and the climb back up is one in four. The landslide leaves three heaps to weave between and pours a ramp of scree down the drop, which any car can take. The broken conveyor leaves 6.9 m of the road under its raised half; it thins out while a car is beneath. The dump truck leaves 5.9 m on the inside.
 
 ### Top Deck
 Overcast city. Two-storey car park roof, loop pinched in the middle, parked cars on the infield, guard hut.

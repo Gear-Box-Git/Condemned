@@ -1,6 +1,6 @@
 extends Node3D
 ## Plays one match. Command line, after "--": --bots, --map=ID, --mask=N, --seed=N,
-## --skill=N, --cars=a,b,c,d, --shots=DIR (see tools/capture.sh).
+## --skill=N, --cars=a,b,c,d, --mode=ID, --shots=DIR (see tools/capture.sh).
 
 var runner: MatchRunner
 
@@ -12,6 +12,7 @@ func _ready() -> void:
 		var kv := a.trim_prefix("--").split("=")
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	config.map_id = args.get("map", "old_town")
+	config.mode = StringName(args.get("mode", "party"))
 	config.match_seed = int(args.get("seed", "1"))
 	config.bot_skill = int(args.get("skill", "1"))
 	if args.has("bots"):
@@ -24,7 +25,7 @@ func _ready() -> void:
 		var picks: PackedStringArray = args.cars.split(",")
 		for i in 4:
 			config.cars[i] = picks[i % picks.size()]
-	runner = MatchRunner.new()
+	runner = Modes.create_runner(config)
 	add_child(runner)
 	runner.setup(config)
 	var hud := Hud.new()
