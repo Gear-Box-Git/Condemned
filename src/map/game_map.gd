@@ -20,6 +20,8 @@ var pickups: Array[Vector2] = []
 var start_s := 0.0
 ## Below this height a car has fallen out of the map.
 var kill_y := -12.0
+## Metres off the road at which a car counts as lost and is put back.
+var lost_beyond := 14.0
 ## Red line pace in m/s before it speeds up, for slower or faster maps.
 var line_pace := 17.0
 ## Camera defaults a map may tune.
@@ -88,6 +90,13 @@ func road_transform(s: float, lateral: float, lift := 0.35) -> Transform3D:
 	return Transform3D(Basis.looking_at(line.tangent(s)), p + Vector3.UP * lift)
 
 
+## Slot 0 is the front. It gets the outside of the first bend, which evens out its head start.
 func grid_transform(slot: int) -> Transform3D:
-	var lateral := -2.6 if slot % 2 == 0 else 2.6
+	var bend := 0.0
+	var d := 0.0
+	while absf(bend) < 0.01 and d < 150.0:
+		bend = routes.main.curvature(start_s + d, 9.0)
+		d += 4.0
+	var outside := -2.6 if bend >= 0.0 else 2.6
+	var lateral := outside if slot % 2 == 0 else -outside
 	return road_transform(start_s - 3.0 - slot * 4.2, lateral)

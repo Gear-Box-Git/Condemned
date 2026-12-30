@@ -24,7 +24,7 @@ The plans in the artifact are drawn at about one unit per metre, which would giv
 
 ## 6. Pack aid
 
-Cars behind the leader get up to 11% more pace, by distance, humans and bots alike. One shared screen only works if the pack stays together.
+Cars behind the leader get up to 18% more pace and grip, by distance, humans and bots alike. The aid builds fast and fades slowly, so a car that catches up can also get past. The front car starts on the outside of the first bend. One shared screen only works if the pack stays together.
 
 ## 7. Models are made by script
 
@@ -48,7 +48,35 @@ This repository uses SHA-256 object names. Older `actions/checkout` versions fai
 
 One simple licence for the whole project. Third-party assets keep theirs.
 
-## 11. The game will be called Slabfall
+## 11. All sound is synthesised by script
+
+Every sound and every note comes from Python in `tools/audio/`, with no samples and no outside recordings, so there is nothing to license and any sound can be changed and rebuilt. Falls are made by material, not by map: eight materials cover 24 pieces, and a table picks one for each. Music is four race tracks in four stems that join as pieces fall, two maps to a track, and one menu track. What would change it: a listener finding a sound unconvincing that synthesis cannot fix. Then a CC0 recording may replace it, logged in `ASSETS.md`.
+
+## 12. The wrecking ball is not a physics body
+
+A heavy body on a jointed chain tugs its car about, stretches at speed and tangles. The ball carries its own momentum in script, the chain only ever pulls the ball, and it glances off its own car's tail. So braking and turning swing it the same way every time and it cannot trip its owner.
+
+## 13. Pick-ups show what they give
+
+The weapon hovers over its plate, and a row of three always offers three kinds. Choosing a lane is then a choice of weapon. The order is fixed, not random, so tests repeat.
+
+## 14. Marks on the road are low and capped
+
+Dynamite dents (9 cm lip) and set cement (13 cm) are real bumps that last the match, but no more than 14 and 8 at a time, and tests drive every car over them at full speed. They can never close a route.
+
+## 15. A crossing is two passes of one line
+
+Last Ride's road meets itself on the level. It stays one centre line: a car's place is always looked up near its last place, so the two passes never swap, and cutting across a loop gains nothing. The open points of the loops have no barriers because the wheel and the carousel come through there.
+
+## 16. The fallen wheel is solid only where it stands
+
+Its hub and cabins stop cars. The lattice overhead has no collision, so resets, which look for the road from above, cannot put a car on top of it. It fades while anyone drives beneath.
+
+## 17. The roof is a chain of rigid slabs, and the line follows it
+
+When Top Deck's roof drops, everything on it moves with its slab, and the centre line, camera, bots and pick-ups are lowered to match. Distances along the lap are not measured again, so nobody's place changes. Cars standing on the slab ride it down: wrecking half the map at once would punish drivers who had nowhere to go.
+
+## 18. The game will be called Slabfall
 
 "Condemned" is taken by the horror game *Condemned: Criminal Origins* (2005), so it stays a working title only. The public name is **Slabfall**, one word. It says what the game is about, big pieces of a map coming down on the road, it is short enough for a title screen, and it is spelled as it sounds. It does not say "racing", so the tagline and key art must.
 

@@ -5,11 +5,20 @@ extends Node3D
 
 enum Phase { IDLE, COUNTDOWN, RACING, ROUND_OVER, MATCH_OVER }
 
+## Play is over. `result` has mode, map_id, winner (-1 for none) and points; solo jobs add
+## medal (0 to 3), score and best.
+signal finished(result: Dictionary)
+
 const ROUND_SECONDS := 40.0
 const CHOICE_SECONDS := 5.0
 const OVER_SECONDS := 3.6
 const STUCK_SECONDS := 2.2
 const WRONG_WAY_SECONDS := 1.8
+## Moving but getting nowhere for this long also earns a reset.
+const NO_PROGRESS_SECONDS := 4.0
+## How fast the pack's tow builds and fades, per second.
+const TOW_RISE := 0.15
+const TOW_FADE := 0.035
 
 var config: GameConfig
 var rules: MatchRules
@@ -29,6 +38,8 @@ var stats := {"resets": 0, "causes": {}, "round_times": []}
 
 var _stuck := [0.0, 0.0, 0.0, 0.0]
 var _wrong := [0.0, 0.0, 0.0, 0.0]
+var _idle := [0.0, 0.0, 0.0, 0.0]
+var _best_s := [0.0, 0.0, 0.0, 0.0]
 var _last_count := 0
 var _overtime := false
 var _pickups: Array[WeaponPickup] = []
@@ -72,6 +83,11 @@ func setup(for_config: GameConfig) -> void:
 	Bus.panel_lost.connect(_on_panel_lost)
 
 
+## Whether the HUD draws the row of scores.
+func shows_scores() -> bool:
+	return true
+
+
 func start_match() -> void:
 	_begin_round()
 
@@ -110,6 +126,8 @@ func _begin_round() -> void:
 			car.remove_meta(&"crushed")
 		_stuck[car.player] = 0.0
 		_wrong[car.player] = 0.0
+		_idle[car.player] = 0.0
+		_best_s[car.player] = car.race_s
 		if drivers[car.player] is BotDriver:
 			drivers[car.player].on_round_start()
 	line.active = false
@@ -139,7 +157,7 @@ func _physics_process(dt: float) -> void:
 		Phase.RACING:
 			clock += dt
 			_poll(dt)
-			_track_progress()
+			_track_progress(dt)
 			_help_out(dt)
 			_advance_line(dt)
 			_find_knockouts()
@@ -147,12 +165,16 @@ func _physics_process(dt: float) -> void:
 		Phase.ROUND_OVER:
 			clock += dt
 			_poll(dt)
-			_track_progress()
+			_track_progress(dt)
 			_tick_choices(dt)
 			if clock >= OVER_SECONDS and choices.is_empty() and map.is_settled():
 				if rules.match_winner >= 0:
 					phase = Phase.MATCH_OVER
 					Bus.match_ended.emit(rules.match_winner, rules.points)
+					finished.emit({
+						"mode": config.mode, "map_id": config.map_id,
+						"winner": rules.match_winner, "points": rules.points.duplicate()
+					})
 				else:
 					_begin_round()
 
@@ -168,7 +190,7 @@ func _poll(dt: float) -> void:
 			d.poll(car.input)
 
 
-func _track_progress() -> void:
+func _track_progress(dt: float) -> void:
 	var mask := map.mask()
 	var lead := -INF
 	for c in live():
@@ -176,9 +198,11 @@ func _track_progress() -> void:
 		c.race_s += map.routes.main.delta(c.spot.s, spot.s)
 		c.spot = spot
 		lead = maxf(lead, c.race_s)
-	# Pack aid: the further back, the stronger the tow. Same for humans and bots.
+	# Pack aid: the further back, the stronger the tow. It fades slowly, so a car that has
+	# caught up still has the speed to get past. Same for humans and bots.
 	for c in live():
-		c.boost = 1.0 + 0.11 * clampf((lead - c.race_s - 2.0) / 28.0, 0.0, 1.0)
+		var tow := 1.0 + 0.18 * clampf((lead - c.race_s - 1.0) / 12.0, 0.0, 1.0)
+		c.boost = move_toward(c.boost, tow, dt * (TOW_RISE if tow > c.boost else TOW_FADE))
 
 
 func _advance_line(dt: float) -> void:
@@ -200,15 +224,21 @@ func _help_out(dt: float) -> void:
 		_stuck[p] = _stuck[p] + dt if (trying and stopped) or c.upside_down() else 0.0
 		var against := c.forward().dot(c.spot.tangent) < -0.35 and c.forward_speed > 3.0
 		_wrong[p] = _wrong[p] + dt if against else 0.0
-		if c.spot.off_road > 14.0:
+		if c.race_s > _best_s[p] + 4.0 or c.race_s < _best_s[p] - 60.0:
+			_best_s[p] = c.race_s
+			_idle[p] = 0.0
+		elif trying:
+			_idle[p] += dt
+		if c.spot.off_road > map.lost_beyond:
 			_stuck[p] += dt * 2.0
-		if _stuck[p] > STUCK_SECONDS or _wrong[p] > WRONG_WAY_SECONDS:
+		if _stuck[p] > STUCK_SECONDS or _wrong[p] > WRONG_WAY_SECONDS or _idle[p] > NO_PROGRESS_SECONDS:
 			reset_car(c)
 
 
 func reset_car(c: Car) -> void:
 	_stuck[c.player] = 0.0
 	_wrong[c.player] = 0.0
+	_idle[c.player] = 0.0
 	stats.resets += 1
 	var s := c.spot.s
 	# Never set a car down inside wreckage: step forward to an open bit of road.
@@ -231,6 +261,8 @@ func reset_car(c: Car) -> void:
 			best = at
 	c.place(map.road_transform(s, best), 9.0)
 	c.shield = 1.2
+	if drivers[c.player] is BotDriver:
+		drivers[c.player].on_reset()
 	Bus.car_reset.emit(c.player)
 
 

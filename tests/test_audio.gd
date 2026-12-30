@@ -27,10 +27,84 @@ func test_only_loops_loop() -> void:
 
 
 func test_stems_line_up() -> void:
-	var want: float = load(SoundBank.stem_file(&"drums")).get_length()
-	check(want >= 30.0 and want <= 60.0, "the track is %.1f s long" % want)
-	for id in SoundBank.STEMS:
-		check(absf(load(SoundBank.stem_file(id)).get_length() - want) < 0.0001, "stem %s has the same length" % id)
+	for track: StringName in SoundBank.TRACKS:
+		var stems: Array = SoundBank.TRACKS[track]
+		var want: float = load(SoundBank.stem_file(track, stems[0])).get_length()
+		check(want >= 30.0 and want <= 60.0, "%s is %.1f s long" % [track, want])
+		for id: StringName in stems:
+			var got: float = load(SoundBank.stem_file(track, id)).get_length()
+			check(absf(got - want) < 0.0001, "%s stem %s has the same length" % [track, id])
+
+
+func test_every_map_has_its_sound() -> void:
+	for id in GameMap.IDS:
+		var m: Dictionary = SoundBank.MAPS.get(id, {})
+		check(not m.is_empty(), "%s is in the table" % id)
+		check(SoundBank.TRACKS.has(m.track) and m.track != SoundBank.MENU_TRACK, "%s has a race track" % id)
+		for ground: StringName in [m.road, m.rough]:
+			check(ground == &"" or SoundBank.GROUNDS.has(ground), "%s: ground %s" % [id, ground])
+		equal(m.pieces.size(), MatchRules.PIECES, "%s pieces" % id)
+		for piece: Array in m.pieces:
+			for what: StringName in [&"crack", &"groan", &"fall", &"collapse"]:
+				var event := SoundBank.fall_event(piece[0], what)
+				check(SoundBank.EVENTS.has(event), "%s: %s" % [id, event])
+			for extra: StringName in piece[1]:
+				check(SoundBank.EVENTS.has(extra), "%s: %s" % [id, extra])
+			check(piece[2] == &"" or SoundBank.OBJECT_LOOPS.has(piece[2]), "%s: loop %s" % [id, piece[2]])
+
+
+func test_weapon_moments_have_events() -> void:
+	for moment: String in Sfx.MOMENTS:
+		check(SoundBank.EVENTS.has(Sfx.MOMENTS[moment]), moment)
+
+
+func test_loop_on_follows_its_node() -> void:
+	var was: bool = Sfx.silent
+	Sfx.silent = false
+	var node := Node3D.new()
+	add_child(node)
+	Sfx.loop_on(node, &"fire", 0.5)
+	Sfx.loop_on(node, &"fire", 0.25)
+	equal(node.get_child_count(), 1, "one player however often it is called")
+	var p := node.get_child(0) as AudioStreamPlayer3D
+	check(p.playing and absf(p.volume_db - linear_to_db(0.25)) < 0.01, "it plays at the last level")
+	Sfx.loop_on(node, &"fire", 0.0)
+	check(not p.playing, "zero stops it")
+	Sfx.silent = was
+	node.queue_free()
+	OS.delay_msec(150)
+	await get_tree().process_frame
+
+
+func test_wreck_keeps_burning() -> void:
+	var m := await make_match(1)
+	var was: bool = Sfx.silent
+	Sfx.silent = false
+	Bus.piece_down.emit(2)
+	var p := m.map.pieces[2].get_node_or_null("Loop_gas_flame") as AudioStreamPlayer3D
+	check(p != null and p.playing, "the gas main burns on")
+	Bus.round_started.emit(1, false)
+	check(p != null and not p.playing, "a piece that stands again is quiet")
+	Sfx.silent = was
+	await drop_match(m)
+	Sfx._to_load.clear()
+	Sfx._new_match()
+	Sfx.stop_music()
+	OS.delay_msec(150)
+	await get_tree().process_frame
+
+
+func test_music_picks_its_track() -> void:
+	Sfx._new_match()
+	equal(Sfx._wanted_track(), SoundBank.MENU_TRACK, "no map, menu track")
+	Sfx.play_music(&"load")
+	equal(Sfx._wanted_track(), &"load", "a track can be asked for")
+	var m := await make_match(1)
+	Sfx.play_music()
+	equal(Sfx._wanted_track(), SoundBank.MAPS[&"old_town"].track, "the map picks")
+	await drop_match(m)
+	Sfx.stop_music()
+	Sfx._new_match()
 
 
 ## Decodes everything faster than real time and looks at the samples.
@@ -56,6 +130,8 @@ func test_no_clipping_and_no_silence() -> void:
 func test_polyphony_cap() -> void:
 	var was: bool = Sfx.silent
 	Sfx.silent = false
+	# Sounds play in real time. Hold the mixer, or a short one ends before a busy machine counts it.
+	AudioServer.lock()
 	for event: StringName in [&"metal_light", &"explosion", &"ui_move"]:
 		var cap: int = SoundBank.EVENTS[event][3]
 		for i in cap + 5:
@@ -70,6 +146,7 @@ func test_polyphony_cap() -> void:
 				Sfx.play(event, Vector3.ZERO)
 	Sfx.play(&"collapse", Vector3.ZERO)
 	equal(Sfx.count(&"collapse"), 1, "collapse gets a player")
+	AudioServer.unlock()
 	Sfx.play(&"no_such_sound")
 	for p: Node in Sfx._flat + Sfx._world:
 		p.stop()
@@ -132,6 +209,31 @@ func test_engine_follows_the_car() -> void:
 		check(voice.levels[&"off_high"] > voice.levels[&"on_high"], "%s sounds different off the gas" % id)
 		voice.free()
 		car.queue_free()
+
+
+func test_hurt_engine_misfires() -> void:
+	var car := Car.create(&"muscle", 0, Color.WHITE)
+	car.freeze = true
+	add_child(car)
+	car.set_physics_process(false)
+	var voice := CarVoice.new()
+	voice.setup(car, Sfx.bank, false)
+	car.controls_locked = false
+	car.input.throttle = 1.0
+	for hurt: float in [0.0, 0.9]:
+		car.damage.total = hurt
+		var coughs := 0
+		var was := 0.0
+		for i in 600:
+			voice.update_engine(1.0 / 60.0)
+			coughs += 1 if voice._miss > was else 0
+			was = voice._miss
+		check(coughs == 0 if hurt == 0.0 else coughs >= 4 and coughs <= 25, "%d misfires at damage %.1f" % [coughs, hurt])
+	for i in 60:
+		voice._update_tyres(1.0 / 60.0)
+	check(voice.levels[&"car_fire"] > 0.5, "a burning engine is heard")
+	voice.free()
+	car.queue_free()
 
 
 func test_music_builds() -> void:

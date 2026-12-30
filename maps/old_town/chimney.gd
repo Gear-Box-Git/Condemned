@@ -14,6 +14,12 @@ const RAMP_AFTER := 9.0
 const RAMP_MIN := -4.6
 const RAMP_MAX := 2.6
 const RAMP_HEIGHT := 1.9
+## Banks of spilt brick that steer a stray car back onto the ramp instead of into the
+## pocket beside it: metres past the chimney, metres across.
+const FUNNEL := [
+	[Vector2(-19.0, -13.4), Vector2(-10.5, -7.6), Vector2(-4.0, -5.5), Vector2(-1.6, -5.1)],
+	[Vector2(-19.0, 14.6), Vector2(-10.5, 5.9), Vector2(-4.0, 3.5), Vector2(-1.6, 3.1)]
+]
 const FALL := 3.4
 const MODEL := "res://maps/old_town/models/chimney.glb"
 const BITS := "res://maps/old_town/models/chimney_bits.glb"
@@ -40,8 +46,11 @@ var _down_body: StaticBody3D
 var _angles := PackedFloat32Array()
 var _parts := {}
 var _panels: Array[Array] = []
+## The panels at rest, drawn as one.
+var _lying: MeshInstance3D
 var _plug: MeshInstance3D
 var _pile: MeshInstance3D
+var _banks: Array[MeshInstance3D] = []
 var _spill: Node3D
 var _bits: Node3D
 var _brick: ShaderMaterial
@@ -120,6 +129,8 @@ func _build(map: GameMap) -> void:
 	var ramp := ramp_mesh(map.routes.main)
 	var ramp_node := RoadBuilder.add(_down_body, ramp, MatLib.get_material(&"rubble"))
 	ramp_node.get_child(0).set_meta(&"rough", true)
+	for side: Array in FUNNEL:
+		TownKit.bank_wall(map.routes.main, _funnel(side), _down_body)
 	# The pile drawn over it has the same top and proper sloping sides.
 	ramp_node.mesh = null
 	Bus.piece_impact.connect(_on_impact)
@@ -147,13 +158,19 @@ func ramp_mesh(line: TrackLine) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rows := 34
-	var cols := 14
+	var cols := 16
 	for r in rows + 1:
 		var along := lerpf(-RAMP_BEFORE, RAMP_AFTER, r / float(rows))
 		for k in cols + 1:
-			var lat := lerpf(RAMP_MIN - 0.6, RAMP_MAX + 0.6, k / float(cols))
+			# The outermost columns are the pile's sloping sides: nobody gets in under it,
+			# and a car that missed the ramp can still climb on.
+			var lat := lerpf(RAMP_MIN - 0.6, RAMP_MAX + 0.6, clampf((k - 1) / float(cols - 2), 0.0, 1.0))
+			var top := ramp_height(along, lat)
+			if k == 0 or k == cols:
+				lat += 2.6 * (-1.0 if k == 0 else 1.0)
+				top = -0.12
 			var p := line.point(s + along, lat)
-			p.y += ramp_height(along, lat)
+			p.y += top
 			st.set_uv(Vector2(lat, along))
 			st.add_vertex(p)
 	for r in rows:
@@ -252,11 +269,28 @@ func _build_art(line: TrackLine) -> void:
 	_pile.mesh = _pile_mesh(line)
 	_pile.material_override = MatLib.get_material(&"rubble")
 	add_child(_pile)
+	for side: Array in FUNNEL:
+		var bank := TownKit.bank(line, _funnel(side), 1.5, 0.8)
+		_banks.append(TownKit.place(self, bank, Transform3D.IDENTITY, MatLib.get_material(&"rubble")))
+	var lying := []
+	for p in _panels:
+		lying.append([(p[0] as MeshInstance3D).mesh, frame * (p[2] as Transform3D)])
+	_lying = TownKit.place(self, TownKit.merge(lying), Transform3D.IDENTITY)
+	for i in _lying.mesh.get_surface_count():
+		var id := StringName(_lying.mesh.surface_get_material(i).resource_name)
+		_lying.set_surface_override_material(i, _brick if id == &"chimney_brick" else MatLib.get_material(id))
 	_bits = Node3D.new()
 	add_child(_bits)
 	_spill = Node3D.new()
 	add_child(_spill)
 	_scatter_bits(line, rng)
+
+
+func _funnel(side: Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p: Vector2 in side:
+		out.append(Vector2(s + p.x, p.y))
+	return out
 
 
 ## Curved slabs end up against the broken ends, clear of the lane over the top.
@@ -316,7 +350,9 @@ func _pose_art(t: float) -> void:
 	for id: String in _parts:
 		(_parts[id] as Node3D).transform = frame * _section_pose(id, t)
 	var a := angle_at(t)
+	_lying.visible = t >= FALL
 	for p in _panels:
+		(p[0] as Node3D).visible = t < FALL
 		var middle: Vector3 = p[1]
 		var rest: Transform3D = p[2]
 		var u := clampf((t - p[4]) / (p[3] - p[4]), 0.0, 1.0)
@@ -331,6 +367,9 @@ func _pose_art(t: float) -> void:
 	var rise := smoothstep(FALL - 0.16, FALL, t)
 	_pile.visible = rise > 0.0
 	_pile.scale.y = maxf(rise, 0.01)
+	for bank in _banks:
+		bank.visible = _pile.visible
+		bank.scale.y = _pile.scale.y
 	_bits.visible = t > 0.0
 	_tumble.set_shader_parameter(&"clock", t)
 
@@ -414,7 +453,18 @@ func _scatter_bits(line: TrackLine, rng: RandomNumberGenerator) -> void:
 				)
 			)
 			flight = minf(_drop_time(from.y - p.y), FALL - t0 + rng.randf() * 0.3)
-		_add_bit(lists[kind], rng, p, from, t0, flight)
+		TownKit.add_bit(lists[kind], rng, p, from, t0, flight)
+	# Broken lumps trodden into the lane: real shapes, but too low to feel.
+	for i in 130:
+		var along := rng.randf_range(-RAMP_BEFORE + 1.0, RAMP_AFTER - 0.8)
+		var lat := rng.randf_range(RAMP_MIN, RAMP_MAX)
+		var p := line.point(s + along, lat)
+		p.y += ramp_height(along, lat) + 0.01
+		var from := p + Vector3.UP * rng.randf_range(1.2, 2.6)
+		var kind: String = ["lump_0", "lump_1", "lump_2"][i % 3]
+		TownKit.add_bit(lists[kind], rng, p, from, FALL - rng.randf_range(0.0, 0.1), rng.randf_range(0.2, 0.5), 0.95)
+		var low: Transform3D = lists[kind][-1][0]
+		lists[kind][-1][0] = Transform3D(low.basis.scaled(Vector3(1.0, 0.4, 1.0)), low.origin)
 	# Bricks shaken out of the joints while it is still in the air.
 	for i in 420:
 		var y: float = [9.9, 16.5, 23.5, 29.2][rng.randi_range(0, 3)] + rng.randfn(0.0, 0.6)
@@ -423,7 +473,7 @@ func _scatter_bits(line: TrackLine, rng: RandomNumberGenerator) -> void:
 			frame * (_rigid(y, angle_at(t0)) + Vector3(rng.randf_range(-1.7, 1.7), rng.randf_range(-1.0, 1.0), 0))
 		)
 		var out := Vector3(rng.randfn(0.0, 3.6), 0.05, -y - rng.randfn(0.0, 1.6))
-		_add_bit(
+		TownKit.add_bit(
 			lists["brick" if i % 3 else "half"],
 			rng,
 			_rest_on_ground(line, frame * out),
@@ -437,10 +487,10 @@ func _scatter_bits(line: TrackLine, rng: RandomNumberGenerator) -> void:
 		var a := rng.randfn(0.0, 0.8)
 		var p := frame * Vector3(cos(a) * r, 0.05, sin(a) * r)
 		if i < 60:
-			_add_bit(spill, rng, p, Vector3.INF, -1.0, 0.1)
+			TownKit.add_bit(spill, rng, p, Vector3.INF, -1.0, 0.1)
 		else:
 			var t0 := rng.randf_range(0.3, 1.9)
-			_add_bit(
+			TownKit.add_bit(
 				lists["half" if i % 2 else "brick"],
 				rng,
 				p,
@@ -450,10 +500,10 @@ func _scatter_bits(line: TrackLine, rng: RandomNumberGenerator) -> void:
 			)
 	var root := (load(BITS) as PackedScene).instantiate()
 	for id: String in lists:
-		_many(root.find_child(id).mesh, lists[id], _bits, _tumble)
+		TownKit.scatter(root.find_child(id).mesh, lists[id], _bits, _tumble)
 	var still := _tumble.duplicate() as ShaderMaterial
 	still.set_shader_parameter(&"clock", 99.0)
-	_many(root.find_child("brick").mesh, spill, _spill, still)
+	TownKit.scatter(root.find_child("brick").mesh, spill, _spill, still)
 	root.free()
 
 
@@ -470,38 +520,6 @@ func _rest_on_ground(line: TrackLine, p: Vector3) -> Vector3:
 	if absf(along) < 13.0 and on.y > RAMP_MIN - 3.0 and on.y < RAMP_MAX + 3.0:
 		p.y = maxf(p.y, _pile_height(along, on.y) + 0.03)
 	return p
-
-
-## [transform, colour, custom], see tumble.gdshader. INF as `from` means it never moves.
-func _add_bit(list: Array, rng: RandomNumberGenerator, p: Vector3, from: Vector3, t0: float, flight: float) -> void:
-	var b := Basis.from_euler(Vector3(rng.randf_range(-0.5, 0.5), rng.randf() * TAU, rng.randf_range(-0.5, 0.5)))
-	var start := from - p if from.is_finite() else Vector3.ZERO
-	list.append(
-		[
-			Transform3D(b.scaled(Vector3.ONE * rng.randf_range(0.9, 1.55)), p),
-			Color(rng.randf(), flight, rng.randf()),
-			Color(start.x, start.y, start.z, t0)
-		]
-	)
-
-
-func _many(mesh: Mesh, list: Array, parent: Node3D, material: Material) -> void:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.use_custom_data = true
-	mm.mesh = mesh
-	mm.instance_count = list.size()
-	for i in list.size():
-		mm.set_instance_transform(i, list[i][0])
-		mm.set_instance_color(i, list[i][1])
-		mm.set_instance_custom_data(i, list[i][2])
-	var node := MultiMeshInstance3D.new()
-	node.multimesh = mm
-	node.material_override = material
-	# Bricks in flight leave the box around their resting places.
-	node.extra_cull_margin = 20.0
-	parent.add_child(node)
 
 
 func _puff(at: Vector3, size: float, amount: int) -> void:

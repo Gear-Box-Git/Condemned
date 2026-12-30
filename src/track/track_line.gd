@@ -19,7 +19,8 @@ static func from_plan(plan: Array, plan_scale: float, heights := Callable()) -> 
 		if heights.is_valid():
 			v.y = heights.call(v)
 		raw.append(v)
-	return TrackLine.new(raw, true)
+	# Enough smoothing to take the kinks out of a hand-drawn plan, not its shape.
+	return TrackLine.new(raw, true, 24)
 
 
 func _init(raw: PackedVector3Array, is_closed: bool, smooth_passes := 3) -> void:
@@ -87,6 +88,14 @@ func _build_tangents() -> void:
 		var a := pts[posmod(i - 1, n)] if closed else pts[maxi(i - 1, 0)]
 		var b := pts[(i + 1) % n] if closed else pts[mini(i + 1, n - 1)]
 		tans[i] = (b - a).normalized()
+
+
+## Let the line follow ground that has sunk. `height` takes a point and gives its new y.
+## Distances stay as they were measured on the first day, so progress never jumps.
+func follow(height: Callable) -> void:
+	for i in pts.size():
+		pts[i].y = height.call(pts[i])
+	_build_tangents()
 
 
 func wrap_s(s: float) -> float:

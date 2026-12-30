@@ -57,6 +57,17 @@ Heavy, wide sans-serif (Archivo, expanded). Top left: four chips, coloured tag t
 
 Stray shots chip scenery.
 
+As built (a car is wrecked at 100% damage):
+
+| Weapon | Numbers |
+|---|---|
+| Rivet gun | 14 rivets, 4.5% each, 45 m |
+| Dynamite | 2 sticks, 15 to 60% by distance, 6.5 m |
+| Ball and chain | 9 s on a 4.4 m chain, 5 to 30% by closing speed; fire again lets it go |
+| Magnet | pulls for up to 1.4 s from 15 m, throws up to 5 things at 5.5 to 11% each; always finds two scraps, more near litter and fallen pieces, tears off a panel that already hangs loose, and takes lit dynamite |
+| Wet cement | 2 patches, costs about 8 m/s, no damage; sets into a 13 cm bump |
+| Breaker | one blow of 40%, 2.3 m reach, 0.18 s wind-up |
+
 ## Maps
 
 Exact centre lines for all eight are in `data/track_plans.json`. Letters give what the late-round pictures show.
@@ -64,7 +75,7 @@ Exact centre lines for all eight are in `data/track_plans.json`. Letters give wh
 ### Old Town
 Warm afternoon, red and cream brick shops of two to four storeys, cobbled pavements, cracked asphalt with dashed white edges and yellow centre dashes, dusty lots. Boarded windows, fire escapes, awnings in red, blue, green and yellow, water tanks and air units on roofs, parked wrecks, curved lamp posts. Three blocks stand on the infield. Travel is anticlockwise, main straight along the south.
 - **A Chimney:** stands on the infield before the east bend, falls south across the end of the straight. The shaft breaks into tubes with toothed ends; the rubble in front makes a ramp.
-- **B Wrecking ball:** yellow crawler crane outside the east bend. The infield block beside the chimney is flattened, opening a shortcut.
+- **B Wrecking ball:** yellow crawler crane in the infield, inside the east bend. The infield block beside the chimney is flattened, opening a shortcut.
 - **C Gas main:** crater early on the main straight with lifted slabs round the rim, so two cars no longer fit side by side.
 - Job: flatten 5 marked buildings while rivals try to stop you.
 
@@ -88,6 +99,7 @@ Dusk funfair, strings of bulbs, striped tents, stalls. Flat figure of eight with
 - **B Roller coaster:** wooden section drops by the back straight, track across the verge, cars spilled.
 - **C Carousel:** spins across the middle into the left loop and lies tilted.
 - Job: stay ahead of the wheel for a lap.
+- As built: 417 m lap, about 16 s. The wheel takes 8 s to roll across and lie down. Two cabins stand in the road under it, each with a wide gap inside (5.8 m) and a tight one outside (3 m); the lattice is over 2.2 m up and thins out while a car is under it. The coaster leaves 7.9 m of the back straight with the fallen track as a bump across it. The carousel leaves 6.8 m of the left loop.
 
 ### Blast Pit
 Ochre stepped quarry. High road along a ledge, low road with a kink.
@@ -102,6 +114,7 @@ Overcast city. Two-storey car park roof, loop pinched in the middle, parked cars
 - **B Water tank:** red tank falls by the north-west corner; pools make it slippery.
 - **C Spiral ramp:** collapses, rubble over the far bend.
 - Job: push every parked car off.
+- As built: 383 m lap, about 18 s, 20 with everything down. The slab folds in three as it drops 5.6 m, so the lap runs downhill, round a low far bend and back up. Cars on it ride it down; only the sliding parked cars wreck anyone. The pile leaves the outer 6.2 m of the bend, and the wall beside it is gone. The ramp's lift shaft falls across the end of the same bend and leaves the inner 6.4 m, so with both down it is a chicane. The tank leaves 7.5 m of the north road. Its four road pools and one infield pool take 45% of the grip.
 
 ### Whiteout
 Ski village in low sun, log chalets with lit windows, snow banks and red poles. Longest track, four hairpins.

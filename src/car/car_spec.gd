@@ -11,9 +11,9 @@ var top_speed := 30.0
 var accel := 15.0
 var brake := 30.0
 ## Sideways m/s^2 the tyres hold before sliding
-var grip := 21.0
+var grip := 24.0
 ## Share of grip kept off the road and on rubble
-var rough_grip := 0.72
+var rough_grip := 0.8
 ## Turn rate at low speed, rad/s
 var turn_rate := 2.7
 ## Half size of the collision box
@@ -43,21 +43,22 @@ static func get_spec(car_id: StringName) -> CarSpec:
 		&"pickup":
 			c.title = "Pickup"
 			c.mass = 1550.0
-			c.top_speed = 30.2
-			c.accel = 14.5
+			c.top_speed = 31.0
+			c.accel = 15.2
+			c.grip = 24.6
 			c.half = Vector3(1.0, 0.5, 2.35)
 			c.box_height = 0.92
 			c.wheel_radius = 0.42
 			c.half_track = 0.84
 			c.front_z = -1.5
 			c.rear_z = 1.42
-			c.rough_grip = 0.76
+			c.rough_grip = 0.84
 		&"buggy":
 			c.title = "Buggy"
 			c.mass = 1050.0
 			c.top_speed = 30.2
 			c.accel = 15.0
-			c.grip = 22.5
+			c.grip = 25.5
 			c.rough_grip = 0.95
 			c.half = Vector3(0.95, 0.4, 1.95)
 			c.box_height = 0.9

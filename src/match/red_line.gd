@@ -1,11 +1,14 @@
 class_name RedLine
 extends Node3D
 ## The line that trails the pack. It never lets the last car fall more than `gap` behind
-## the leader, creeps forward by itself, and closes in once overtime starts.
+## the leader, creeps forward by itself, tightens a little all round long, and closes in
+## fast once overtime starts.
 
-const GAP_START := 46.0
+const GAP_START := 40.0
+const GAP_LATE := 20.0
+const TIGHTEN_SECONDS := 40.0
 const GAP_END := 7.0
-const CLOSE_SECONDS := 16.0
+const CLOSE_SECONDS := 11.0
 
 var race_s := 0.0
 var gap := GAP_START
@@ -15,6 +18,7 @@ var _routes: RouteMap
 var _pace := 17.0
 var _start_s := 0.0
 var _overtime := -1.0
+var _age := 0.0
 var _mesh: MeshInstance3D
 
 
@@ -36,6 +40,7 @@ func start(behind: float) -> void:
 	race_s = behind
 	gap = GAP_START
 	_overtime = -1.0
+	_age = 0.0
 	active = true
 
 
@@ -46,10 +51,12 @@ func begin_overtime() -> void:
 func advance(dt: float, lead_s: float) -> void:
 	if not active:
 		return
+	_age += dt
+	gap = lerpf(GAP_START, GAP_LATE, clampf(_age / TIGHTEN_SECONDS, 0.0, 1.0))
 	var speed := _pace * 0.55
 	if _overtime >= 0.0:
 		_overtime += dt
-		gap = lerpf(GAP_START, GAP_END, clampf(_overtime / CLOSE_SECONDS, 0.0, 1.0))
+		gap = lerpf(GAP_LATE, GAP_END, clampf(_overtime / CLOSE_SECONDS, 0.0, 1.0))
 		speed = _pace + _overtime * 0.6
 	race_s = maxf(race_s + speed * dt, lead_s - gap)
 

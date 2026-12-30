@@ -7,5 +7,16 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 - Shared interfaces for cars, maps, falling pieces, weapons, drivers, camera, sound and saves
 - Match rules, arcade driving, bots, one shared camera, red line and HUD
 - Old Town with the falling chimney: brick streets, shops, wrecks, a wrecking crane and six small drops
+- Old Town's wrecking ball: a crane swings into the corner house, which comes down slab by slab and opens a rubble shortcut between the two straights
+- Old Town's gas main: the main straight bulges, burns and blows into a crater that leaves one lane
+- Old Town's infield is closed off by hoardings until the shortcut opens; trees stand clear of the camera
 - Automatic tests for rules, saves, input, all eight track combinations and full bot matches
 - Sound: engines, tyres, impacts, weapons, demolition, match signals and a track in four stems, all synthesised by script
+- Sound for the other four weapons, seven more building materials, damaged engines, landings, road surfaces and all eight map backgrounds
+- Music: three more race tracks and a menu track; the music goes muffled while paused
+- All six weapons with models, effects, counters and bot use: rivet gun, dynamite, ball and chain, magnet, wet cement and breaker. Pick-ups show what they give; dents and set cement stay until the match ends
+- The pickup is a little quicker and grips better, so all three cars win about as often in bot matches. `tools/car_balance.sh` measures this on any map
+- The tow from the car ahead lasts long enough to get past, and the front of the grid starts on the outside of the first bend, so starting in front matters less
+- Bots move out of line when a car with a breaker or rivet gun is close behind them
+- Last Ride: a dusk funfair on a figure of eight. The big wheel rolls through the crossing, the coaster folds over the back straight, the carousel waltzes into the left loop.
+- Top Deck: a pinched loop on a car park roof. Half the roof tilts down a floor and its parked cars pile up on the bend, a water tank bursts and leaves slippery pools, and a spiral ramp comes down on the far bend
