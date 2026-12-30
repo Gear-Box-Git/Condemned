@@ -24,7 +24,7 @@ The plans in the artifact are drawn at about one unit per metre, which would giv
 
 ## 6. Pack aid
 
-Cars behind the leader get up to 18% more pace and grip, by distance, humans and bots alike. The aid builds fast and fades slowly, so a car that catches up can also get past. The front car starts on the outside of the first bend. One shared screen only works if the pack stays together.
+Cars behind the leader get up to 18% more pace and grip, by distance, humans and bots alike. The aid builds fast and fades slowly, so a car that catches up can also get past. The front car starts on the outside of the first bend, and the quicker inside places stand 2.5 m further back. One shared screen only works if the pack stays together.
 
 ## 7. Models are made by script
 
