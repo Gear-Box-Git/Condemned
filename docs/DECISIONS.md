@@ -171,3 +171,7 @@ A direct clash in a register would change this; Kerbfall is the fallback, after 
 ## 35. The departing plane runs on a timetable
 
 Final Call's plane is placed from the clock alone and never waits or speeds up for the player, so a time means the same on every attempt. It swings wide of whatever has already come down. Getting a car's middle over the ramp counts as aboard: asking for a neat stop inside a moving plane would punish the best part of the job.
+
+## 36. The job's avalanche is not piece A
+
+Piece A lands in one place and stays. The job needs snow that follows the road, so it has its own: a wall of blocks placed from the chase distance alone, which runs only downhill and dies at the pond. It never drops further back than it can recover, so the run stays tense, but a car that keeps moving always gets away. Piece A stays up, because the raised road would hide the start of each run.

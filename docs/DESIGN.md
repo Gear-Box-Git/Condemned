@@ -125,7 +125,7 @@ Ski village in low sun, log chalets with lit windows, snow banks and red poles. 
 - **A Avalanche:** buries the top straight and a chalet; a higher snow road forms.
 - **B Cable car:** tower falls, two red cabins on the bottom straight.
 - **C Frozen pond:** breaks into sheets, each sinks after one car.
-- Job: beat the avalanche down.
+- Job, Beat the Avalanche: three laps, and on each a slide chases the car from the top straight to the far shore of the pond. The logs and the pond go on the second run, the cable car on the third. Medals are 90, 80 and 75.5 seconds; a test bot takes 74.7 to 78.3.
 - As built: 583 m lap, about 28 s, 29 with everything down. Packed snow takes a little grip and the pond ice more. The avalanche lifts 84 m of the top straight by 4.7 m, and the chalet inside the first hairpin is gone. The two cabins lie on opposite sides of the bottom straight 37 m apart, each leaving nearly 7 m, so they make a slow S. The broken pond has two lanes of four sheets and a 3.9 m shelf along the village shore that never sinks.
 
 ### Final Call
