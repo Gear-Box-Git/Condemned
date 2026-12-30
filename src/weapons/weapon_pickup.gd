@@ -13,6 +13,8 @@ var _taken := 0
 var _round := 0
 var _show: Node3D
 var _halo: MeshInstance3D
+var _spot := Vector2.ZERO
+var _spot_for: Array = []
 
 static var _halo_mesh: Mesh
 
@@ -59,6 +61,16 @@ func _on_round(number: int, _decider: bool) -> void:
 
 func is_ready() -> bool:
 	return _wait <= 0.0
+
+
+## Where along and across the road it lies. Searching the whole lap is slow and every bot asks
+## many times a second, so the answer is kept until the plate or the road moves.
+func road_spot(line: TrackLine) -> Vector2:
+	var now := [line, line.revision, global_position]
+	if _spot_for != now:
+		_spot_for = now
+		_spot = line.project(global_position)
+	return _spot
 
 
 func _physics_process(dt: float) -> void:

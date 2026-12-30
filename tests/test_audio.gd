@@ -87,7 +87,6 @@ func test_wreck_keeps_burning() -> void:
 	check(p != null and not p.playing, "a piece that stands again is quiet")
 	Sfx.silent = was
 	await drop_match(m)
-	Sfx._to_load.clear()
 	Sfx._new_match()
 	Sfx.stop_music()
 	OS.delay_msec(150)

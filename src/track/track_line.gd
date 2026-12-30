@@ -9,6 +9,8 @@ var closed := true
 var length := 0.0
 var pts := PackedVector3Array()
 var tans := PackedVector3Array()
+## Goes up whenever the line moves, so places worked out before can be told from new ones.
+var revision := 0
 var _step := STEP
 
 
@@ -96,6 +98,7 @@ func follow(height: Callable) -> void:
 	for i in pts.size():
 		pts[i].y = height.call(pts[i])
 	_build_tangents()
+	revision += 1
 
 
 func wrap_s(s: float) -> float:

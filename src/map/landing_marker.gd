@@ -2,6 +2,8 @@ class_name LandingMarker
 extends Node3D
 ## Red hazard area on the ground showing where something is about to land.
 
+const RINGS := 6
+
 var outline := PackedVector2Array()
 var lift := 0.12
 
@@ -10,32 +12,8 @@ func _ready() -> void:
 	# Drawn in world terms, whatever its parent has been through.
 	top_level = true
 	global_transform = Transform3D.IDENTITY
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var mid := Vector2.ZERO
-	for p in outline:
-		mid += p / outline.size()
-	# Rings toward the middle let the shader draw a hard edge, and let the sheet follow slopes.
-	for i in outline.size():
-		var a := outline[i]
-		var b := outline[(i + 1) % outline.size()]
-		var steps := maxi(int(a.distance_to(b) / 2.0), 1)
-		for k in steps:
-			var p := a.lerp(b, k / float(steps))
-			var q := a.lerp(b, (k + 1.0) / steps)
-			for r in 6:
-				var f0 := r / 6.0
-				var f1 := (r + 1) / 6.0
-				var quad := [
-					[p.lerp(mid, f0), f0], [q.lerp(mid, f0), f0],
-					[q.lerp(mid, f1), f1], [p.lerp(mid, f1), f1]
-				]
-				for j: int in [0, 1, 2, 0, 2, 3]:
-					var v: Vector2 = quad[j][0]
-					st.set_uv(Vector2(quad[j][1], v.distance_to(mid)))
-					st.add_vertex(Vector3(v.x, _ground(v) + lift, v.y))
 	var m := MeshInstance3D.new()
-	m.mesh = st.commit()
+	m.mesh = _sheet()
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://src/map/landing_marker.gdshader")
 	var tint := Palette.warning().srgb_to_linear()
@@ -43,6 +21,35 @@ func _ready() -> void:
 	m.material_override = mat
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(m)
+
+
+## Rings toward the middle let the shader draw a hard edge, and let the sheet follow slopes.
+## Corners are shared, because each one looks for the ground and that takes time.
+func _sheet() -> Mesh:
+	var mid := Vector2.ZERO
+	for p in outline:
+		mid += p / outline.size()
+	var rim := PackedVector2Array()
+	for i in outline.size():
+		var b := outline[(i + 1) % outline.size()]
+		var steps := maxi(int(outline[i].distance_to(b) / 2.0), 1)
+		for k in steps:
+			rim.append(outline[i].lerp(b, k / float(steps)))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var middle := _ground(mid) + lift
+	for p in rim:
+		for r in RINGS + 1:
+			var v := p.lerp(mid, r / float(RINGS))
+			st.set_uv(Vector2(r / float(RINGS), v.distance_to(mid)))
+			st.add_vertex(Vector3(v.x, middle if r == RINGS else _ground(v) + lift, v.y))
+	for i in rim.size():
+		var a := i * (RINGS + 1)
+		var b := (i + 1) % rim.size() * (RINGS + 1)
+		for r in RINGS:
+			for k: int in [a + r, b + r, b + r + 1, a + r, b + r + 1, a + r + 1]:
+				st.add_index(k)
+	return st.commit()
 
 
 func _ground(v: Vector2) -> float:
