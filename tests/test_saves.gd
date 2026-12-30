@@ -48,6 +48,16 @@ func test_leftover_tmp_is_ignored() -> void:
 	s.free()
 
 
+func test_stopped_between_the_two_steps_of_a_swap() -> void:
+	var s := _fresh()
+	s.set_setting("music", 0.2)
+	s.set_setting("music", 0.8)
+	DirAccess.rename_absolute(s.path, s.path + ".tmp")
+	s.load_file()
+	equal(s.setting("music"), 0.8, "the finished temporary file is used")
+	s.free()
+
+
 func test_wrong_types_are_dropped() -> void:
 	var s := _fresh()
 	_write(s.path, JSON.stringify({"settings": {"music": "loud", "shake": 0.5}}))

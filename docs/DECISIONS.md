@@ -76,7 +76,71 @@ Its hub and cabins stop cars. The lattice overhead has no collision, so resets, 
 
 When Top Deck's roof drops, everything on it moves with its slab, and the centre line, camera, bots and pick-ups are lowered to match. Distances along the lap are not measured again, so nobody's place changes. Cars standing on the slab ride it down: wrecking half the map at once would punish drivers who had nowhere to go.
 
-## 18. The game will be called Slabfall
+## 18. Cup points are 5, 3, 2, 0
+
+Level players share the better place. The table is split by matches won, then by round points; players level on all three share the cup. Winning matters most, but a steady second place can still take a cup from someone who won once and came last after that.
+
+## 19. Short matches keep the demolition
+
+Bots fill to four by default. If someone turns bots off, two or three cars race. The player whose knockout ends the round then still gets their charge or small drop, because otherwise a two-car match would never change the map. Four-car rules are untouched.
+
+## 20. Looks unlock by medal count
+
+Bronze counts one, silver two, gold three, 24 in all. Nothing is tied to one map, so nobody is stuck behind a job they dislike. The first unlock comes with the first medal and the last with the last.
+
+## 21. The tutorial waits, but never traps
+
+Each step waits for the player to do the thing. If they cannot, it lets them through after 14 to 40 seconds. All three big pieces start with two charges, so the player's own charge brings one down in front of them.
+
+## 22. Old Town's job forgives a wreck
+
+Two rivals ram the player, who also rams houses, so a car takes a lot. The player feels half of each blow, a fallen house mends the car, and a wreck costs a few seconds instead of the job. The clock is the only judge. Medals are 95, 65 and 45 seconds, set around a test bot that takes 34 to 54 over 12 seeds (gold in 9); people should check them.
+
+## 23. The runaway wheel is seen in a mirror
+
+The chase camera looks ahead, and a wheel 36 metres tall right behind the car would sit across the lens. A driving mirror shows it without turning the view. The wheel speeds up when it drops back, so it stays 12 to 35 metres behind, but it is never faster than a clean lap. Any finish earns bronze; silver is 19.5 seconds and gold 17.7. Test bots take 17.2 to 18.3, so people should check them.
+
+## 24. Burning fuel hurts for a moment, not for as long as you touch it
+
+On Final Call a car that enters the fire is alight until 1.6 seconds after it leaves, taking small bites. One crossing costs about a fifth of a car and a shield stops it, so cutting the bend through the flames is a real choice and never a death sentence. Only the inside of the bend burns.
+
+## 25. Resets in the tunnel look for the road from below the roof
+
+The game finds the road by looking down from above, which in the fallen fuselage finds its roof. Final Call answers for that stretch itself, from the track line.
+
+## 26. Menu keys are fixed, driving keys are not
+
+Every driving button can be remapped, and a clash swaps the two actions, so nothing is left without a button. Menu buttons never change, so no binding can lock anyone out of the settings.
+
+## 27. Colour-blind sets are measured
+
+Each player palette is checked in a test by simulating full protan, deutan or tritan vision and requiring every pair to stay at least 0.2 apart in Oklab. Tags and optional shapes carry the same information without colour. Warnings turn from red to orange in both sets, because dark red disappears on asphalt without red cones.
+
+## 28. The menus sit in a real place
+
+The stage behind the menus is a real map with the chosen cars parked on it. It shows what the game looks like at once, and there is no second set of art to keep up.
+
+## 29. Top Deck's job has eight cars, not twenty-seven
+
+Shoving out every car the map parks would take ten minutes, so for the job the bays in the middle are empty and eight are left, each near a gap in the wall. The roof's machinery goes too, and the camera stands further back. Pieces stay up. A car whose middle is within 1.5 m of a gap tips out by itself, because one balanced on the edge cannot be finished without going over. Going over costs the player a few seconds, not the job. Medals are 110, 75 and 55 seconds, set from a test bot that takes 60 to 110; people should check them.
+
+## 30. What is over the road dissolves, its shadow stays
+
+Breaker's Beach races inside a ship, under a crane. `SeeThrough` thins out decks, the bridge and girders while they stand between the camera and the pack, and leaves their shadows on the sand, so it still feels like being indoors. The camera never has to dive under a roof.
+
+## 31. Every reset leaves room for a jump
+
+A map can say how fast a stretch must be driven. Where that is 20 m/s or more, a car is never put back inside the stretch, because it could not reach the speed again. Spillway's broken crest is the first place that needs it.
+
+## 32. The avalanche raises the line, and buries only the deep part
+
+Whiteout's top road is the same centre line lifted 4.7 m, not a second road beside it, so distances, places and bots carry on unchanged. Cars where the snow ends up less than 0.9 m deep are lifted with it. Deeper in they are buried.
+
+## 33. The broken pond always keeps one firm side
+
+Every sheet carries one car, but the 3.9 m shelf along the village shore never sinks, so the brief's rule that a route always exists holds even for the fourth car. Blown snow marks the shelf. The sheets float back for each round. Bots pick a lane before the pond from what can be seen: which sheets are still afloat and who is making for them.
+
+## 34. The game will be called Slabfall
 
 "Condemned" is taken by the horror game *Condemned: Criminal Origins* (2005), so it stays a working title only. The public name is **Slabfall**, one word. It says what the game is about, big pieces of a map coming down on the road, it is short enough for a title screen, and it is spelled as it sounds. It does not say "racing", so the tagline and key art must.
 

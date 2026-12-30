@@ -28,13 +28,13 @@ const MAPS := {
 	&"old_town": {"track": &"notice", "road": &"", "rough": &"rubble", "pieces": [
 		[&"brick", [], &""], [&"brick", [&"steel_crack"], &""], [&"gas", [], &"gas_flame"]]},
 	&"spillway": {"track": &"load", "road": &"", "rough": &"rubble", "pieces": [
-		[&"steel", [&"concrete_crack"], &"water"], [&"steel", [], &""], [&"concrete", [&"explosion"], &"fire"]]},
+		[&"concrete", [&"metal_heavy"], &"water"], [&"steel", [], &""], [&"concrete", [&"explosion"], &"fire"]]},
 	&"breakers_beach": {"track": &"orders", "road": &"sand", "rough": &"sand", "pieces": [
-		[&"steel", [&"glass"], &""], [&"steel", [], &""], [&"steel", [], &""]]},
+		[&"steel", [&"glass"], &""], [&"steel", [], &""], [&"steel", [&"metal_heavy"], &""]]},
 	&"last_ride": {"track": &"orders", "road": &"", "rough": &"rubble", "pieces": [
 		[&"steel", [&"glass"], &""], [&"timber", [], &""], [&"timber", [&"glass"], &""]]},
-	&"blast_pit": {"track": &"notice", "road": &"rubble", "rough": &"rubble", "pieces": [
-		[&"rock", [], &""], [&"steel", [], &""], [&"steel", [&"rock_crack"], &""]]},
+	&"blast_pit": {"track": &"notice", "road": &"sand", "rough": &"rubble", "pieces": [
+		[&"rock", [], &""], [&"steel", [&"rock_crack"], &""], [&"steel", [&"rock_crack"], &""]]},
 	&"top_deck": {"track": &"load", "road": &"", "rough": &"", "pieces": [
 		[&"concrete", [&"metal_heavy"], &""], [&"steel", [&"cement_splash"], &"water"], [&"concrete", [], &""]]},
 	&"whiteout": {"track": &"snap", "road": &"snow", "rough": &"snow", "pieces": [

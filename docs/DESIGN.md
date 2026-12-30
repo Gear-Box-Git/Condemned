@@ -85,6 +85,7 @@ Green valley, concrete dam with buttresses and streaks, brick gatehouses. Top ro
 - **B Power pylon:** lattice tower across the uphill bend, one narrow way round.
 - **C Turbine hall:** explodes, burning heap by the downhill road, debris on it.
 - Job: outrun the flood to the top.
+- As built: 401 m lap, about 18 s, with 12 m between the high and low roads. With the gate gone the crest has a 9 m gap: the near edge has heaved into a lip and the far side sits a metre lower, so any car clears it at 24 m/s, and resets put a car back far enough to reach that. The flood takes 73 m of the low road; four chained rafts, each 9.4 m wide, cross it in a gentle zigzag. The pylon leaves the outer 4 m of its bend. The hall throws two roof slabs on to the downhill, one to pass on the left and the next on the right.
 
 ### Breaker's Beach
 Pale sand, teal sea, palms, tyre stacks along the edge. A long rust and black hull lies over the north straight as a tunnel.
@@ -92,13 +93,14 @@ Pale sand, teal sea, palms, tyre stacks along the edge. A long rust and black hu
 - **B Hull wall:** two plates fold out into ramps, opening the ship's side.
 - **C Dockside crane:** yellow gantry comes down on the right bend, propeller in the road.
 - Job: steal scrap before the tide.
+- As built: 510 m lap. The bridge slides off the stern, tips over the side and ploughs across the sand; the lower road keeps its outer half. The hull plates open a second way out of the ship, up a sand drift and down the plates, which cuts inside the right bend under the crane and rejoins before the propeller. The crane's girders swing down but stay at least 3.5 m over both roads; its propeller blocks the inner half of the bend exit.
 
 ### Last Ride
 Dusk funfair, strings of bulbs, striped tents, stalls. Flat figure of eight with a level crossing.
 - **A Big wheel:** rolls off its stand through the crossing and lies flat, propped on its cabins, over the lower right bend. Drive the gaps.
 - **B Roller coaster:** wooden section drops by the back straight, track across the verge, cars spilled.
 - **C Carousel:** spins across the middle into the left loop and lies tilted.
-- Job: stay ahead of the wheel for a lap.
+- Job: stay ahead of the wheel for a lap. As built it is "Runaway Wheel": the coaster and the carousel fall ahead, and a mirror shows the wheel.
 - As built: 417 m lap, about 16 s. The wheel takes 8 s to roll across and lie down. Two cabins stand in the road under it, each with a wide gap inside (5.8 m) and a tight one outside (3 m); the lattice is over 2.2 m up and thins out while a car is under it. The coaster leaves 7.9 m of the back straight with the fallen track as a bump across it. The carousel leaves 6.8 m of the left loop.
 
 ### Blast Pit
@@ -107,6 +109,7 @@ Ochre stepped quarry. High road along a ledge, low road with a kink.
 - **B Conveyor bridge:** breaks over the right bend, low gap to duck through.
 - **C Dump truck:** yellow giant on its side across half the low road.
 - Job: carry explosives down without a big hit.
+- As built: 393 m lap. The high road is 10 m above the low one, and the climb back up is one in four. The landslide leaves three heaps to weave between and pours a ramp of scree down the drop, which any car can take. The broken conveyor leaves 6.9 m of the road under its raised half; it thins out while a car is beneath. The dump truck leaves 5.9 m on the inside.
 
 ### Top Deck
 Overcast city. Two-storey car park roof, loop pinched in the middle, parked cars on the infield, guard hut.
@@ -122,6 +125,7 @@ Ski village in low sun, log chalets with lit windows, snow banks and red poles. 
 - **B Cable car:** tower falls, two red cabins on the bottom straight.
 - **C Frozen pond:** breaks into sheets, each sinks after one car.
 - Job: beat the avalanche down.
+- As built: 583 m lap, about 28 s, 29 with everything down. Packed snow takes a little grip and the pond ice more. The avalanche lifts 84 m of the top straight by 4.7 m, and the chalet inside the first hairpin is gone. The two cabins lie on opposite sides of the bottom straight 37 m apart, each leaving nearly 7 m, so they make a slow S. The broken pond has two lanes of four sheets and a 3.9 m shelf along the village shore that never sinks.
 
 ### Final Call
 Abandoned airport at sunset, terminal and round hangars. Wide fast triangle, runway along the south.
@@ -129,6 +133,7 @@ Abandoned airport at sunset, terminal and round hangars. Wide fast triangle, run
 - **B Airliner:** snaps; the body is a one-car tunnel on the north-east road, a wing is a ramp on the runway.
 - **C Fuel tanks:** blow up, burning fuel on the last bend sets cars alight.
 - Job: catch a departing plane.
+- As built: 536 m lap, about 22 s. Every piece leaves two ways. The tower snaps at the apron's edge, so there is a 5.9 m gap through the break and the open runway past the cab. The tunnel lane is 4.2 m wide and starts at the outer kerb; the apron road round it is wider and longer. The wing rises 1.75 m and is optional. The fuel burns over the inside half of the last bend: a crossing costs about a fifth of a car, the outer lane is clear and longer. The smoke leans away from the road.
 
 ## Build order
 
