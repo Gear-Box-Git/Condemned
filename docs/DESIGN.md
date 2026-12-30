@@ -92,6 +92,7 @@ Pale sand, teal sea, palms, tyre stacks along the edge. A long rust and black hu
 - **B Hull wall:** two plates fold out into ramps, opening the ship's side.
 - **C Dockside crane:** yellow gantry comes down on the right bend, propeller in the road.
 - Job: steal scrap before the tide.
+- As built: 510 m lap. The bridge slides off the stern, tips over the side and ploughs across the sand; the lower road keeps its outer half. The hull plates open a second way out of the ship, up a sand drift and down the plates, which cuts inside the right bend under the crane and rejoins before the propeller. The crane's girders swing down but stay at least 3.5 m over both roads; its propeller blocks the inner half of the bend exit.
 
 ### Last Ride
 Dusk funfair, strings of bulbs, striped tents, stalls. Flat figure of eight with a level crossing.

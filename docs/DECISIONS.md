@@ -123,3 +123,7 @@ The stage behind the menus is a real map with the chosen cars parked on it. It s
 ## 29. Top Deck's job has eight cars, not twenty-seven
 
 Shoving out every car the map parks would take ten minutes, so for the job the bays in the middle are empty and eight are left, each near a gap in the wall. The roof's machinery goes too, and the camera stands further back. Pieces stay up. A car whose middle is within 1.5 m of a gap tips out by itself, because one balanced on the edge cannot be finished without going over. Going over costs the player a few seconds, not the job. Medals are 110, 75 and 55 seconds, set from a test bot that takes 60 to 110; people should check them.
+
+## 30. What is over the road dissolves, its shadow stays
+
+Breaker's Beach races inside a ship, under a crane. `SeeThrough` thins out decks, the bridge and girders while they stand between the camera and the pack, and leaves their shadows on the sand, so it still feels like being indoors. The camera never has to dive under a roof.

@@ -45,6 +45,7 @@ jobs:
           - last_ride_job
           - final_call
           - top_deck_job
+          - breakers_beach
     steps:
       - uses: actions/checkout@v7
       - name: Get Godot
