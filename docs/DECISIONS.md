@@ -139,3 +139,7 @@ Whiteout's top road is the same centre line lifted 4.7 m, not a second road besi
 ## 33. The broken pond always keeps one firm side
 
 Every sheet carries one car, but the 3.9 m shelf along the village shore never sinks, so the brief's rule that a route always exists holds even for the fourth car. Blown snow marks the shelf. The sheets float back for each round. Bots pick a lane before the pond from what can be seen: which sheets are still afloat and who is making for them.
+
+## 34. The job's avalanche is not piece A
+
+Piece A lands in one place and stays. The job needs snow that follows the road, so it has its own: a wall of blocks placed from the chase distance alone, which runs only downhill and dies at the pond. It never drops further back than it can recover, so the run stays tense, but a car that keeps moving always gets away. Piece A stays up, because the raised road would hide the start of each run.

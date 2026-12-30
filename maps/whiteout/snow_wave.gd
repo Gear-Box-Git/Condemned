@@ -7,8 +7,10 @@ extends Node3D
 ## Metres of snow behind the front, and across it.
 const TAIL := 46.0
 const HALF := 8.2
-const TALL := 4.2
+const TALL := 6.4
 const BLOCKS := 210
+## No powder this near the camera, metres.
+const CLEAR := 24.0
 const RINGS := 24
 const ACROSS := 8
 
@@ -49,7 +51,7 @@ func setup(map: Whiteout) -> void:
 		for i in BLOCKS / 2:
 			var back := TAIL * pow(rng.randf(), 2.2)
 			var axis := Vector3(1.0, rng.randf_range(-0.4, 0.4), rng.randf_range(-0.4, 0.4)).normalized()
-			var size := rng.randf_range(0.8, 2.6)
+			var size := rng.randf_range(0.9, 3.0)
 			var turn := rng.randf_range(0.3, 0.6)
 			_seeds.append([back, rng.randf_range(-HALF, HALF), rng.randf_range(-0.3, 0.5), size * unit, axis, turn])
 	for i in RINGS:
@@ -136,12 +138,15 @@ func _place(dt: float) -> void:
 	Sfx.loop_on(_bed, &"slide", _depth * clampf(_speed / 16.0, 0.0, 1.0), 0.7)
 
 
-## Powder smokes off the back of the front, never ahead of it where it would hide the road.
+## Powder smokes off the back of the front, and never where the view would have to look
+## through it: the camera rides over the snow when the front is close.
 func _powder(dt: float) -> void:
 	_puff -= dt
 	if _puff > 0.0 or _depth < 0.4:
 		return
 	_puff = 0.11
+	var eye := get_viewport().get_camera_3d()
 	for side: float in [-0.7, 0.1, 0.8]:
-		var at := _line.point(_s - 7.0, side * HALF) + Vector3.UP * TALL * 0.8
-		Fx.dust(get_parent(), at, 1.9, Color(0.88, 0.92, 0.97, 0.4), 5)
+		var at := _line.point(_s - 9.0, side * HALF) + Vector3.UP * TALL * 0.9
+		if eye == null or eye.global_position.distance_to(at) > CLEAR:
+			Fx.dust(get_parent(), at, 2.6, Color(0.88, 0.92, 0.97, 0.45), 6)

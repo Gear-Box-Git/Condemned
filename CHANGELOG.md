@@ -34,3 +34,4 @@ Versions follow [semantic versioning](https://semver.org). 1.0.0 is the first co
 - Pause menu; losing a controller pauses until it is back or another device or a bot takes the car
 - Saves tested by killing the game while it writes
 - Solo job on Top Deck, Clear the Roof: shove eight parked cars out through the gaps in the wall without going over with them
+- Solo job in Whiteout, Beat the Avalanche: outrun three slides from the top of the mountain to the pond

@@ -21,7 +21,7 @@ var _down := 0.0
 func _init() -> void:
 	title = "Beat the Avalanche"
 	goal = "Three slides, each faster. Reach the far side of the pond before the snow does."
-	targets = [95.0, 82.0, 76.0]
+	targets = [90.0, 80.0, 75.5]
 	steps_total = RUNS
 	weapon_crates = false
 
@@ -33,6 +33,10 @@ func _begin() -> void:
 	wave.add_to_group(&"keep")
 	runner.world.add_child(wave)
 	wave.setup(here)
+	var mirror := JobMirror.new()
+	mirror.car = car
+	mirror.line = map.routes.main
+	wave.add_child(mirror)
 
 
 func _tick(dt: float) -> void:
