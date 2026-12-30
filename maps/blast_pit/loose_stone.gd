@@ -45,6 +45,10 @@ func _pose(t: float) -> void:
 	_body.transform = Transform3D(Basis(_axis, (t - 1.0) * 7.0), spot)
 
 
+func loose_body() -> RigidBody3D:
+	return _body
+
+
 func _land() -> void:
 	_body.collision_layer = Car.LAYER_DEBRIS
 	_body.collision_mask = Car.LAYER_GROUND | Car.LAYER_SCENERY | Car.LAYER_CAR | Car.LAYER_DEBRIS

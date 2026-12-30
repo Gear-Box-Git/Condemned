@@ -87,6 +87,12 @@ func reset_piece() -> void:
 	_pose(0.0)
 
 
+## Skip ahead in the warning: a networked match heard of it this many seconds late.
+func catch_up(seconds: float) -> void:
+	if state == State.WARNING:
+		_t += seconds
+
+
 func is_busy() -> bool:
 	return state == State.WARNING or state == State.FALLING
 
@@ -110,14 +116,14 @@ func _physics_process(dt: float) -> void:
 		if _t >= WARNING_SECONDS:
 			state = State.FALLING
 			_t = 0.0
-			Bus.piece_falling.emit(index)
+			Bus.emit_everywhere(Bus.piece_falling, [index])
 	elif state == State.FALLING:
 		var before := _t
 		_t += dt
 		_pose(minf(_t, fall_seconds))
 		for i: Array in impacts():
 			if i[0] > before and i[0] <= _t:
-				Bus.piece_impact.emit(index, i[1], i[2])
+				Bus.emit_everywhere(Bus.piece_impact, [index, i[1], i[2]])
 		_crush()
 		if _t >= fall_seconds:
 			_finish()

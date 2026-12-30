@@ -8,6 +8,8 @@ enum Phase { IDLE, COUNTDOWN, RACING, ROUND_OVER, MATCH_OVER }
 ## Play is over. `result` has mode, map_id, winner (-1 for none) and points; solo jobs add
 ## medal (0 to 3), score and best.
 signal finished(result: Dictionary)
+## Cars went out in this tick: player -> race distance, and player -> cause.
+signal knocked_out(gone: Dictionary, causes: Dictionary)
 
 const ROUND_SECONDS := 40.0
 const CHOICE_SECONDS := 5.0
@@ -34,6 +36,9 @@ var clock := 0.0
 ## player -> {kind, options, index, left, was}
 var choices := {}
 var rng := RandomNumberGenerator.new()
+var pickups: Array[WeaponPickup] = []
+## Hosting a networked match: what tells the others. Null otherwise.
+var link: HostLink
 var stats := {"resets": 0, "causes": {}, "round_times": []}
 
 var _stuck := [0.0, 0.0, 0.0, 0.0]
@@ -42,11 +47,13 @@ var _idle := [0.0, 0.0, 0.0, 0.0]
 var _best_s := [0.0, 0.0, 0.0, 0.0]
 var _last_count := 0
 var _overtime := false
-var _pickups: Array[WeaponPickup] = []
 
 
 func setup(for_config: GameConfig) -> void:
 	config = for_config
+	if Net.hosting():
+		link = HostLink.new()
+		link.runner = self
 	rng.seed = config.match_seed
 	rules = _make_rules()
 	map = GameMap.create(config.map_id)
@@ -78,8 +85,10 @@ func setup(for_config: GameConfig) -> void:
 			var pick := WeaponPickup.new()
 			add_child(pick)
 			pick.global_position = map.road_transform(spot.x, spot.y, 0.0).origin
-			_pickups.append(pick)
+			pickups.append(pick)
 	Bus.panel_lost.connect(_on_panel_lost)
+	if link:
+		add_child(link)
 
 
 func _make_rules() -> MatchRules:
@@ -109,6 +118,8 @@ func set_driver(p: int, device: int) -> void:
 		drivers[p] = BotDriver.new(cars[p], map, config.bot_skill, config.match_seed * 31 + p)
 	elif device == GameConfig.DEVICE_EMPTY:
 		drivers[p] = null
+	elif config.is_remote(p):
+		drivers[p] = RemoteDriver.new(link)
 	else:
 		drivers[p] = HumanDriver.new(device)
 	if choices.has(p):
@@ -329,8 +340,12 @@ func _find_knockouts() -> void:
 		if cause != &"":
 			gone[c.player] = c.race_s
 			causes[c.player] = cause
-	if gone.is_empty():
-		return
+	if not gone.is_empty():
+		knocked_out.emit(gone, causes)
+		_apply_knockouts(gone, causes)
+
+
+func _apply_knockouts(gone: Dictionary, causes: Dictionary) -> void:
 	rules.knock_out(gone)
 	for p: int in gone:
 		if rules.alive.has(p):
@@ -353,7 +368,7 @@ func _take_out(c: Car, cause: StringName) -> void:
 		if cause == &"wrecked":
 			c.apply_central_impulse(Vector3.UP * c.mass * 6.0)
 			c.apply_torque_impulse(c.global_basis.x * c.inertia.x * 1.4)
-			Bus.explosion.emit(c.global_position, 0.7)
+			Bus.emit_everywhere(Bus.explosion, [c.global_position, 0.7])
 	# The shell slides to a stop, then clears so it never blocks the road.
 	var t := create_tween()
 	t.tween_interval(1.6)

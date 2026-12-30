@@ -20,14 +20,17 @@ func menus() -> Menus:
 	return host.get_parent().get_parent() as Menus
 
 
+func menu_title() -> String:
+	return "Pick your car" if menus().seats.limit == 1 else "Who's driving?"
+
+
 func build() -> void:
 	var m := menus()
 	m.seats.paints = Looks.paints().map(_id).filter(func(id: StringName) -> bool: return Looks.is_paint_unlocked(id))
 	m.seats.armours = Looks.armours().map(_id).filter(func(id: StringName) -> bool: return Looks.is_armour_unlocked(id))
 	m.seats.ready.fill(false)
 	m.seats.write_to(m.draft)
-	var title := "Pick your car" if m.seats.limit == 1 else "Who's driving?"
-	var head := UiStyle.label(title, 68, UiStyle.PAPER, UiStyle.heavy())
+	var head := UiStyle.label(menu_title(), 68, UiStyle.PAPER, UiStyle.heavy())
 	head.position = Vector2(110, 96)
 	head.add_theme_constant_override("outline_size", 14)
 	head.add_theme_color_override("font_outline_color", Color(UiStyle.INK, 0.7))

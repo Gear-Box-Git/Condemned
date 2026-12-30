@@ -50,7 +50,12 @@ func _restore() -> void:
 		draft.map_id = MapInfo.playable(map_id if map_id in GameMap.IDS else &"old_town")
 		var car := StringName(str(saved.get("car", "muscle")))
 		draft.cars[0] = car if car in CarSpec.ids() else &"muscle"
-	seats.load_from(draft)
+	if Net.active():
+		seats = Net.seats
+		if Net.hosting():
+			seats.load_from(draft)
+	else:
+		seats.load_from(draft)
 	show_cars()
 
 
@@ -67,6 +72,17 @@ func _open(name: StringName) -> void:
 	if name == &"title":
 		return
 	host.push(ModeScreen.new(), name != &"modes")
+	if name in [&"online", &"lobby", &"lobby_maps"]:
+		host.push(OnlineScreen.new(), name != &"online")
+		# The session may have ended while this was loading.
+		if name != &"online" and Net.active():
+			host.push(LobbyScreen.new(), name == &"lobby_maps")
+			if name == &"lobby_maps":
+				host.push(MapScreen.new())
+		elif name != &"online":
+			host.top().rebuild()
+			host.top().show()
+		return
 	if name == &"maps":
 		host.push(PlayersScreen.new(), true)
 		host.push(MapScreen.new())
@@ -95,8 +111,28 @@ func pick_mode(mode: StringName) -> void:
 	host.push(PlayersScreen.new())
 
 
+## Host or join done: the lobby's seats become ours.
+func enter_lobby() -> void:
+	seats = Net.seats
+	draft.mode = &"party"
+	show_cars()
+	host.push(LobbyScreen.new())
+
+
+## The session is over: back to people at this computer only.
+func leave_lobby() -> void:
+	seats = Seats.new()
+	seats.load_from(draft)
+	for p in 4:
+		if seats.device[p] <= Net.REMOTE:
+			seats.device[p] = GameConfig.DEVICE_BOT
+	show_cars()
+
+
 func seats_done() -> void:
 	seats.write_to(draft)
+	if Net.hosting():
+		Net.set_status("map")
 	if draft.mode == &"tutorial":
 		draft.map_id = Modes.TUTORIAL_MAP
 		launch()

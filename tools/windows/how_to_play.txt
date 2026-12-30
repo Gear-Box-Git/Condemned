@@ -18,5 +18,18 @@ Fire                F               Enter            X
 Look back           Q               Shift            Y
 Pause               Esc             P                Start
 
+PLAYING ON SEVERAL COMPUTERS
+
+Everyone needs this same build. Choose "Play online".
+
+Same network: one person chooses "Host for this network". The others see the game in
+their list by themselves and join it. If it does not show up, Windows Firewall is the
+usual reason: when it asks, allow the game on private networks, on the host above all.
+
+Over the internet: one person chooses "Host over the internet" and sends the room code
+to the others, who choose "Join with a code". No account needed. Some networks, mostly
+mobile and office ones, do not allow it. Computers that play together learn each other's
+internet address.
+
 Controls, sound and picture quality can be changed under Settings.
 This is an unfinished test build.

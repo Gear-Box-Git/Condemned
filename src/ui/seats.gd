@@ -87,7 +87,7 @@ func join(dev: int) -> Did:
 	device[p] = dev
 	ready[p] = false
 	row[p] = Row.CAR
-	look[p] = Saves.look(p, car[p]).duplicate()
+	look[p] = {} if dev <= Net.REMOTE else Saves.look(p, car[p]).duplicate()
 	return Did.JOINED
 
 
@@ -102,6 +102,11 @@ func _change(p: int, by: int) -> void:
 	var at := maxi(from.find(look[p].get(key, from[0])), 0)
 	look[p][key] = from[posmod(at + by, from.size())]
 	Saves.set_look(p, car[p], look[p])
+
+
+## Someone at this computer has a seat.
+func any_here() -> bool:
+	return device.any(func(d: int) -> bool: return d > GameConfig.DEVICE_EMPTY)
 
 
 ## Bots take cars nobody else has while there are any left, so a grid is always a mix.

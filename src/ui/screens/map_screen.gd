@@ -20,6 +20,12 @@ func _init() -> void:
 	view = &"far"
 
 
+func _process(_dt: float) -> void:
+	# Someone left meanwhile: their seat goes to a bot.
+	if Net.hosting() and visible:
+		Net.replace_missing(menus().draft)
+
+
 func menus() -> Menus:
 	return host.get_parent().get_parent() as Menus
 

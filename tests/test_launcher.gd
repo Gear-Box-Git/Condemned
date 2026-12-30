@@ -113,7 +113,7 @@ func test_copies_for_other_computers() -> void:
 			w.active = true
 			w.apply_net_state(w.net_state())
 	var args := {
-		&"saw": [], &"tow": [1], &"thumper": [1], &"gunner": [2],
+		&"saw": [], &"tow": [1], &"thumper": [1], &"gunner": [2, 0.25],
 		&"rocket": [2, Vector3(0, 30, 0), m.map.road_transform(m.map.start_s, 0.0).origin, 1.0, true, 0.0]
 	}
 	var before := m.cars.map(func(c: Car) -> float: return c.damage.total)

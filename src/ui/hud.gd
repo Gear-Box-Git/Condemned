@@ -155,7 +155,7 @@ func _process(dt: float) -> void:
 func _draw_prompts() -> void:
 	var people: Array = runner.choices.keys().filter(func(p: int) -> bool: return not runner.config.is_bot(p))
 	var new_gunners := get_tree().get_nodes_in_group(Gunner.GROUP).filter(
-		func(g: Gunner) -> bool: return g.age < AIM_HELP_SECONDS and not runner.config.is_bot(g.player)
+		func(g: Gunner) -> bool: return g.age < AIM_HELP_SECONDS and runner.config.is_local(g.player)
 	)
 	var span := (people.size() + new_gunners.size()) * (PROMPT.x + 24.0) - 24.0
 	var at := Vector2((_root.size.x - span) * 0.5, _root.size.y - PROMPT.y - 40.0)
@@ -177,6 +177,8 @@ func _draw_prompt(p: int, c: Dictionary, at: Vector2) -> void:
 	var mid := at.x + 92 + (PROMPT.x - 92) * 0.5
 	var device: int = runner.config.devices[p]
 	var how := "%s to %s" % [KeyNames.text(device, &"fire"), "plant a charge" if big else "drop it"]
+	if runner.config.is_remote(p):
+		how = "%s is choosing" % runner.config.names[p]
 	_words(how, Vector2(mid, at.y + 30), 19, UiStyle.SOFT)
 	var what: String = (
 		"%s  %s" % ["ABC"[o], runner.map.pieces[o].title] if big else String(runner.map.small_drops[o].title)
@@ -277,6 +279,8 @@ func _draw_tag(car: Car) -> void:
 		return
 	var colour := Palette.player(car.player)
 	var text := GameConfig.PLAYER_TAGS[car.player]
+	if runner.phase == MatchRunner.Phase.COUNTDOWN and runner.config.names[car.player] != "":
+		text += "  " + runner.config.names[car.player]
 	var size := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 28)
 	var shape := 30.0 if Saves.setting("player_shapes") else 0.0
 	var wide := size.x + shape + 24.0

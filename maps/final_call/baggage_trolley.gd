@@ -46,6 +46,10 @@ func _pose(t: float) -> void:
 	_body.transform = Transform3D(Basis(turn), _from.origin.lerp(_to.origin, k) + Vector3.UP * rattle)
 
 
+func loose_body() -> RigidBody3D:
+	return _body
+
+
 func _land() -> void:
 	_body.collision_layer = Car.LAYER_DEBRIS
 	_body.collision_mask = Car.LAYER_GROUND | Car.LAYER_SCENERY | Car.LAYER_CAR | Car.LAYER_DEBRIS
