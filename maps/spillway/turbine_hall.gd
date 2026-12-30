@@ -11,8 +11,8 @@ const IN_ROAD := [
 	["roof_a", 168.0, 2.75, 1.45, 0.10, 0.72, 1.9],
 	["roof_b", 193.0, -2.75, 1.7, -0.12, 0.74, 2.3],
 ]
-const KEEP_LEFT := Vector3(163.0, 173.0, -0.75)
-const KEEP_RIGHT := Vector3(188.0, 198.0, 0.75)
+const KEEP_LEFT := Vector3(157.0, 173.0, -0.75)
+const KEEP_RIGHT := Vector3(183.0, 198.0, 0.75)
 ## Landing beside it: model, place, turn, tilt.
 const BESIDE := [
 	["roof_c", Vector3(57.0, 0.35, 10.5), 0.7, 0.35, 1.3],
